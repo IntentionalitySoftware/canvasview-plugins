@@ -42,7 +42,11 @@ const engine = (on: On, rig: Rig) => {
   const store = new Map<string, unknown>();
   on("mcp.connect", () => ({ value: rig.connected === false ? { isConnected: false as const, reason: "auth" as const, message: "Sign in." } : { isConnected: true, server } }));
   on("mcp.call", async (_$, e) => {
-    if (e.tool === "list_messages") return { value: rig.addressed ?? page([]) };
+    if (e.tool === "execute" && typeof e.args["code"] === "string" && e.args["code"].includes("list_messages")) {
+      const answered = rig.addressed ?? page([]);
+      const result = JSON.parse(answered.content[0]!.text);
+      return { value: { isError: false, content: [{ type: "text", text: JSON.stringify({ ok: true, result, logs: [], calls: [] }) }] } };
+    }
     waits.push(e.args);
     for (let held = 0; rig.pages.length === 0 && held < Number(e.args["seconds"] ?? 25); held += 5) await rig.clock.sleep(5000);
     return { value: rig.pages.shift() ?? page([]) };

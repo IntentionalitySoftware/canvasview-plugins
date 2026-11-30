@@ -5,9 +5,9 @@ description: Create a CanvasView canvas when someone needs people to decide, rev
 
 # Create a canvas
 
-A canvas is a page of components that people open by link. You build it with `create_canvas`,
-send the link, and read back structured answers and shared state. Creating a canvas costs money
-(see `get_balance`), so get it right the first time.
+A canvas is a page of components that people open by link. Over MCP, inspect schemas with `search`
+and run SDK calls inside `execute` (`await canvasview.validate_canvas(...)`, `await canvasview.create_canvas(...)`),
+then send the link (or `open_canvas_card` in MCP App hosts) and read back structured answers and shared state. Creating a canvas costs money (see `get_balance`), so get it right the first time.
 
 ## 1. Start from the purpose
 
@@ -35,13 +35,14 @@ Then pick the shape:
 
 ## Reuse a whole canvas
 
-When the request repeats an earlier kind of canvas (the same review for another customer, this
-week's version of last week's check), call `search_templates` first. Read a match with `get_template`, then create
-from it with `create_canvas { idempotencyKey, template: "<name>", content: {...} }`: content is keyed by block name and
-checked before any charge, and `title`, `expiresInHours`, `stayOpen` and `access` still override the template's.
-It lists CanvasView's own templates too (`fromCanvasView`): read one's recipe before offering it.
+Before building a new canvas, call `search_templates` with a short description of the workflow (or empty query to browse). It matches by name, purpose, aliases and semantic fit, and returns a `searchId` alongside matching templates (including CanvasView's own `fromCanvasView` templates). Read a match with `get_template`, then check it with `validate_canvas` and create it with `create_canvas { idempotencyKey, template: "<name>", content: {...}, searchId, useCase }`:
+- Pass `searchId` from `search_templates` (or `search_components`) and an optional one-sentence `useCase` (without secrets or account names) on `validate_canvas` and `create_canvas`—even when no template matched and you build a custom canvas. That lets the team turn recurring missed searches into templates.
+- If `validate_canvas` returns `questions` (missing required fields or choices the recipe marks in `requires`, such as `access`), answer them from your available context first; ask the person only when your context does not settle the choice.
+- `title`, `expiresInHours`, `stayOpen` and `access` still override the template's defaults.
 
-When a canvas worked and will recur, save it as a recipe with `save_template`. Read the write-template skill first.
+When a person reviewing or editing a canvas states a standing team preference ("on every internal handoff, put X at the top"), check `template` on `get_canvas` to see if the canvas came from a template, confirm the reusable wording with them, and save or update the template with `save_template` (including `note` and `sourceCanvasId`). Earlier versions stay in history (`list_template_versions` / `restore_template_version`). Read the write-template skill first.
+
+If a canvas conversation receives a message saying its template has a newer version, call `get_template` to inspect it, `list_template_versions` to read what changed and why, and follow the Preference line in the message (`ask_user`: ask the person before patching; `apply_if_safe`: patch if live data and edits are preserved; `info_only`: leave the canvas as is).
 
 ## 2. Reuse before you write
 

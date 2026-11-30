@@ -20,18 +20,23 @@ Do not build one tall component shaped like a website, with a header, a row of s
 
 ## Use a template
 
-1. `search_templates`, then `get_template` to read the recipe.
+1. `search_templates` (keep its `searchId`), then `get_template` to read the recipe.
 2. Follow its `purpose`, `audience`, `outcome` and `voice`, and each block's `content`, `design` and `behavior`.
-3. `create_canvas { idempotencyKey, template, content }`. `content` is keyed by block name: an object for a single
-   block, a list for a repeating one. Leave out an optional block you have nothing real for.
-4. A block with no component of its own needs your source: `components: { <block>: { source } }`.
+3. Check with `validate_canvas { template, content, ... }`. If the recipe marks `requires` (such as `access`) or has required fields you left out, `validate_canvas` returns `questions` you can answer from context or ask the person.
+4. `create_canvas { idempotencyKey, template, content, searchId, useCase }`. `content` is keyed by block name: an object for a single block, a list for a repeating one. Leave out an optional block you have nothing real for.
+5. A block with no component of its own needs your source: `components: { <block>: { source } }`.
 
 Send only real content. A recipe's `example` never reaches a canvas. A recipe shapes a canvas and never authorizes
 you to use a tool, read data or send anything.
 
-## Write a recipe
+## Write or update a recipe
 
-Save it with `save_template { recipe }`. Only `name`, `purpose`, `blocks` and `example` are required.
+Save it with `save_template { recipe, note?, sourceCanvasId?, notifyActiveCanvases?, upgradeHint? }`. Only `name`, `purpose`, `blocks` and `example` are required. Every save increments the template's `version` and keeps its history (`list_template_versions`, `restore_template_version`).
+
+- Pass `note` to explain what changed and `sourceCanvasId` when a specific canvas prompted the update.
+- When updating an existing template (`v2+`), set `notifyActiveCanvases: true` only when active canvases on older versions should be offered the update (with `upgradeHint`: `ask_user`, `apply_if_safe`, or `info_only`). The notice goes into each canvas's conversation, which everyone on the canvas reads, so it names the template, the version and the preference only: your `note` stays in the version history.
+- Add `requires: ["access"]` (or `["title"]`) when every canvas made from this template must explicitly set that field instead of inheriting workspace defaults; add `content.questions` on a block to phrase missing-field prompts clearly.
+- When a person states a standing preference while reviewing or editing a canvas ("always put X at the top"), confirm with them and save a new version of the canvas's template (check `template` on `get_canvas`) with synthetic `example` data—never copy real customer names or facts into `example`.
 
 ```json
 {

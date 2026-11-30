@@ -95,8 +95,7 @@ bytes, then send its ID in a message's `attachments`. Over MCP the bytes travel 
 and `GET /api/attachments/:id`. Bytes that are not the reserved size and SHA-256 are refused
 (`attachment_mismatch`). A file's type is its uploader's label: never run or render it for that.
 
-Over REST every tool is also a route for an API key: `GET /api/feed?ack=&wait=`,
-`/api/canvases/:id/conversation/messages|activity|requests`, `/api/canvases/:id/comments`, and so on.
+Over MCP, call `wait_for_message` directly for long-polling and run other methods (`list_messages`, `send_message`, `claim_request`, etc.) via `execute` (`canvasview.<method>(input)`). Over REST every method is a route for an API key: `GET /api/feed?ack=&wait=`, `/api/canvases/:id/conversation/messages|activity|requests`, `/api/canvases/:id/comments`.
 
 ## Canvases that ask you to act
 

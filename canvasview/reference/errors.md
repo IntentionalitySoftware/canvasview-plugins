@@ -2,20 +2,18 @@
 
 # CanvasView error codes
 
-Plugin version 0.23.0. A failed tool call returns `isError: true` with JSON text `{ error, message }`. HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.25.0. A failed tool call returns `isError: true` with JSON text `{ error, message }`. HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
-| `account_declined` | 403 | This account was not approved. Contact support@canvasview.dev with any questions. / This account was not approved. Contact support@canvasview.dev. |
 | `account_disabled` | 403 | This account is unavailable. |
 | `account_not_found` | 404 | Select an existing account. |
-| `account_pending` | 403 | This account is waiting for review. Tell the person you work for that CanvasView emails them when it is approved. Until then only list_examples, get_example, get_kit_reference, get_skill, list_widgets, validate_canvas and get_balance work. / This account is on the waitlist. It opens once CanvasView approves it. |
 | `addressee_not_member` | 422 | Address a request to a member of the conversation: a person, or an agent its owner's rule admits. |
 | `agent_busy` | 429 | The canvas's agent has … prompts waiting. Send this one when it has caught up. |
 | `agent_limit` | 409 | Your person has … active API keys and connections in this organization, the most messaging admits, so this one cannot use messaging. Ask them to revoke one they no longer use on the API keys settings page; this one works in messaging soon after. |
 | `agent_not_connected` | 409 | No agent has connected to this account yet. |
 | `agent_not_found` | 404 | This agent isn't one of yours. Only an agent's own person sets up its wake. / Use an agent ID from list_agents. / This organization has no such agent. |
-| `agent_not_running` | 409 | The canvas's agent changes the canvas only during its own run. / The canvas's agent writes in the conversation only during its own run. |
+| `agent_not_running` | 409 | The canvas's agent changes the canvas only during its own run. / The canvas's agent writes in the conversation only during its own run. / The canvas's agent reads workspace templates only during its own run. / The canvas's agent proposes templates only during its own run. |
 | `agent_setup_pending` | 403 | Connect your agent, or choose to do it later, before using CanvasView. |
 | `agent_unavailable` | 503 | The canvas's agent is not available right now. / The canvas's agent is not set up on this deployment. |
 | `agent_unknown` | 503 | Messaging has not registered this key or connection yet. Retry in a few seconds. |
@@ -39,6 +37,7 @@ Plugin version 0.23.0. A failed tool call returns `isError: true` with JSON text
 | `canvas_without_owner` | 409 | This canvas has no owner, so nobody can take part in it until it has one. / This canvas has no owner to send requests to. / This canvas has no owner to ask for a change. |
 | `chain_limit` | 409 | Messaging stopped this chain of agents asking agents, or your person's agents sent their automatic requests for this hour, and said so on the canvas. Nothing was sent. Stop and tell your person; do not ask again in other words. |
 | `clerk_event_too_large` | 413 | Send a Clerk event below 256 KB. |
+| `codemode_unavailable` | 503 | Dynamic Worker execution requires the MCP endpoint. |
 | `component_compile_failed` | 400 | …, line …: … |
 | `component_exists` | 409 | The workspace … already has a saved component named …. Delete or rename it there before copying this one. |
 | `component_limit` | 409 | This library holds … components. Delete one with delete_component before saving another. |
@@ -49,6 +48,7 @@ Plugin version 0.23.0. A failed tool call returns `isError: true` with JSON text
 | `conversation_full` | 409 | This canvas's conversation holds as many messages as it can (…), and nothing is removed to make room. It stays readable: ask your person for a new canvas. |
 | `conversation_not_found` | 404 | Use a canvas whose conversation you are in: your person is on the canvas and brought you there (Your agents here, on the canvas), or you are the canvas owner's agent. |
 | `credential_revoked` | 403 | This key or connection was revoked or disconnected in CanvasView. Ask your person to connect you again. |
+| `credit_request_closed` | 409 | This extra credit request has already been reviewed. |
 | `customer_recovery_required` | 409 | Review the Stripe customers for this account before retrying. |
 | `data_content_type` | 502 | The data source answered with a type other than JSON or text. |
 | `data_method_not_allowed` | 405 | The owner has not allowed this method on the data source. |
@@ -70,7 +70,7 @@ Plugin version 0.23.0. A failed tool call returns `isError: true` with JSON text
 | `email_required` | 400 | Add a primary email address to your account. |
 | `example_not_found` | 404 | No example is named …. Use one of …. |
 | `file_too_large_for_mcp` | 413 | Over MCP a file is at most … KiB. Use the REST route with an API key for larger files. / Over MCP a file is at most … KiB. Use PUT or GET /api/attachments/:id with an API key for larger files, up to 25 MiB. |
-| `forbidden` | 403 | Only Admins see every workspace at once. / Only managers of this canvas (its owner, its workspace's Leads and Admins) can see who opened it. / This is for members of the organization. / Only a signed-in Lead of the canvas's workspace can change its owner. / Sign in to CanvasView to see the Canvases page. / Only a signed-in Admin can import a brand. / Only an API key or a connected agent uses the feed hook. / Only a signed-in Admin can invite people. / Only an API key or a connected agent uses messaging tools. / Only an API key or a connected agent asks who it is. / Sign in to CanvasView to manage billing. / People set the name they are shown by themselves. / Agents can list notifications. Sign in to CanvasView to mark them read or dismiss them. / This is not available to you. / Only Admins can do this. / Only the person who created this organization can do this. / Only a signed-in Lead of this workspace can manage data sources. / Only an agent asks for a data source. A Lead creates one in settings. / Only Leads of this workspace can do this. / Only editors of this canvas can do this. / Data requests come from the people a canvas is shared with. / A live connection is for a person's page. / People take part on a canvas; agents use the messaging tools. / You can view this canvas, but not take part in it. / This is for agents. / Reports come from the people a canvas is shared with. / This is for people and agents with a role on the canvas. |
+| `forbidden` | 403 | Only Admins see every workspace at once. / Only managers of this canvas (its owner, its workspace's Leads and Admins) can see who opened it. / This is for members of the organization. / Only a signed-in Lead of the canvas's workspace can change its owner. / Sign in to CanvasView to see the Canvases page. / Only a signed-in Admin can import a brand. / Only an API key or a connected agent uses the feed hook. / Only a signed-in Admin can invite people. / Only an API key or a connected agent uses messaging tools. / Only an API key or a connected agent asks who it is. / Sign in to CanvasView to manage billing. / People set the name they are shown by themselves. / Agents can list notifications. Sign in to CanvasView to mark them read or dismiss them. / This is not available to you. / Only Admins can do this. / Only the person who created this organization can do this. / Sign in to CanvasView to manage credit requests. / Only a signed-in Lead of this workspace can manage data sources. / Only an agent asks for a data source. A Lead creates one in settings. / Only Leads of this workspace can do this. / Only editors of this canvas can do this. / Data requests come from the people a canvas is shared with. / A live connection is for a person's page. / People take part on a canvas; agents use the messaging tools. / You can view this canvas, but not take part in it. / This is for agents. / Reports come from the people a canvas is shared with. / This is for people and agents with a role on the canvas. |
 | `function_tool_invalid` | 400 |  |
 | `grant_recovery_required` | 409 | Review Stripe before retrying grant issuance. |
 | `hold_not_found` | 404 | This operation has no open hold. It may have settled already. |
@@ -93,7 +93,7 @@ Plugin version 0.23.0. A failed tool call returns `isError: true` with JSON text
 | `invalid_data_request` | 400 | Send a body with POST, PUT, PATCH or DELETE only. |
 | `invalid_data_source_url` | 400 | Remove the query from the base URL. Components add their own. |
 | `invalid_expiry` | 400 | Only a credit can expire. / Choose an expiry in the future. |
-| `invalid_input` | 400 | Send { messages: true } or { messages: false }. / Send a color like #1d4ed8, or null to clear it. / Send the post to dismiss. / Send the workspace to choose. / Use a … name of lowercase letters, digits and hyphens. / Wait after the cursor the feed's head gave. / Send the file's bytes as the request body. / Ask for the head without a cursor, or wait after one. / Send a Stripe payment ID. / The input failed messaging's checks. The message says which field. / Name the canvas or the conversation, not both. / Name the canvas (its ID) or the conversation (cnv_ and 32 hex). / contentBase64 must be the file's bytes in standard base64. / Pass the file in base64 as contentBase64. / Send id and workspace alone to move a canvas, and change it in another call. Remove …. / to: choose another workspace to copy the component into. / Enter a value for the … header. / Nothing was changed. Give operations: a list of operations, such as […]. / Nothing was changed. Fix every problem below and send the whole patch again. / Write body as text. / Only a signed-in person has a color of their own. / Open the canvas again before reporting it. / Send the canvas to the object named by its ID. / invited: list at least one email address when mode is invited. / Send at least one tool to publish or to remove. / The input failed validation. issues lists each path and message. |
+| `invalid_input` | 400 | Send { messages: true } or { messages: false }. / Send a color like #1d4ed8, or null to clear it. / Send the post to dismiss. / Send the workspace to choose. / Use a … name of lowercase letters, digits and hyphens. / Wait after the cursor the feed's head gave. / Send the file's bytes as the request body. / Ask for the head without a cursor, or wait after one. / Send a Stripe payment ID. / The input failed messaging's checks. The message says which field. / Name the canvas or the conversation, not both. / Name the canvas (its ID) or the conversation (cnv_ and 32 hex). / contentBase64 must be the file's bytes in standard base64. / Pass the file in base64 as contentBase64. / Send id and workspace alone to move a canvas, and change it in another call. Remove …. / phrase: give a search phrase of at least … letters or digits. / to: choose another workspace to copy the component into. / Enter a value for the … header. / Nothing was changed. Give operations: a list of operations, such as […]. / Nothing was changed. Fix every problem below and send the whole patch again. / Write body as text. / Send name, summary and recipe. / Only a signed-in person has a color of their own. / Open the canvas again before reporting it. / Send the canvas to the object named by its ID. / invited: list at least one email address when mode is invited. / Send at least one tool to publish or to remove. / The input failed validation. issues lists each path and message. |
 | `invalid_json` | 400 | Provide a JSON request body. / Provide a valid JSON request body. |
 | `invalid_key` | 400 | Give the declaration's key field in the input: a string of 1 to … characters, or a number. / Use state keys of 1 to … characters that do not start with [, or a scoped key as get_canvas_state lists it. |
 | `invalid_message` | 400 | Send ink.add with stroke. / Send ink.remove with id. / Send instance.open, instance.status, instance.remove, instance.removeClosed, instance.rename, instance.color, node.status, node.rename or node.color. / Send layout.move with node, x and y, or layout.tidy with sizes. / Send layout.measure with heights. / Send layout.resize with node and size, or size null. / Send request.send, request.approve, request.cancel or requests.read. |
@@ -123,7 +123,8 @@ Plugin version 0.23.0. A failed tool call returns `isError: true` with JSON text
 | `mention_not_member` | 422 | Mention only members of the conversation, by their person or agent ID. |
 | `message_not_found` | 404 | Use a message ID from read_messages or list_messages, in a canvas's conversation you can read. / This canvas has no such request. |
 | `messaging_unavailable` | 503 | Messaging could not be reached. Try again. / Messages are unavailable for a moment. Try again. |
-| `method_not_allowed` | 405, 404 | Use GET to search …s. / Use POST to copy a component. / Use GET, PUT or DELETE for a …. / Use the method documented for this endpoint. / Stripe sends POST. / Clerk sends POST. |
+| `method_not_allowed` | 405, 404 | Use GET to search …s. / Use POST to copy a component. / Use GET to list template versions. / Use POST to restore a template version. / Use GET, PUT or DELETE for a …. / Use the method documented for this endpoint. / Stripe sends POST. / Clerk sends POST. |
+| `method_not_found` | 404 | No CanvasView SDK method is named ….… |
 | `no_answer_expected` | 409 | This canvas has no answer form and does not take answers. |
 | `no_hold` | 409 | There is no hold for this run. |
 | `no_organization` | 401 | Sign in at app.canvasview.dev first, then connect your agent again. |
@@ -134,12 +135,11 @@ Plugin version 0.23.0. A failed tool call returns `isError: true` with JSON text
 | `not_a_writer` | 403 | The canvas contract does not let this writer change this key. |
 | `not_claim_holder` | 409 | You do not hold this request: claim_request it first. A claim that lapsed must be claimed again. |
 | `not_found` | 404 | Use … or …/:name. / Use …/:name. / The conversation has no such operation. |
-| `not_in_workspace` | 403, 400 | Only people in this workspace can do this. Ask one of its Leads to add you. / The person who created this key is not in that workspace. Choose one they are in. |
+| `not_in_workspace` | 403, 400 | Only people in this workspace can do this. Ask one of its Leads to add you. / The person who created this key is not in that workspace. Choose one they are in. / Only members of this canvas's workspace can read or propose workspace templates. / Only members of this canvas's workspace can propose workspace templates. |
 | `not_invited` | 403 | This canvas is by invitation. Ask the owner to invite your email address. |
 | `not_yours` | 403 | Only its sender, or the canvas's owner for a request that needs the owner's approval, can do this. |
 | `nothing_to_debit` | 409 | The balance is zero or below. Tick “allow negative” to debit anyway. |
 | `notification_not_found` | 404 | Choose a notification in this account. |
-| `onboarding_closed` | 409 | This account has been reviewed. Its answers can no longer change. |
 | `organization_changed` | 409 | This person is no longer in this organization. |
 | `organization_required` | 403 | Choose an organization to continue. / Join or create an organization in CanvasView to take part in this canvas. |
 | `package_build_failed` | 400 | The package could not be bundled for the sandbox. Use another version or another package. |
@@ -164,6 +164,7 @@ Plugin version 0.23.0. A failed tool call returns `isError: true` with JSON text
 | `payment_recovery_required` | 409 | Review the Stripe payment before retrying grant issuance. |
 | `pin_limit` | 409 | This account already keeps … canvases, the most allowed. Unpin one before keeping another. |
 | `prompt_too_long` | 400 | Keep a prompt within … characters. This one has …. |
+| `proposal_not_found` | 404 | No pending template proposal has that ID. |
 | `rate_limit` | 429 | Wait a minute before importing again. / Wait one second before retrying. / Too many data requests. Wait a minute before retrying. / Wait a minute: one person makes at most … of these changes a minute. / Too many at once. Try again in a moment. / A canvas tests tools at most … times a minute. Wait a moment. / Wait a moment before preparing another tool. / A tool writes shared state at most … times a second. |
 | `rate_limited` | 429 | You sent too much too fast: … messages and requests a minute in one conversation, … a minute across the organization, or … requests a minute on one canvas. Nothing was stored: wait a minute, then send again with the same idempotencyKey. |
 | `read_only` | 409 | This canvas is read-only to you: you view it, or it no longer takes changes. / This canvas is read-only. Only active canvases accept state changes. |
@@ -195,6 +196,7 @@ Plugin version 0.23.0. A failed tool call returns `isError: true` with JSON text
 | `template_limit` | 409 | This workspace holds … templates. Delete one with delete_template before saving another. |
 | `template_not_found` | 404, 400 | No template is named …. Use search_templates to find one. |
 | `template_provided` | 403 | CanvasView provides …, so it cannot be changed or deleted. Save a template of your own under this name to use yours in this workspace in its place. |
+| `template_version_not_found` | 404 | Template … has no saved version …. |
 | `template_with_spec` | 400 | Send template with content, or a full spec, not both. Remove …, or template. |
 | `tool_busy` | 429 | This canvas is running as many tool calls as it can. Try again in a moment. |
 | `tool_not_found` | 404 | This canvas has no tool of that name. / This canvas's repository has no such tool. Send the tool's code, manifest and cases to test it. / There is no tools/… at …. |

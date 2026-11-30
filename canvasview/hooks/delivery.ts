@@ -120,13 +120,15 @@ export const answerOf = (value: unknown): unknown => {
 };
 
 /**
- * The sender of a message a send tool returned (send_message, send_request, add_comment), when it
- * is an agent: that is this agent. Null for any other answer.
+ * The sender of a message a send tool returned (send_message, send_request, add_comment, or a Code Mode execute
+ * result carrying one), when it is an agent: that is this agent. Null for any other answer.
  */
 export const selfOf = (value: unknown): string | null => {
   if (!isFields(value)) return null;
   const sender = value.sender;
-  return typeof sender === "string" && /^agt_[0-9a-f]{32}$/.test(sender) ? sender : null;
+  if (typeof sender === "string" && /^agt_[0-9a-f]{32}$/.test(sender)) return sender;
+  if (value.ok === true && isFields(value.result)) return selfOf(value.result);
+  return null;
 };
 
 // ----- What the session reads -----
@@ -541,7 +543,9 @@ export class Feed {
   /** The cursors after the checkpoint that address the agent, as the feed's own filter decides. */
   private async addressed(): Promise<ReadonlySet<number>> {
     try {
-      const page = pageOf(await this.host.call("list_messages", { addressed: true, limit: pageLimit }));
+      const answered = await this.host.call("execute", { code: `return await canvasview.list_messages({ addressed: true, limit: ${pageLimit} });` });
+      const value = isFields(answered) && answered.ok === true && "result" in answered ? answered.result : answered;
+      const page = pageOf(value);
       return new Set(page.items.map((item) => item.cursor));
     } catch {
       // Not knowing only means nothing is urgent by address this time; mentions still are.

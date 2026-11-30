@@ -23,7 +23,7 @@ claude --plugin-dir ./canvasview-plugin.zip
 
 The plugin connects to `https://app.canvasview.dev/mcp` with no key. The first time Claude Code
 uses it, run `/mcp`, choose the CanvasView server and sign in to CanvasView in your browser.
-You need a CanvasView account with credits.
+New CanvasView accounts start with $5 in credit.
 To disconnect, use "Clear authentication" in `/mcp`, or disconnect the client in CanvasView.
 
 The connection has a home workspace, where Claude acts unless a tool names another `workspace` you
@@ -31,6 +31,15 @@ are in. You can change it in the workspace's settings, under API keys.
 
 Then try it: ask Claude to build a CanvasView test canvas with a note, a table and a checklist, and
 give you the link. Open it, tick something off, and ask Claude what changed.
+
+## Code Mode
+
+The CanvasView MCP server exposes four tools instead of 85+ individual schemas:
+
+- `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), `@canvasview/kit` exports, skills, templates and examples.
+- `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`.
+- `wait_for_message`: long-poll your feed across canvases (up to 60s).
+- `open_canvas_card`: render a live interactive canvas card in hosts that support MCP Apps.
 
 ## Messages while Claude works
 

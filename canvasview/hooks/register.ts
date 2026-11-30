@@ -20,8 +20,8 @@ const bundledServer = "canvasview";
  * `$.mcp.connect` answers every name of that connection as one, so all its sessions share a lease.
  */
 const storeKey = "feed:canvasview";
-/** The tools whose answer is a message this agent sent, which names it. */
-const sendTools = /__(send_message|send_request|add_comment)$/;
+/** The tools whose answer may be a message this agent sent, which names it. */
+const sendTools = /__(send_message|send_request|add_comment|execute)$/;
 
 const bounded = (value: unknown, fallback: number, min: number, max: number) => {
   const number = Number(value ?? fallback);

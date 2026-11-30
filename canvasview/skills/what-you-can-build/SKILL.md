@@ -9,6 +9,10 @@ A canvas is a page of components that people open by link and work on together, 
 it; they use it; their answers, shared state, comments and changes come back to you. Pick the
 smallest thing below that does the job, then read the skill named beside it.
 
+## How you call CanvasView (Code Mode)
+
+Over MCP, discover SDK methods and schemas with `search` (pass `domain`, `query`, or exact `method`) and call any capability inside `execute` via `await canvasview.<method>(input)`. Chain multi-step work (validate, create, arrange) in one `execute` run and return only what you need. Use `wait_for_message` directly for long-polling and `open_canvas_card` to display a live card in MCP App hosts.
+
 ## From small to large
 
 | You need | Build | Read |
