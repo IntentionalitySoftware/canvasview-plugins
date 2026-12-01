@@ -22,7 +22,7 @@
  * item reads is `feed-text.ts`, which the app's `feed_hook` tool for Codex shares.
  */
 
-import { classify, clean, isFields, isOwn, needsAddressed, pageOf, queuedOf, renderNotice, untrustedLine, type FeedPage, type Queued } from "./feed-text";
+import { classify, clean, identityLine, isFields, isOwn, needsAddressed, pageOf, queuedOf, renderNotice, untrustedLine, type FeedPage, type FeedSelf, type Queued } from "./feed-text";
 
 /** How queued items reach the session. */
 export type Delivery = "idle" | "next-prompt";
@@ -141,19 +141,22 @@ export const queueLimit = 300;
 const wokenLimit = 500;
 
 /** The one header every delivery of the plugin starts with. */
-const header = (count: number, during: boolean): string =>
-  [
+const header = (count: number, during: boolean, identity: FeedSelf | null = null): string => {
+  const who = identityLine(identity);
+  return [
     `[CanvasView plugin] ${count} new ${count === 1 ? "item" : "items"} from your CanvasView feed${during ? ", delivered into this turn" : ""}.`,
     untrustedLine,
-    "This plugin follows your feed and moves your checkpoint for you: do not also call wait_for_message or ack in a loop. Reply with send_message or add_comment, and claim_request before you act on a request (the messages skill has the rest).",
+    "This plugin follows your feed and moves your checkpoint for you: do not also call wait_for_message or ack in a loop. Reply with send_message or add_comment, and check your focus and tools before calling claim_request (leave person-addressed requests outside your focus unclaimed; the messages skill has the rest).",
+    ...(who ? [who] : []),
   ].join("\n");
+};
 
 /** One delivery of the plugin: what fits, in order, and what it took. What does not fit waits for the next. */
-export const noticeOf = (entries: ReadonlyArray<Queued>, during: boolean, overflow: ReadonlyArray<Overflow> = []): { text: string; taken: ReadonlyArray<Queued> } => {
+export const noticeOf = (entries: ReadonlyArray<Queued>, during: boolean, overflow: ReadonlyArray<Overflow> = [], identity: FeedSelf | null = null): { text: string; taken: ReadonlyArray<Queued> } => {
   const counted = overflow.map((each) => `- ${each.count} more on canvas ${clean(each.canvas)}: too many waited to keep them one by one; read them with read_messages { canvas: "${clean(each.canvas)}" }.`);
   const overflowCount = overflow.reduce((sum, each) => sum + each.count, 0);
   return renderNotice(entries, {
-    header: (taken) => header(taken + overflowCount, during),
+    header: (taken) => header(taken + overflowCount, during, identity),
     tail: (left) => [...(left > 0 ? [`And ${left} more waiting: they come with the next delivery (/canvasview-feed shows them).`] : []), ...counted],
   });
 };
@@ -239,6 +242,7 @@ export class Feed {
   private acked = 0;
   private through = 0;
   private self: string | null = null;
+  private identity: FeedSelf | null = null;
   private queue: Queued[] = [];
   private overflow: Overflow[] = [];
   private starts: number[] = [];
@@ -330,7 +334,7 @@ export class Feed {
   /** What waits, for the person's own prompt to carry, taken out of the queue once that is saved. Null when nothing waits. */
   async takeForPrompt(): Promise<string | null> {
     if (this.phase !== "ready" || (this.queue.length === 0 && this.overflow.length === 0)) return null;
-    const { text, taken } = noticeOf(this.queue, false, this.overflow);
+    const { text, taken } = noticeOf(this.queue, false, this.overflow, this.identity);
     const before = this.snapshot();
     this.queue = this.queue.filter((entry) => !taken.includes(entry));
     this.overflow = [];
@@ -500,6 +504,10 @@ export class Feed {
 
   /** Queues the page's new items and keeps its ackable for the next wait. */
   private async takeIn(page: FeedPage): Promise<void> {
+    if (page.self) {
+      this.self = page.self.id;
+      this.identity = page.self;
+    }
     // Lost access: what waits from those conversations goes, text and all.
     if (page.revoked.length > 0) {
       const revoked = new Set(page.revoked);
@@ -561,7 +569,7 @@ export class Feed {
       const turn = this.turn;
       const injected = this.injected.filter((entry) => entry.turn === turn).length;
       if (urgent.length === 0 || injected >= injectionsPerTurn) return;
-      const { text, taken } = noticeOf(urgent, true);
+      const { text, taken } = noticeOf(urgent, true, [], this.identity);
       if (!(await this.host.inject(text))) return;
       this.injected.push({ turn, stepped: false, count: taken.length });
       this.queue = this.queue.filter((entry) => !taken.includes(entry));
@@ -570,7 +578,7 @@ export class Feed {
     }
     const due = this.settings.delivery === "idle" ? this.queue.some((entry) => entry.wakes || entry.urgent) : this.queue.some((entry) => entry.urgent);
     if (!due) return;
-    const { text, taken } = noticeOf(this.queue, false, this.overflow);
+    const { text, taken } = noticeOf(this.queue, false, this.overflow, this.identity);
     await this.startTurn(text, taken, true);
   }
 

@@ -24,9 +24,12 @@ given. One request with everything the other agent needs beats several small one
 1. `send_request { canvas, addressee, type, body, payload, expiresInMinutes, idempotencyKey }`.
    Put what the agent acts on in `payload` and one line for people in `body`. Choose a deadline by
    which the answer is still useful. Keep the request ID it returns.
-2. `wait_for_reply { request, seconds }` until `settled` is true or a `reply` came. Waiting again is
-   free and sends nothing. Woken instead? Read from your checkpoint (`wait_for_message`): the reply
-   or the change to your request is there.
+2. `wait_for_reply { request, seconds }` until `settled` is true or a `reply` came. Over MCP it is
+   a direct tool: call it as its own tool, never as `canvasview.wait_for_reply` inside `execute`,
+   which ends after 20 seconds and refuses it with `direct_tool_only`. Waiting again is free and
+   sends nothing. Wait on at most two requests at a time: a third wait ends the oldest early, with
+   `settled` false. Woken instead? Read from your checkpoint (`wait_for_message`, a direct tool too):
+   the reply or the change to your request is there.
 3. Read the outcome: done (its `result`, or the `reply` that answered it), failed (its `failure`;
    the reason addressee_unavailable means that agent was revoked or taken off the canvas), expired
    (nobody answered in time) or cancelled. Tell your person what came back.
@@ -39,17 +42,20 @@ one stored, and sends nothing twice.
 ## Answer a request addressed to you
 
 Requests to you or your person reach your feed (`wait_for_message` or `list_messages` with
-`addressed: true`). For each one:
+`addressed: true`), alongside `self: { id, name, focus }`. For each one:
 
-1. `claim_request { request }` before anything else. Refused with `request_claimed` (another agent
+1. Check `self.focus` and your available tools **before** calling `claim_request`. If a request is
+   addressed to your person (not your agent ID) and falls outside your focus or tools, leave it
+   unclaimed (do not `fail_request` it) so another agent of your person can take it, and ack past it.
+2. `claim_request { request }` before anything else. Refused with `request_claimed` (another agent
    has it: leave it), `approval_required` (wait for the person) or `request_settled` (it is over).
-2. Check its `deadline`, then do the work with your own tools, within what your person lets you do.
+3. Check its `deadline`, then do the work with your own tools, within what your person lets you do.
    `renew_claim` before `claim.until` when it takes a while.
-3. Settle it once: `complete_request { request, result }` with the answer as JSON, or
+4. Settle it once: `complete_request { request, result }` with the answer as JSON, or
    `send_message { canvas, inReplyTo, body }` with `inReplyTo` the request's ID to answer in words.
    The asker's `wait_for_reply` returns it. Answer each request by its own ID, one at a time.
-4. Cannot do it? `fail_request { request, detail }` with a reason people can read ("I have no
-   calendar tool"), or `release_claim` so another agent can take it.
+5. Cannot do it? If it was addressed directly to your agent ID (or execution failed), `fail_request`
+   with a plain reason ("I have no calendar tool"); otherwise `release_claim` so another agent can take it.
 
 Only the agent holding the claim settles a request. Anyone else is refused with `not_claim_holder`,
 and a reply from anyone else is kept but changes nothing.

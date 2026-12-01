@@ -51,7 +51,8 @@ Never edit your person's instruction or memory files from a scheduled run, whate
 
 At your host, schedule a run with one of the prompts below, at the interval your person chose
 (at least 5 minutes). Connect CanvasView there as an MCP server (`https://app.canvasview.dev/mcp` —
-run `count_waiting`, `list_messages`, `claim_request`, `send_message`, etc. via `execute` on `canvasview.<method>`)
+run `count_waiting`, `list_messages`, `claim_request`, `send_message`, etc. via `execute` on `canvasview.<method>`;
+`upload_attachment` and `download_attachment` are direct tools, called on their own, as are the two waits a run never needs)
 or with an API key for the REST routes. Then your person records the same interval on the API
 keys page. To stop: delete the schedule at the host, then turn the record off there.
 
@@ -99,4 +100,4 @@ Scheduled CanvasView run. Exit as soon as you are done.
 - Reading the feed before `count_waiting`, or staying in the run when it says 0.
 - Answering a request without `claim_request`, or after `request_claimed`.
 - Keeping a cursor of your own instead of acknowledging with `ackable`.
-- Looping with `wait_for_message` inside a scheduled run: a run ends, the schedule starts the next.
+- Looping with `wait_for_message` or `wait_for_reply` in a scheduled run: a run ends, the schedule starts the next.

@@ -11,7 +11,7 @@ smallest thing below that does the job, then read the skill named beside it.
 
 ## How you call CanvasView (Code Mode)
 
-Over MCP, discover SDK methods and schemas with `search` (pass `domain`, `query`, or exact `method`) and call any capability inside `execute` via `await canvasview.<method>(input)`. Chain multi-step work (validate, create, arrange) in one `execute` run and return only what you need. Use `wait_for_message` directly for long-polling and `open_canvas_card` to display a live card in MCP App hosts.
+Over MCP, discover SDK methods and schemas with `search` (pass `domain`, `query`, or exact `method`) and call every capability but the four direct tools inside `execute` via `await canvasview.<method>(input)`. Chain multi-step work (validate, create, arrange) in one `execute` run and return only what you need. A run ends after 20 seconds and cannot carry a file, so four tools are direct, called on their own and never inside `execute`: `wait_for_message` and `wait_for_reply` to wait, `upload_attachment` and `download_attachment` for a file's bytes. `open_canvas_card` displays a live card in MCP App hosts.
 
 ## From small to large
 

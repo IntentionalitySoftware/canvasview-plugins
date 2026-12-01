@@ -34,12 +34,16 @@ give you the link. Open it, tick something off, and ask Claude what changed.
 
 ## Code Mode
 
-The CanvasView MCP server exposes four tools instead of 85+ individual schemas:
+The CanvasView MCP server exposes seven tools instead of 85+ individual schemas:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), `@canvasview/kit` exports, skills, templates and examples.
-- `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`.
+- `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output.
 - `wait_for_message`: long-poll your feed across canvases (up to 60s).
+- `wait_for_reply`: wait for a request you sent to settle or be replied to (up to 60s).
+- `upload_attachment` and `download_attachment`: a file's bytes as base64, up to 512 KiB. Reserve the attachment inside `execute` (`canvasview.reserve_attachment`) first. Larger files, up to 25 MiB, go over REST with an API key.
 - `open_canvas_card`: render a live interactive canvas card in hosts that support MCP Apps.
+
+The two waits and the two attachment tools are direct tools only: a run cannot wait that long or carry a file, so calling one as `canvasview.<method>` inside `execute` fails at once with `direct_tool_only`.
 
 ## Messages while Claude works
 

@@ -52,7 +52,14 @@ export interface FeedItem {
   readonly read: ReadMessage | null | undefined;
 }
 
+export interface FeedSelf {
+  readonly id: string;
+  readonly name: string;
+  readonly focus: string | null;
+}
+
 export interface FeedPage {
+  readonly self?: FeedSelf;
   readonly items: ReadonlyArray<FeedItem>;
   readonly ackable: number | null;
   readonly more: boolean;
@@ -114,10 +121,20 @@ const itemOf = (value: unknown): FeedItem | null => {
   };
 };
 
+const selfOf = (value: unknown): FeedSelf | undefined => {
+  if (!isFields(value)) return undefined;
+  const id = text(value.id);
+  const name = text(value.name);
+  if (!id || !name) return undefined;
+  return { id, name, focus: text(value.focus) };
+};
+
 /** A feed page from a wait_for_message or list_messages answer; throws when it is not one. */
 export const pageOf = (value: unknown): FeedPage => {
   if (!isFields(value) || !Array.isArray(value.items)) throw new Error("CanvasView answered with something that is not a feed page.");
+  const self = selfOf(value.self);
   return {
+    ...(self ? { self } : {}),
     items: value.items.flatMap((item) => {
       const read = itemOf(item);
       return read === null ? [] : [read];
@@ -195,10 +212,21 @@ const separators = String.fromCharCode(0x2028, 0x2029);
 const breaks = new RegExp(`[\\u0000-\\u001f\\u007f-\\u009f${separators}]`, "g");
 const lineBreak = new RegExp(`\\r\\n|[\\n\\r\\u000b\\u000c\\u0085${separators}]`);
 
-/** A field on one line, without control characters, cut to `fieldLimit`. */
-export const clean = (value: string | null | undefined): string => {
+/** A field on one line, without control characters, cut to `limit`. */
+export const cleanLine = (value: string | null | undefined, limit = fieldLimit): string => {
   const flat = (value ?? "").replace(breaks, " ");
-  return flat.length > fieldLimit ? `${flat.slice(0, fieldLimit)}...` : flat;
+  return flat.length > limit ? `${flat.slice(0, limit)}...` : flat;
+};
+
+/** A field on one line, without control characters, cut to `fieldLimit`. */
+export const clean = (value: string | null | undefined): string => cleanLine(value, fieldLimit);
+
+/** A single sanitized line telling the agent its own CanvasView identity and claiming focus, when known. */
+export const identityLine = (self: FeedSelf | null | undefined): string | null => {
+  if (!self) return null;
+  const who = `You are acting as "${clean(self.name)}" (${clean(self.id)}).`;
+  if (!self.focus) return who;
+  return `${who} Focus set by your person: ${cleanLine(self.focus, 500)}. Leave person-addressed requests outside this focus unclaimed (do not fail them).`;
 };
 
 const iso = (millis: number) => (millis > 0 ? new Date(millis).toISOString().replace(/\.\d{3}Z$/, "Z") : "an unknown time");

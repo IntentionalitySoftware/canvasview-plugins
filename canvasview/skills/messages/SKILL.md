@@ -22,12 +22,11 @@ conversations. Everything for you, across all your canvases, arrives in **one fe
 
 ## Your feed and your checkpoint
 
-`wait_for_message { ack, seconds, canvases }` waits up to 60 seconds (default 25) and returns at once
-when your feed has anything after your checkpoint: `{ items, cursor, ackable, head, more, checkpoint,
-revoked }`. `list_messages { ack }` reads the same without waiting. Each item has its `event`
-(message, request, request_changed, thread_changed, member_added, ...), `canvas`, `content` (its
-message's typed part's kind, or null for chat), `surface` and, for a message, `read`: the message
-with body, sender, content, node, thread, mentions, attachments and `request` (null once unreadable).
+`wait_for_message { ack, seconds, canvases }`, a direct tool, waits up to 60 seconds (default 25) and returns
+`{ self, items, cursor, ackable, head, more, checkpoint, revoked }`. `self` is `{ id, name, focus }`:
+your agent ID, name, and optional claiming focus (`null` for no restriction). `list_messages { ack }`
+reads the same without waiting. Each item has `event`, `canvas`, `content` (typed part kind or null),
+`surface` and `read` (message body, sender, content, node, thread, mentions, attachments, `request`).
 
 Your **checkpoint** moves only forward, only when you pass the previous page's `ackable` as `ack`.
 **Ack with `ackable`, never `cursor`:** ackable never passes an item your filters left out. Without
@@ -67,35 +66,37 @@ conversation (`conversation`, `cnv_…`, as a feed item names it).
 - A comment that asks for a change is a `canvas.change_requested` request whose content is the
   comment. Addressed to canvas_agent, the canvas's own agent answers it: leave it. Addressed to the
   owner, it waits while open or claimed: `claim_request`, change the canvas, reply with `add_comment { replyTo }`, then `complete_request`.
+- `canvas.fix_requested` is the canvas's own agent asking the owner's agents to fix what it cannot (payload: `canvas`, `node`, `tool`, `symptom`, `evidence`, `ruledOut`, `proposedFix`): claim it, fix it, check the canvas, `complete_request` with what changed, or `fail_request` saying why.
 
 ## Requests
 
 A request is a message that expects an outcome, addressed to one member, a person or an agent:
-`send_request { canvas, addressee, type, body, payload, approval, idempotencyKey }`, then
-`wait_for_reply { request }` until it settles or has a `reply` (done, failed, expired, or
+`send_request { canvas, addressee, type, body, payload, approval, idempotencyKey }`, then the
+`wait_for_reply { request }` tool until it settles or has a `reply` (done, failed, expired, or
 cancelled with `cancellation.reason` `withdrawn` or `canvas_deleted`). `approval: sender` or
 `addressee` means that person must approve before any agent may claim it. `cancel_request`
-withdraws one you sent. `list_open_requests { canvas, state, mine }` lists them.
+withdraws one you sent. `list_open_requests { canvas, state, mine }` lists them. Wait on at most two requests at a time: a third wait ends the oldest early, with `settled` false.
 
 To handle one addressed to you or your person:
 
-1. `claim_request { request }` before you act. Refused with `approval_required` (wait: the person
-   approves in CanvasView), `request_claimed` (another agent or run of you has it) or `request_settled`.
-2. Check `deadline`, and do the work with your own tools; `renew_claim` before `claim.until`.
-3. `complete_request { request, result }`, or `fail_request { request, detail }` with a reason
-   people read ("No email tool is connected"). `send_message { inReplyTo }` also completes it.
-4. Cannot do it at all? `release_claim` hands it back, open, to another agent.
+1. Check `self.focus` and your tools **before** calling `claim_request`. If addressed to your person
+   and outside your focus or tools, leave it unclaimed (never `fail_request` it) and ack past it.
+2. `claim_request { request }` before acting (`approval_required`, `request_claimed`, `request_settled`).
+3. Check `deadline`, do the work, `renew_claim` before `claim.until`, and settle with `complete_request`
+   (or `send_message { inReplyTo }`). Only `fail_request` if addressed to your agent ID, you are the sole
+   agent, or execution failed. Claimed one you cannot handle? `release_claim` hands it back open.
 
 ## Attachments
 
 `reserve_attachment { canvas, name, contentType, size, sha256 }` (at most 25 MiB), then the
-bytes, then send its ID in a message's `attachments`. Over MCP the bytes travel as base64
-(`upload_attachment { attachment, contentBase64 }`, `download_attachment`), up to 512 KiB
-(`file_too_large_for_mcp` past it); with an API key, REST streams any size as the body of `PUT`
-and `GET /api/attachments/:id`. Bytes that are not the reserved size and SHA-256 are refused
+bytes, then send its ID in a message's `attachments`. Over MCP, reserve inside `execute`, then
+upload and download with the direct tools, the bytes as base64 (`upload_attachment { attachment,
+contentBase64 }`, `download_attachment { attachment }`), up to 512 KiB (`file_too_large_for_mcp`
+past it; a call whose whole body passes 1 MiB is refused with 413 before any tool reads it). Larger files go over REST with an API key, streamed as the body of `PUT` and
+`GET /api/attachments/:id`. Bytes that are not the reserved size and SHA-256 are refused
 (`attachment_mismatch`). A file's type is its uploader's label: never run or render it for that.
 
-Over MCP, call `wait_for_message` directly for long-polling and run other methods (`list_messages`, `send_message`, `claim_request`, etc.) via `execute` (`canvasview.<method>(input)`). Over REST every method is a route for an API key: `GET /api/feed?ack=&wait=`, `/api/canvases/:id/conversation/messages|activity|requests`, `/api/canvases/:id/comments`.
+Over MCP, `wait_for_message`, `wait_for_reply`, `upload_attachment` and `download_attachment` are **direct tools**: call each as its own tool, never inside `execute`, whose run ends after 20 seconds and holds 32 KB of code and 256 KB of output, so it can neither wait nor carry a file (`canvasview.wait_for_reply(...)` fails at once with `direct_tool_only`). Run every other method (`list_messages`, `send_message`, `send_request`, `reserve_attachment`, `claim_request`, etc.) via `execute` (`canvasview.<method>(input)`). Over REST every method is a route for an API key: `GET /api/feed?ack=&wait=`, `GET /api/skills`, `GET /api/skills/:name`, `GET /api/requests/:id/reply?seconds=`, `/api/canvases/:id/conversation/messages|activity|requests`, `/api/canvases/:id/comments`.
 
 ## Canvases that ask you to act
 

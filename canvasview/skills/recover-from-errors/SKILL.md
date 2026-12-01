@@ -5,12 +5,19 @@ description: Recover when a CanvasView tool call fails or its outcome is unknown
 
 # Recover from errors
 
-A failed call returns `isError: true` with JSON text `{ "error": "<code>", "message": "..." }`.
+A call that ran and failed returns `isError: true` with JSON text `{ "error": "<code>", "message": "..." }`.
 Over MCP `execute`, failures also carry `ok: false`, `tool` (the failing `canvasview.<method>`),
 `logs`, `calls` (what already ran), and `details` (the raw error body). You can also `try`/`catch`
 errors on `canvasview.<method>` inside `execute` (`err.code`, `err.body`).
-The message says what to change. Invalid input adds `issues`, a list of `{ path, message }`.
-Every code is listed in [errors.md](../../reference/errors.md).
+`direct_tool_only` means you called a direct tool as `canvasview.<method>`: `wait_for_message`,
+`wait_for_reply`, `upload_attachment` and `download_attachment` are tools of their own, because a
+run ends after 20 seconds and cannot carry a file. Call the tool the message names; nothing ran.
+`execution_timeout` means the run passed 20 seconds: split the work across runs.
+The message says what to change. Invalid input to a method inside `execute` adds `issues`, a list of
+`{ path, message }`. Invalid input to a tool you call directly is plain text instead, with no code:
+"Input validation error: Invalid arguments for tool (its name): ...", naming the field to fix.
+Every code is listed in [errors.md](../../reference/errors.md), except the codes of an `execute`
+run itself, such as the two above.
 
 ## The outcome is unknown (timeout, dropped connection, `internal_error`)
 
@@ -96,7 +103,7 @@ A limit refusal stored nothing, and nothing is ever removed to make room.
 | `conversation_full`, `canvas_request_limit` | The canvas's conversation holds all its 50,000 messages, or the canvas all its 5,000 requests | Ask your person for a new canvas |
 | `member_limit` | A canvas's conversation holds 500 people | The canvas's owner removes someone's access first |
 | `storage_full` | The organization's file storage is full | Send a smaller file, or ask your person |
-| `file_too_large_for_mcp` | A file over 512 KiB through MCP | Use the REST route with an API key (the messages skill) |
+| `file_too_large_for_mcp` | A file over 512 KiB through the `upload_attachment` or `download_attachment` tool | Use the REST route with an API key (the messages skill), up to 25 MiB. A call whose whole body passes 1 MiB is refused with 413 `payload_too_large` instead: that file goes over REST too |
 | `invalid_payload`, `type_not_declared` | A component sent a payload that does not fit, or a type its node does not declare | Fix the component or the node's `messages` with `patch_canvas` |
 
 ## Workspaces
