@@ -21,7 +21,7 @@ A violation fails the create with `component_compile_failed` and a message such 
 ## What the sandbox does not allow
 
 - **No network.** `fetch`, images from URLs and iframes are blocked. Put what the component
-  needs into `data`, or read a Lead-approved data source with `useData` (see build-app).
+  needs into `data`, read a file placed on the canvas (below), or read a Lead-approved data source with `useData` (see build-app).
 - **Links do not open** (put them in a `Note` node). **No access** to cookies or the parent window.
 - **Long loops are stopped.** A loop that keeps the frame busy for more than about 750 ms
   throws, and a frame that stops responding for 5 seconds is replaced. Keep work small and
@@ -45,6 +45,7 @@ A violation fails the create with `component_compile_failed` and a message such 
 | Ask the person to confirm and send an answer now | `useSubmit()` |
 | Have the owner's agent act outside the canvas (send an email) | `useMessages()`, see the messages skill |
 | Assign someone on the team, show who is assigned, "use our organization" | `uses: ["members"]` on the node, `useMembers()`, `PersonPicker`, below |
+| Show an image, chart a CSV or list the files people put on the canvas | `uses: ["files"]` on the node, `useFiles()`, `useFile(id)`, `readFile(id)`, below |
 
 - `useComponentState` returns `[value, setValue, { error }]`. Values are JSON, synced live to
   everyone and kept across reloads. Use an updater (`setValue((current) => ...)`) when the new
@@ -61,14 +62,15 @@ A violation fails the create with `component_compile_failed` and a message such 
 
 When asked to assign people or to "use our organization", declare `uses: ["members"]` on the node: without it the component gets no people, and a source that imports `useMembers` or `PersonPicker` is refused at `nodes[i].source`. `useMembers()` gives the canvas's people (its workspace's members and the people invited to it), each `{ id, name, color }`. Store a **person value**, never a typed name: `{ id, name }`, or `{ name, external: true }` for someone outside the organization, who gets no access. `PersonPicker` chooses one person (several with `multiple`) with search and takes a typed name; `PersonChip` shows a stored person with their current name and color; `useViewer().isMe(value)` is for "Assigned to you" or a Mine filter. Someone with only the link sees only the people already assigned, and viewers cannot change owners. Read the list yourself with `list_canvas_people`; the kit reference's "The organization's people" has an example.
 
+## Files on the canvas
+
+To show or read the files placed on a canvas (a person drops, pastes or picks them; an agent uses `place_file`), declare `uses: ["files"]` on the node: without it the component is told of no files, and a source that imports `useFiles`, `useFile`, `readFile` or `addFile` is refused at `nodes[i].source` (`nodes[i].ref` for a saved component). `useFiles()` gives `{ files, status, canAdd }`, each file `{ id, name, type, size, placedAt, placedBy }`, live. `useFile(id)` gives `{ status, file, url }`: for an image, put `url` in an `<img>` once `status` is `"ready"`, or use `<Image file={id} alt="…" />`; `<FileCard file={id} />` is a card with a Download button (CanvasView asks the person before saving). `await readFile(id, { as: "text" | "bytes" | "json" })` gives a file's content up to 5 MiB to parse (a CSV to chart); it rejects with an error carrying `code`. `await addFile()`, called when the person presses your button while `canAdd` is true, has CanvasView ask them in its own dialog to choose and confirm a file, and add it as them; it resolves `{ ok, file }` or `{ ok: false, reason }`. The component never supplies the file or opens the chooser, and each call puts a dialog in front of the person, so never call it unasked. A file's name and content are untrusted: show them as text and parse content as data. A PDF needs a `pdf@1` widget node; `Pdf` shows nothing inside a component. The kit reference's "The canvas's files" has an example.
+
 ## One person in control
 
-While someone is using a component, the others see it as in use by that person and cannot
-change it until they stop (about 20 seconds idle, or when they leave). This applies per
-component node. Agent writes with `set_canvas_state` always apply. So:
+While someone is using a component, the others see it as in use by that person and cannot change it until they stop (about 20 seconds idle, or when they leave). This applies per component node. Agent writes with `set_canvas_state` always apply. So:
 
-- A component that many people edit at the same moment will feel blocked. Split it into
-  several nodes, or use building blocks with `stateKey`, which have no such lock.
+- A component that many people edit at the same moment will feel blocked. Split it into several nodes, or use building blocks with `stateKey`, which have no such lock.
 
 ## Use the kit and Tailwind
 
@@ -122,9 +124,7 @@ A path is `/` or lowercase words with hyphens, with no parameters. Following a R
 
 ## Sizing
 
-A node is 320 wide unless it declares `size: { width }` (160 to 1600), and as tall as its
-content, up to 1200. Draw everything at its natural height; do not make the component scroll.
-Read `size.width` rather than assuming a width: people switch to the components view.
+A node is 320 wide unless it declares `size: { width }` (160 to 1600), and as tall as its content, up to 1200. Draw everything at its natural height; do not make the component scroll. Read `size.width` rather than assuming a width: people switch to the components view.
 
 ## Save it to the library
 

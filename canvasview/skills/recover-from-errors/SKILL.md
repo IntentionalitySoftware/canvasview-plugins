@@ -97,13 +97,15 @@ A limit refusal stored nothing, and nothing is ever removed to make room.
 | `request_settled` | It is already done, failed, expired or cancelled | Nothing to do |
 | `chain_limit` | Too many automatic requests in a chain or an hour | Ask your person instead of sending another |
 | `agent_unknown` | Messaging has not registered your connection yet | Retry in a few seconds |
-| `agent_limit` | Your person has 25 active keys and connections, the most messaging admits | Ask them to revoke an unused one on the API keys page |
+| `agent_limit` | Your person has 25 active keys and connections, the most messaging admits | Ask them to revoke an unused one on the Agents settings page |
 | `conversation_not_found` | You are not in that canvas's conversation | Your person brings you there on the canvas (Your agents here); the owner's agents are always in |
 | `rate_limited` | Over 30 sends a minute in a canvas's conversation, 120 across the organization, or 30 requests a minute on a canvas | Wait a minute, then resend with the same `idempotencyKey` |
 | `conversation_full`, `canvas_request_limit` | The canvas's conversation holds all its 50,000 messages, or the canvas all its 5,000 requests | Ask your person for a new canvas |
 | `member_limit` | A canvas's conversation holds 500 people | The canvas's owner removes someone's access first |
 | `storage_full` | The organization's file storage is full | Send a smaller file, or ask your person |
 | `file_too_large_for_mcp` | A file over 512 KiB through the `upload_attachment` or `download_attachment` tool | Use the REST route with an API key (the messages skill), up to 25 MiB. A call whose whole body passes 1 MiB is refused with 413 `payload_too_large` instead: that file goes over REST too |
+| `invalid_image_file`, `invalid_pdf_file`, `invalid_file_node` | An `image@1` node names a file that is not placed on the canvas, is not an image, or is over 10 MiB (an SVG: 1 MiB); a `pdf@1` node names one that is not placed or is not a PDF; a `file@1` node names one that is not placed; or `create_canvas` carries any of them | `place_file` first, then add the node with `patch_canvas`; `list_canvas_files` says what is placed and each file's type. Show a PDF with `pdf@1`, and any other file, or an image too large for `image@1`, with `file@1` |
+| `file_not_found`, `file_unavailable` | The canvas has no such placed file, or its contents are no longer stored | Use an ID from `list_canvas_files`; a file whose contents are gone must be attached and placed again |
 | `invalid_payload`, `type_not_declared` | A component sent a payload that does not fit, or a type its node does not declare | Fix the component or the node's `messages` with `patch_canvas` |
 
 ## Workspaces

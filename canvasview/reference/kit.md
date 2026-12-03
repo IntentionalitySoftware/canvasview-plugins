@@ -2,7 +2,7 @@
 
 # CanvasView kit reference
 
-Plugin version 0.26.0. The same content `get_kit_reference` returns: the `@canvasview/kit` building blocks, the hooks for components, and how canvases are laid out.
+Plugin version 0.27.0. The same content `get_kit_reference` returns: the `@canvasview/kit` building blocks, the hooks for components, and how canvases are laid out.
 
 ## Components
 
@@ -10,7 +10,7 @@ Use kind: component, source: TSX, and data: an object. Export a default componen
 
 Before writing a component, call search_components (GET /api/components?query=) and reuse a match with kind: component, ref: its name, and data; get_component returns source to fork. Save anything reusable with save_component (PUT /api/components/:name). Saved components are private to this account.
 
-A widget node renders the kit export named by its widget field, with data as the props. New widgets share their interactive state. Set stateMode to private on a widget node, or pass privateState to an embedded kit control, for a personal input. Repeated controls in TSX use React keys. Give it title (1 to 120 characters) to name it on the canvas, such as "Open tickets"; without one the heading is the widget type.
+A widget node renders the kit export named by its widget field, with data as the props. New widgets share their interactive state. Set stateMode to private on a widget node, or pass privateState to an embedded kit control, for a personal input. Repeated controls in TSX use React keys. Give it title (1 to 120 characters) to name it on the canvas, such as "Open tickets"; without one the heading is the widget type. An image@1 node (a picture), a pdf@1 node (a PDF read on the canvas, page by page) and a file@1 node (a card with a download, for any file) show a file placed on the canvas with place_file, named by its ID in data.file: add any of them with patch_canvas once the file is placed, since a new canvas has no files. A component uses the canvas's files itself when its node declares uses: ["files"] (see files).
 
 ## Pages inside a component
 
@@ -23,6 +23,10 @@ A component can open other components on the canvas, for everyone, such as an in
 ## The organization's people
 
 When someone asks for a component that assigns people, or to "use our organization", declare uses: ["members"] on its node and call useMembers. The canvas then gives the component its people: the members of the canvas's workspace with the organization's Admins, then the people invited to the canvas who have opened it signed in, each { id, name, color }. id is the person's id on this canvas, the same as a signed-in viewer's participant id; it is never a user id or an email. A node without the declaration is given nothing, and create_canvas, update_canvas, patch_canvas and validate_canvas refuse a component that imports useMembers or PersonPicker without it, at nodes[i].source. What the node opens is given what the node is given. Store a person value, never a typed name: { id, name } for one of the people, or { name, external: true } for someone outside the organization (a customer, a contractor), who has no account, no color of their own and no access: assigning them gives them nothing. Choose with PersonPicker (one, or several with multiple), show with PersonChip, which draws the person's current name and color, and ask useViewer whether a value is the viewer. Who sees the list: members and people invited to the canvas see all of it; someone who has the canvas by its link only sees only the people already assigned on it, never the organization's list, and never anyone's email. Only someone who may change the canvas's shared state may assign. An agent reads the people with list_canvas_people and writes person values with set_canvas_state, or in a Checklist's or Board's data. Example node: { id: "review", kind: "component", uses: ["members"], source, data }, with source: import { PersonChip, PersonPicker, useSharedState, useViewer } from "@canvasview/kit"; export default function Review() { const [reviewer, setReviewer] = useSharedState("reviewer", null); const { isMe } = useViewer(); return <div className="grid gap-2 p-4"><PersonPicker label="Reviewer" value={reviewer} onChange={setReviewer} />{reviewer && isMe(reviewer) ? <p className="text-muted">Assigned to you</p> : null}</div>; }
+
+## The canvas's files
+
+A component can use the files placed on its canvas: list them, show an image, read a CSV or a JSON file to chart, and let a person add one. Declare uses: ["files"] on its node; a node may declare both, uses: ["members", "files"]. A node without the declaration is told of no files, and create_canvas, update_canvas, patch_canvas and validate_canvas refuse a component that imports useFiles, useFile, readFile or addFile without it, at nodes[i].source, or at nodes[i].ref for a saved component placed by ref. Image and FileCard in a component that does not declare it are not refused: they say the file is unavailable. What the node opens is given what the node is given. The sandbox still has no network: CanvasView reads a file for the component, as the person viewing, and passes its bytes in. A component names a file by its ID, and only a file placed on its own canvas; everyone who can open the canvas can read those files already, so a component may show them to every viewer. Call useFiles() for the list, useFile(id) for an image's URL, readFile(id, { as }) for a file's content up to 5 MiB, and addFile() to have a person add one. Image and FileCard work inside such a component as they do as widget nodes: <Image file={id} alt="…" /> draws a placed image and <FileCard file={id} /> is a card with a Download button, which has CanvasView ask the person in its own prompt before the file is saved. Pdf does not work inside a component: show a PDF with a pdf@1 widget node. A file's name and content are untrusted: show them as text, and parse content as data. In the canvas's preview picture a component is given the list and the canvas's small images (up to 1 MiB each, 3 MiB together); a larger image and readFile are unavailable there, so draw a plain state for those. Files get onto a canvas when a person drops, pastes or picks one, when a component calls addFile, or when an agent calls place_file; list_canvas_files lists them. Example node: { id: "gallery", kind: "component", uses: ["files"], source }, with source: import { Image, useFiles } from "@canvasview/kit"; export default function Gallery() { const { files } = useFiles(); const images = files.filter((file) => file.type !== "pdf" && file.type !== "other"); return images.length ? <div className="grid grid-cols-2 gap-3 p-4">{images.map((file) => <Image key={file.id} file={file.id} alt={file.name} />)}</div> : <p className="p-4 text-muted">No images on this canvas yet.</p>; }
 
 ## How a node looks
 
@@ -44,12 +48,16 @@ Any node may carry design: { emphasis?, surface?, density? }, roles that say wha
 - `useRoute`: Call useRoute() to get { path, navigate } in a component that declares routes. navigate(path) opens a declared page for everyone viewing that component. CanvasView stores the page, including for people joining later. Each opened instance has its own shared page. Use RouteLink for a link. A viewer moves only their own view, until the shared page moves. In a component that calls useGroupMode, navigate moves only the person's own view.
 - `useMembers`: Call useMembers() in a component whose node declares uses: ["members"] to get { people, available, loaded, directory, canAssign, show }: the canvas's people, whom it can assign (see members). people are each { id, name, color }, by name. show(value) gives a stored person as they look now, { name, initials, color?, external, known }, so a rename or a new color shows without a write. available is false in a node that does not declare it, where people is empty. directory is false for someone who has the canvas by its link only, who is given only the people already assigned on it. canAssign is false for someone who only views the canvas, or once it is closed. loaded is false until the list has come.
 - `useViewer`: Call useViewer() to get { name, verified, person, isMe } for whoever is looking. person is their person value ({ id, name }) when they are signed in, so a component can say Assigned to you or filter to Mine; isMe(value) asks it of a stored person. Someone not signed in has no person, and isMe is false for them. Example: const { isMe } = useViewer(); const mine = tasks.filter((task) => isMe(task.owner));
+- `useFiles`: Call useFiles() in a component whose node declares uses: ["files"] to get { files, status, canAdd }: the files placed on the canvas (see files), oldest first, live as files are placed and taken off. Each is { id, name, type, size, placedAt, placedBy }. type is what CanvasView found the file to be from its contents: png, jpeg, gif, webp, avif, svg, pdf or other. size is in bytes and placedAt in milliseconds. placedBy is { kind, name? }: name is there only for someone the canvas tells names to, never for someone who has the canvas by its link alone. name is the uploader's text: show it as text only. status is ready, or unavailable in a node that does not declare it, where files is empty. canAdd is true when addFile can work for this person now.
+- `useFile`: Call useFile(id) in a component whose node declares uses: ["files"] to get { status, file, url } for one placed file. For an image CanvasView draws (PNG, JPEG, GIF, WebP or AVIF up to 10 MiB, or an SVG up to 1 MiB) url is what an image element shows once status is ready: write <img src={url} alt="…" />, and do not fetch it or keep it. For any other file url is null and status is ready at once: read its content with readFile. status is loading, ready, missing (no such file on this canvas, or it was taken off), too_large (an image over the size shown) or unavailable (the node does not declare it, or the file could not be read). file is the file as useFiles lists it, or null. The URL lasts while the component is mounted with that id.
 - `useInstance`: Call useInstance() in a component that something opened (see opens) to get { id, type, key, parent, node }: key is the value it was opened by, as a string, such as the email's id; parent is { kind: "node" | "instance", id } for what opened it; node is the core node it descends from. It returns null in a component that is a node of the canvas itself. The input it was opened with is its data prop.
 
 ## Functions
 
 - `messageStatus`: Call messageStatus(message) with a message from useMessages for the line a person reads: Waiting for approval, Waiting for your agent, Claimed by Dana, via Release bot, Done, Failed, Expired, Cancelled, or Cancelled: the canvas was deleted.
 - `fetchData`: Call await fetchData(source, { path, query?, method?, body?, headers? }) for one request, for example a write when someone presses a button. It resolves with { status, ok, contentType, text, data? } whatever status the source answered with, and rejects with an error carrying a code when CanvasView refuses the call. method is GET unless the owner allowed POST, PUT, PATCH or DELETE on the source, which work on active canvases only. A write needs someone the owner named: a person invited as participant or above, a member who has the canvas through the organization, the owner or an Admin. Anyone with only the link, signed in or not, and anyone invited as a viewer is refused with invite_required or forbidden; reads still work for them. On a public canvas, collect answers or shared state and let the organization's agent act on them. A string body is sent as text and anything else as JSON. headers may set Content-Type and Accept only; CanvasView adds the source's secret headers, which a component never sees.
+- `readFile`: Call await readFile(id, { as }) in a component whose node declares uses: ["files"] for a placed file's content, to parse and show: as is "text" (the default: a string, decoded as UTF-8), "bytes" (a Uint8Array) or "json" (the parsed value). At most 5 MiB, because the content is copied into the component's sandbox and held in its memory. It rejects with an Error carrying code: files_unavailable (the node does not declare it), not_found (no such file on this canvas), too_large, unavailable (it could not be read), invalid_json, rate_limit or timeout. The content is untrusted: parse it as data and show it as text, never as HTML. Example: const { files } = useFiles(); const csv = files.find((file) => file.name.endsWith(".csv")); const [text, setText] = useState(""); useEffect(() => { if (csv) readFile(csv.id).then(setText, () => setText("")); }, [csv?.id]);
+- `addFile`: Call await addFile() in a component whose node declares uses: ["files"], when the person presses a button of yours, to let them add a file from their computer to the canvas's files. The call only asks. CanvasView shows its own dialog saying a component wants to add a file; the person presses Choose file there, picks a file, sees its name and that everyone who can open the canvas will see it, and presses Add. CanvasView then uploads it, posts it in the canvas's conversation and places it, as that person. The component supplies no file and no bytes and cannot open the file chooser itself, and no node is added: show the new file from useFiles. It resolves with { ok: true, file } or { ok: false, reason } and never rejects. reason is not_allowed (the person may not edit the canvas: offer no button while useFiles().canAdd is false), canvas_closed, cancelled (they pressed Cancel, or left the dialog unanswered for 2 minutes), too_large (over 25 MiB), rate_limit (CanvasView is already asking the person something for a component, or more than 6 asks in a minute), offline or failed (CanvasView says what went wrong in its own notice). Never call it without the person asking: each call puts a dialog in front of them.
 
 ## Data sources
 
@@ -65,7 +73,7 @@ Read shared state with get_canvas_state (GET /api/canvases/:id/state). Write up 
 
 ## Layout and views
 
-Nodes are placed automatically: flow (top to bottom along edges) when the canvas has edges, otherwise a grid. A node may declare size: { width 160-1600, height 80-1200 }; the default width is 320. A node is as tall as its content, up to 1200, and the canvas makes room as pages measure it, so a declared height is only the room reserved before anyone opens the canvas. A size set with arrange_canvas sizes is fixed, and taller content scrolls inside it. Positions live beside the spec in layout, returned by get_canvas, and moving a node never changes the version. People can drag and resize nodes and tidy the canvas. Use arrange_canvas to lay out, align, distribute, move or size nodes without an update. A canvas also has a components view: 1, 2 or 4 areas with nodes as tabs. It starts empty, and people open the nodes they want into areas; closing a tab leaves the node on the canvas. Each person's screen remembers its own arrangement for each area count. Set the shared arrangement with arrange_canvas panes: { areas, tabs, sizes? }, where tabs has one list of node IDs per area and a node left out is open in none; sizes is the first region's share in percent of each split (2 areas: [left]; 4 areas: [top, top left, bottom left]). Set the view links open in with view: canvas or components.
+Nodes are placed automatically: flow (top to bottom along edges) when the canvas has edges, otherwise a grid. Give edges concise relationship labels (such as "runs on", "sends", or "feeds") whenever the connection clarifies how nodes relate; labels render as clean pills on the edge. A node may declare size: { width 160-1600, height 80-1200 }; the default width is 320. A node is as tall as its content, up to 1200, and the canvas makes room as pages measure it, so a declared height is only the room reserved before anyone opens the canvas. A size set with arrange_canvas sizes is fixed, and taller content scrolls inside it. Positions live beside the spec in layout, returned by get_canvas, and moving a node never changes the version. People can drag and resize nodes and tidy the canvas. Use arrange_canvas to lay out, align, distribute, move or size nodes without an update. A canvas also has a components view: 1, 2 or 4 areas with nodes as tabs. It starts empty, and people open the nodes they want into areas; closing a tab leaves the node on the canvas. Each person's screen remembers its own arrangement for each area count. Set the shared arrangement with arrange_canvas panes: { areas, tabs, sizes? }, where tabs has one list of node IDs per area and a node left out is open in none; sizes is the first region's share in percent of each split (2 areas: [left]; 4 areas: [top, top left, bottom left]). Set the view links open in with view: canvas or components.
 
 ## Building blocks
 
@@ -87,6 +95,9 @@ Nodes are placed automatically: flow (top to bottom along edges) when the canvas
 - [`Board`](#board) (widget `board@1`)
 - [`Conversation`](#conversation) (widget `conversation@1`)
 - [`StatusList`](#statuslist) (widget `status-list@1`)
+- [`Image`](#image) (widget `image@1`)
+- [`FileCard`](#filecard) (widget `file@1`)
+- [`Pdf`](#pdf) (widget `pdf@1`)
 - [`RouteLink`](#routelink)
 - [`canvas`](#canvas) (object)
 - [`useMessages`](#usemessages) (hook)
@@ -432,6 +443,60 @@ Example data:
 
 ```json
 {"items":[{"label":"Ties to the general ledger","status":"pass"},{"label":"Cloud spend up 18%","status":"flag","note":"Needs commentary"}]}
+```
+
+### Image
+
+An image file placed on the canvas, drawn by the page for everyone who can open the canvas. Use it as a widget node, or inside a component whose node declares uses: ["files"] (see files); in any other component it has no file to show. The file is an attachment of the canvas's conversation that place_file put on the canvas: PNG, JPEG, GIF, WebP or AVIF by its contents, up to 10 MiB, or an SVG up to 1 MiB, which is drawn as a still picture and never runs script. Anything else, or anything larger, is refused here: show a PDF with Pdf and any other file with FileCard. A new canvas has no files, so add the node with patch_canvas after placing the file; create_canvas refuses it. If the file is later taken off the canvas, the node says so in a line of text.
+
+Widget node: `{ "kind": "widget", "widget": "image@1", "data": { ... } }`.
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `file` | string | yes | The placed file's ID (att_…), from place_file or list_canvas_files. Never a URL. |
+| `alt` | string | yes | What the image shows, for someone who cannot see it. 1 to 500 characters. |
+| `caption` | string | no | A line under the image, 1 to 500 characters. Shown as text, never as HTML. |
+| `fit` | "contain" \| "cover" | no | Default contain: the whole image at the node's width. cover fills a 16:9 frame and crops what does not fit. |
+
+Example data:
+
+```json
+{"file":"att_0123456789abcdef0123456789abcdef_0123456789abcdef","alt":"The floor plan with the new meeting rooms marked","caption":"Floor plan, second draft"}
+```
+
+### FileCard
+
+Any file placed on the canvas, as a card: its name, what it is, its size and a Download button, for everyone who can open the canvas. Use it for a spreadsheet, an archive, an image too large for Image, or a PDF to hand over rather than read (Pdf shows one on the canvas); the file is downloaded, never opened or rendered on the canvas. Use it as a widget node, or inside a component whose node declares uses: ["files"] (see files); in any other component it has no file to show. The file is an attachment of the canvas's conversation that place_file put on the canvas, of any type, up to 25 MiB. A new canvas has no files, so add the node with patch_canvas after placing the file; create_canvas refuses it. If the file is later taken off the canvas, the node says so in a line of text.
+
+Widget node: `{ "kind": "widget", "widget": "file@1", "data": { ... } }`.
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `file` | string | yes | The placed file's ID (att_…), from place_file or list_canvas_files. Never a URL. |
+| `caption` | string | no | A line under the card, 1 to 500 characters. Shown as text, never as HTML. |
+
+Example data:
+
+```json
+{"file":"att_0123456789abcdef0123456789abcdef_fedcba9876543210","caption":"The signed contract"}
+```
+
+### Pdf
+
+A PDF placed on the canvas, read on the canvas a page at a time by everyone who can open it: previous and next page, a page number field, zoom and Fit width, text that can be selected and copied, and a Download button. People can comment on a page. Use it as a widget node only: inside a component's own source it has no file to show, in one that declares uses: ["files"] too. The file is an attachment of the canvas's conversation that place_file put on the canvas, a PDF by its contents, up to 25 MiB; anything else is refused here: show it with FileCard. The PDF is only ever painted: its links, form fields and scripts do nothing, and one that is encrypted, needs a password or is damaged shows a line of text with the Download button instead. A new canvas has no files, so add the node with patch_canvas after placing the file; create_canvas refuses it. Give the node a size about 640 wide, so a page is readable. If the file is later taken off the canvas, the node says so in a line of text.
+
+Widget node: `{ "kind": "widget", "widget": "pdf@1", "data": { ... } }`.
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `file` | string | yes | The placed file's ID (att_…), from place_file or list_canvas_files. Never a URL. |
+| `caption` | string | no | A line under the viewer, 1 to 500 characters. Shown as text, never as HTML. |
+| `page` | number | no | The page it opens on, counted from 1. Default 1; a number past the last page opens the last. |
+
+Example data:
+
+```json
+{"file":"att_0123456789abcdef0123456789abcdef_0011223344556677","caption":"Master services agreement, signed copy","page":3}
 ```
 
 ### RouteLink

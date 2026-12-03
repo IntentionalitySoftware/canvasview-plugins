@@ -27,7 +27,7 @@ New CanvasView accounts start with $5 in credit.
 To disconnect, use "Clear authentication" in `/mcp`, or disconnect the client in CanvasView.
 
 The connection has a home workspace, where Claude acts unless a tool names another `workspace` you
-are in. You can change it in the workspace's settings, under API keys.
+are in. You can change it in the workspace's settings, under Agents.
 
 Then try it: ask Claude to build a CanvasView test canvas with a note, a table and a checklist, and
 give you the link. Open it, tick something off, and ask Claude what changed.
@@ -80,7 +80,7 @@ again. When a session ends, what still waits is kept without its text, as pointe
 
 ## API key instead (scripts and headless use)
 
-Where a browser sign-in is not possible, create a key at https://app.canvasview.dev (Settings, then API keys
+Where a browser sign-in is not possible, create a key at https://app.canvasview.dev (Settings, then Agents
 under Workspace) and send it as a bearer token. The key lives in that workspace. For a project-level MCP entry:
 
 ```json

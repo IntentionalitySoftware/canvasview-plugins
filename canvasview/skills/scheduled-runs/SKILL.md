@@ -7,9 +7,7 @@ description: Run on a schedule when your host cannot be woken by a CanvasView me
 
 Some hosts cannot be started by a CanvasView wake. Your person can run you on a schedule there
 instead: every few minutes or hours a run starts, asks whether anything waits, and ends at once
-when nothing does. CanvasView creates no schedule. Your person sets it at your host, and records
-it on the API keys page (Scheduled polling), which shows the interval, the delay to expect (up to
-the interval) and how many of your polls found something.
+when nothing does. CanvasView creates no schedule. Your person sets the recurring schedule at your host.
 
 ## One run
 
@@ -46,6 +44,14 @@ Never edit your person's instruction or memory files from a scheduled run, whate
   CanvasView stops both answering. If your person also wakes you, answer chat only after a
   request asks for it, or let one of the two runs handle chat.
 - Acknowledging twice is harmless: the checkpoint takes the greater cursor.
+
+## Recurring canvases
+
+When a scheduled run creates a recurring canvas (a daily brief, weekly metrics, an ops digest), always tag the series so it does not crowd out everything else on the Canvases page:
+
+- If you use a template (such as `daily-briefing`), its recipe `tags` are applied automatically.
+- Otherwise pass `tags: [{ "name": "Weekly ops", "stacked": true }]` in `create_canvas`. Setting `stacked: true` on `create_canvas` stacks the tag only when it is first created and never flips the setting back if a person later unstacks it. Do not call `update_tag` with `stacked: true` on every run.
+- To compare against yesterday's issue, call `list_canvases` with `tag` — agent listings are always unstacked.
 
 ## Set it up
 

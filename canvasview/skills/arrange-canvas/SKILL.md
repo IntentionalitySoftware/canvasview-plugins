@@ -71,6 +71,36 @@ To keep their current horizontal order and only level them, align and distribute
 Align and distribute keep the chosen nodes apart but may overlap nodes you did not choose, so
 check the returned layout.
 
+## Frames
+
+A frame is a titled box that holds nodes and clips what sticks out, such as one stage of a tool canvas. `get_canvas`
+lists `frames` (`id`, `title`, `x`, `y`, `width`, `height`, `source`: `spec` or `live` for one a person drew, and
+`hidden` for a spec frame a person removed) and says which frame each node and instance is in (`frame`; structured
+content has `frameOf`). A frame is not content: no edges, names, colors or minimizing.
+
+- Tidy or a `layout` over every node (no `nodes`) arranges frames and loose nodes as blocks and never rearranges
+  inside a frame. Naming a framed node in `nodes` without `within` is refused.
+- `within` arranges only that frame's members, inside it. Without `nodes` it starts at the frame's padding (24); with
+  `nodes` it starts at that group's own top-left. It never resizes the frame, so pair it with `sizes` on the frame
+  (240 to 6000 wide, 160 to 4000 high) when the members overflow. Overflow is clipped, not grown.
+- `frames` moves nodes and instances in or out, free: `{ "<node or instance id>": "<frame id>" }`, or `null` to take
+  one out (it moves down off the frame). Without a `position` a node takes the frame's next free slot. A person's
+  hand-made frame is a target only here, by its `id`: a node's `frame` in the spec cannot name it.
+- `positions` on a frame's ID moves the frame with its members. All coordinates are canvas coordinates, never
+  relative to a frame.
+- A member that `positions`, `sizes` or `within` leaves wholly outside its frame leaves the frame where it stands;
+  one partly outside stays in it, clipped.
+
+Grow a frame and lay its members out in a row:
+
+```json
+{ "id": "<canvas id>", "sizes": { "stage-1": { "width": 1400, "height": 480 } },
+  "within": "stage-1", "layout": "row", "spacing": 20 }
+```
+
+Declare frames with `patch_canvas` `add_node { node: { kind: "frame", id, title } }` (a `frame` field on a node or `update_node`
+puts it in one); removing a frame leaves its members where they are.
+
 ## Plans
 
 A canvas made from a template has a `plan`: rows, stacks and grids of node IDs in its spec. CanvasView places the
@@ -114,4 +144,5 @@ Set the shared arrangement and the view links open in:
 - Using `update_canvas` (which may cost money and bumps the version) just to move nodes.
 - Guessing positions without reading `get_canvas` first.
 - A node ID that is not on the canvas: the call fails with `unknown_nodes` and nothing changes.
+- Moving a framed node with `positions` only partly out of its frame and expecting it to leave: use `frames` with `null`.
 - Arranging a canvas that is answered or closed: it fails with `canvas_closed`.

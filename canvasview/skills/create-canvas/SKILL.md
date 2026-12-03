@@ -5,30 +5,22 @@ description: Create a CanvasView canvas when someone needs people to decide, rev
 
 # Create a canvas
 
-A canvas is a page of components that people open by link. Over MCP, inspect schemas with `search`
-and run SDK calls inside `execute` (`await canvasview.validate_canvas(...)`, `await canvasview.create_canvas(...)`),
+A canvas is a page of components that people open by link. Over MCP, inspect schemas with `search` and run SDK calls inside `execute` (`await canvasview.validate_canvas(...)`, `await canvasview.create_canvas(...)`),
 then send the link (or `open_canvas_card` in MCP App hosts) and read back structured answers and shared state. Creating a canvas costs money (see `get_balance`), so get it right the first time.
 
 ## 1. Start from the purpose
 
 Before you write any nodes, answer three questions, in your head or with the person:
 
-- **What must come back?** A choice, a yes or no, a few numbers, a ticked list, free text.
-  This becomes the `answerSchema`. If nothing comes back and people simply work on it
-  together, make a canvas with no answer form (below).
-- **Who will use it?** One decider, a reviewer, a whole team at once. This decides the access
-  mode (see the work-with-people skill). Component interactions are shared. Mark personal drafts explicitly private.
-- **What do they need to see to answer well?** Only the evidence that changes the answer.
-  Leave out everything else, and never send secrets or data the person should not see.
+- **What must come back?** A choice, a yes or no, a few numbers, a ticked list, free text. This becomes the `answerSchema`. If nothing comes back and people simply work on it together, make a canvas with no answer form (below).
+- **Who will use it?** One decider, a reviewer, a whole team at once. This decides the access mode (see the work-with-people skill). Component interactions are shared. Mark personal drafts explicitly private.
+- **What do they need to see to answer well?** Only the evidence that changes the answer. Leave out everything else, and never send secrets or data the person should not see.
 
 Then pick the shape:
 
-- **Decision canvas**: one question, evidence, and an input block that drafts the answer.
-  This is the default.
-- **A canvas people keep working in**: leave out `answerSchema` (and `question` if the title says enough). People work
-  over time (a board, a shared list, a live table); there is no answer panel, the canvas never
-  becomes `answered`, and it stays open until you close it or it expires. Keep values in shared
-  state automatically. Give a value a `stateKey` to read it by name with `get_canvas_state`; refresh data with `patch_canvas`.
+- **Decision canvas**: one question, evidence, and an input block that drafts the answer. This is the default.
+- **A canvas people keep working in**: leave out `answerSchema` (and `question` if the title says enough). People work over time (a board, a shared list, a live table); there is no answer panel, the canvas never
+  becomes `answered`, and it stays open until you close it or it expires. Keep values in shared state automatically. Give a value a `stateKey` to read it by name with `get_canvas_state`; refresh data with `patch_canvas`.
   Blocks there need no `field`: there is no answer to draft into.
 - **Open decision**: an `answerSchema` with `stayOpen: true` accepts any number of answers.
 - **Your agent acts outside the canvas** (sends an email): message types on a component, in the messages skill.
@@ -46,9 +38,7 @@ If a canvas conversation receives a message saying its template has a newer vers
 
 ## 2. Reuse before you write
 
-1. If the request resembles an earlier canvas, call `search_components` first (an empty
-   query lists the most used). Reuse a match with `{ "kind": "component", "ref": "<name>", "data": {...} }`.
-   `get_component` returns the source if you need to fork it.
+1. If the request resembles an earlier canvas, call `search_components` first (an empty query lists the most used). Reuse a match with `{ "kind": "component", "ref": "<name>", "data": {...} }`. `get_component` returns the source if you need to fork it.
 2. Otherwise use the built-in building blocks as widget nodes. They cover most needs:
 
 | Need | Block (widget) |
@@ -62,6 +52,7 @@ If a canvas conversation receives a message saying its template has a newer vers
 | A contract or long text, a diff | `DocumentViewer` (`document@1`) |
 | Dated events | `Timeline` (`timeline@1`) |
 | A message thread to read; results of checks | `Conversation` (`conversation@1`); `StatusList` (`status-list@1`) |
+| An image, a PDF to read, or any file to download, once the canvas exists: `place_file`, then `patch_canvas` (the messages skill) | `Image` (`image@1`); `Pdf` (`pdf@1`); `FileCard` (`file@1`) |
 | Pick one option | `Decision` (`decision@1`) |
 | A few typed fields | `SchemaForm` (`form@1`) |
 | Tasks with owners, to do, doing, done | `Checklist` (`checklist@1`), or `Board` (`board@1`) for cards in columns |
@@ -76,17 +67,14 @@ Exact props for every block are in [kit.md](../../reference/kit.md) (also return
 
 ## 3. Wire answers correctly
 
-Input blocks (`Decision`, `SchemaForm`, `Checklist`, `Approval`, `Calculator`) draft into the
-answer panel when you give them `field`. Every `field` must be declared in `answerSchema`:
+Input blocks (`Decision`, `SchemaForm`, `Checklist`, `Approval`, `Calculator`) draft into the answer panel when you give them `field`. Every `field` must be declared in `answerSchema`:
 
-- `Decision` with `field: "choice"` → `choice` as a string, ideally an `enum` of the option values.
-  With `requireReason: true` it also drafts `choiceReason`; declare that too.
+- `Decision` with `field: "choice"` → `choice` as a string, ideally an `enum` of the option values. With `requireReason: true` it also drafts `choiceReason`; declare that too.
 - `Checklist` → an `array` with `items: { "type": "integer" }` (the indexes of the items done). People pick owners of its items and of `Board` cards from the workspace's people; to set one, give `owner` a person: `{ "id", "name" }` with an `id` from `list_canvas_people`, or `{ "name": "Acme legal", "external": true }` for an outsider. A plain name is refused.
 - `Approval` and `Calculator` → an `object`.
 - `SchemaForm` → an `object` in `field`, or with `spread: true` one answer field per property.
 
-Mark only what you truly need as `required`: an answer missing a required field is rejected.
-After the first answer the canvas becomes `answered` and accepts no more changes, unless you set `stayOpen: true`.
+Mark only what you truly need as `required`: an answer missing a required field is rejected. After the first answer the canvas becomes `answered` and accepts no more changes, unless you set `stayOpen: true`.
 
 ## 4. Create it
 
@@ -109,15 +97,24 @@ After the first answer the canvas becomes `answered` and accepts no more changes
 }
 ```
 
-- **Idempotency key**: one unique key per canvas you intend to create, derived from the task
-  (not random on every attempt). Retrying with the same key and the same input never creates
+- **Idempotency key**: one unique key per canvas you intend to create, derived from the task (not random on every attempt). Retrying with the same key and the same input never creates
   or charges twice. Changing the input under the same key is an `idempotency_conflict`.
 - Node `id`s are yours: short, stable, readable (`context`, `costs`, `choice`). Edges and `arrange_canvas` refer to them.
 - `expiresInHours` defaults to a week (168) unless a Lead or an Admin changed it; the maximum is 2160 (90 days).
 - `workspace` (an id or slug from `list_workspaces`) creates it there, else in your home workspace; it uses that workspace's saved components, templates and data sources.
+- `tags`: file recurring or related canvases at creation with up to 10 workspace tag names (1 to 40 characters, case-insensitive). For a recurring series (such as a daily brief or weekly ops review), pass `{ "name": "Weekly ops", "stacked": true }` so the tag starts stacked on the Canvases list without overriding the workspace if someone later unstacks it. To change tags on an existing live canvas for free (no new version), read its current `tags` with `get_canvas` and call `update_canvas` with `id` and `tags` alone (mixing `tags` with `spec` fails with `tags_alone`). Use `list_canvases` with `tag` to find earlier issues in a series.
 - With edges, nodes are laid out top to bottom along them; without edges, in a grid.
 
-The result has `id`, `url`, `version` and `unitsLeft` (included updates left).
+The result has `id`, `url`, `version`, `tags` and `unitsLeft` (included updates left).
+
+### Stages in frames
+
+A tool canvas with stages declares a `kind: "frame"` node for each (`size` 240 to 6000 by 160 to 4000, default 960 by 640) and names it in each member's `frame`. A frame clips overflow, takes no edges and counts toward the 100 nodes.
+
+```json
+{ "id": "brief", "kind": "frame", "title": "Step 1: Brief" },
+{ "id": "brief-form", "kind": "component", "ref": "brief-form", "frame": "brief" }
+```
 
 ## 5. Send the link
 
@@ -127,7 +124,7 @@ Give the person the `url` with one sentence on what you need from them and by wh
 
 Call `list_examples` and start from the closest with `get_example`: a complete, working `create_canvas`
 input. Replace its `idempotencyKey` and sample data. Before `create_canvas`, `update_canvas` or
-`patch_canvas`, send the same input to `validate_canvas`: it runs every check the real call runs, charges
+`patch_canvas`, send the same input to `validate_canvas`: it runs the real call's checks (all but an image, PDF or file node's file, which only the real call checks), charges
 nothing, and returns `issues` with a `path` into your input, or `priceMicroUsd` when valid. Fix them all.
 
 - [decision-with-evidence.json](../../examples/decision-with-evidence.json): a vendor choice with evidence and a reason.

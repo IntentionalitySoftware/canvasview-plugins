@@ -36,6 +36,7 @@ Save it with `save_template { recipe, note?, sourceCanvasId?, notifyActiveCanvas
 - Pass `note` to explain what changed and `sourceCanvasId` when a specific canvas prompted the update.
 - When updating an existing template (`v2+`), set `notifyActiveCanvases: true` only when active canvases on older versions should be offered the update (with `upgradeHint`: `ask_user`, `apply_if_safe`, or `info_only`). The notice goes into each canvas's conversation, which everyone on the canvas reads, so it names the template, the version and the preference only: your `note` stays in the version history.
 - Add `requires: ["access"]` (or `["title"]`) when every canvas made from this template must explicitly set that field instead of inheriting workspace defaults; add `content.questions` on a block to phrase missing-field prompts clearly.
+- Add top-level `tags: [{ "name": "Daily brief", "stacked": true }]` (up to 10 unique tag names, 1 to 40 characters) when canvases made from this template belong to a recurring series. `stacked` applies only when the template creates a tag that does not exist yet in the workspace; it never overrides a workspace's existing choice. Any `tags` passed on `create_canvas` merge with the recipe's tags.
 - When a person states a standing preference while reviewing or editing a canvas ("always put X at the top"), confirm with them and save a new version of the canvas's template (check `template` on `get_canvas`) with synthetic `example` data—never copy real customer names or facts into `example`.
 
 ```json
