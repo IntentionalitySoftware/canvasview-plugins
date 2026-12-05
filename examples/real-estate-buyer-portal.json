@@ -1,0 +1,59 @@
+{
+  "description": "A chrome-less PIN-protected Real Estate Buyer Portal (one portal canvas per buyer unlocking bespoke house canvases via PinGate and useAccessSession).",
+  "input": {
+    "idempotencyKey": "example-real-estate-buyer-portal-replace-me",
+    "title": "Buyer Portal — Maple & Oak Shortlist",
+    "landingNode": "gate",
+    "nodes": [
+      {
+        "id": "gate",
+        "kind": "component",
+        "title": "Buyer Portal",
+        "uses": [
+          "access"
+        ],
+        "size": {
+          "width": 520,
+          "height": 460
+        },
+        "data": {
+          "agentName": "Jordan Rivera · Harbor Realty",
+          "heading": "Private home shortlist",
+          "subtitle": "Enter the 4-digit PIN from your agent to open each property canvas, compare inspections, and leave tour notes.",
+          "tourTip": "Each property opens in its own full canvas so you can inspect maps, disclosures, and leave comments directly on any room or document."
+        },
+        "source": "import { PinGate, type AccessSession } from \"@canvasview/kit\";\n\ntype Data = {\n  agentName: string;\n  heading: string;\n  subtitle: string;\n  tourTip: string;\n};\n\nexport default function BuyerPortal({ data }: { data: Data }) {\n  return (\n    <div className=\"min-h-full bg-background text-foreground font-sans p-6 flex items-center justify-center\">\n      <div className=\"w-full max-w-lg\">\n        <p className=\"text-xs uppercase tracking-wider text-muted mb-2\">{data.agentName}</p>\n        <PinGate\n          title={data.heading}\n          subtitle={data.subtitle}\n          codeLabel=\"4-digit buyer PIN\"\n          codeLength={4}\n          submitLabel=\"Open shortlist\"\n          defaultTarget=\"new-tab\"\n        >\n          {(session: AccessSession) => (\n            <section className=\"rounded-lg border border-border bg-surface p-6 grid gap-4\">\n              <div className=\"flex items-start justify-between gap-4\">\n                <div className=\"grid gap-1\">\n                  <h1 className=\"text-xl font-heading font-semibold text-foreground\">{data.heading}</h1>\n                  <p className=\"text-sm text-muted\">\n                    {session.label ? `Unlocked for ${session.label}` : \"Shortlist unlocked\"}\n                    {session.role === \"participant\" ? \" · Comments & answers enabled\" : \" · View only\"}\n                  </p>\n                </div>\n                <button\n                  type=\"button\"\n                  className=\"rounded border border-border bg-background px-3 py-1.5 text-sm text-foreground hover:bg-surface\"\n                  onClick={() => void session.lock()}\n                  disabled={session.pending}\n                >\n                  {session.pending ? \"Locking…\" : \"Lock\"}\n                </button>\n              </div>\n              <p className=\"text-sm text-muted\">{data.tourTip}</p>\n              {session.canvases.length > 0 ? (\n                <ul className=\"grid gap-2.5\">\n                  {session.canvases.map((property, index) => (\n                    <li key={property.id}>\n                      <button\n                        type=\"button\"\n                        className=\"w-full text-left rounded-md border border-border bg-background px-4 py-3 flex items-center justify-between gap-3 hover:border-accent\"\n                        onClick={() => session.openCanvas(property.id, { target: \"new-tab\" })}\n                      >\n                        <span className=\"grid gap-0.5\">\n                          <span className=\"text-xs text-muted tabular-nums\">Property {index + 1}</span>\n                          <span className=\"text-sm font-medium text-foreground\">{property.title}</span>\n                        </span>\n                        <span className=\"text-xs font-medium text-foreground\">Open canvas ↗</span>\n                      </button>\n                    </li>\n                  ))}\n                </ul>\n              ) : (\n                <p className=\"text-sm text-muted\">No property canvases are attached to this buyer portal yet.</p>\n              )}\n            </section>\n          )}\n        </PinGate>\n      </div>\n    </div>\n  );\n}\n"
+      },
+      {
+        "id": "setup",
+        "kind": "declarative",
+        "medium": "ui",
+        "title": "Agent setup checklist",
+        "spec": {
+          "root": "r",
+          "elements": {
+            "r": {
+              "type": "Note",
+              "props": {
+                "markdown": {
+                  "$state": "/data/markdown"
+                }
+              },
+              "children": []
+            }
+          }
+        },
+        "data": {
+          "markdown": "### One portal per buyer\n\n1. Create one bespoke canvas per home (inspection PDF, map, disclosures, comps, tour checklist).\n2. Open **Access → Access code** (or call `set_canvas_access_code`), set a 4-digit PIN with role **Respond**, and attach those home canvases.\n3. Share `/embed/<this-canvas-id>/gate` (or embed it on your brokerage site via **Access → Embed**). Buyers enter the PIN once, open every attached home canvas, and comment with no account required."
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "gate",
+        "to": "setup",
+        "label": "Setup notes"
+      }
+    ]
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "description": "A team works through a shared checklist live, each item to do, doing or done with an owner from the workspace's people, then the lead records go or no-go.",
+  "input": {
+    "idempotencyKey": "example-checklist-review-replace-me",
+    "title": "Launch readiness: billing v2",
+    "question": "Is billing v2 ready to launch on Thursday?",
+    "nodes": [
+      {
+        "id": "plan",
+        "kind": "declarative",
+        "medium": "ui",
+        "spec": {
+          "root": "main",
+          "elements": {
+            "main": {
+              "type": "Timeline",
+              "props": { "events": { "$state": "/data/events" } },
+              "children": []
+            }
+          }
+        },
+        "data": {
+          "events": [
+            { "at": "2026-11-10", "label": "Code freeze", "status": "success" },
+            { "at": "2026-11-11", "label": "Load test", "detail": "Target 500 requests per second", "status": "warning" },
+            { "at": "2026-11-12", "label": "Launch", "detail": "Thursday 10:00 UTC" }
+          ]
+        }
+      },
+      {
+        "id": "checks",
+        "kind": "declarative",
+        "medium": "ui",
+        "spec": {
+          "root": "main",
+          "elements": {
+            "main": {
+              "type": "Checklist",
+              "props": {
+                "items": { "$state": "/data/items" },
+                "stateKey": "launch-checks",
+                "field": "checked"
+              },
+              "children": []
+            }
+          }
+        },
+        "data": {
+          "items": [
+            "Load test passed",
+            "Rollback tested",
+            { "label": "Support briefed", "owner": { "name": "Northwind support desk", "external": true }, "note": "Share the new invoice screenshots" },
+            "Status page message drafted"
+          ]
+        }
+      },
+      {
+        "id": "go",
+        "kind": "declarative",
+        "medium": "ui",
+        "spec": {
+          "root": "main",
+          "elements": {
+            "main": {
+              "type": "Decision",
+              "props": {
+                "options": { "$state": "/data/options" },
+                "requireReason": true,
+                "field": "launch"
+              },
+              "children": []
+            }
+          }
+        },
+        "data": {
+          "options": [
+            { "value": "go", "label": "Go" },
+            { "value": "no-go", "label": "No-go" }
+          ]
+        }
+      }
+    ],
+    "edges": [
+      { "from": "plan", "to": "checks" },
+      { "from": "checks", "to": "go" }
+    ],
+    "answerSchema": {
+      "type": "object",
+      "properties": {
+        "launch": { "type": "string", "title": "Launch", "enum": ["go", "no-go"] },
+        "launchReason": { "type": "string", "title": "Reason" },
+        "checked": { "type": "array", "title": "Checks done", "items": { "type": "integer" } }
+      },
+      "required": ["launch"]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "canvasview": {
+      "type": "http",
+      "url": "https://app.canvasview.dev/mcp",
+      "headers": {
+        "X-CanvasView-Plugin": "0.29.0"
+      }
+    }
+  }
+}

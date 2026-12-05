@@ -1,0 +1,113 @@
+{
+  "description": "One choice between vendors, with the evidence beside it and a required reason.",
+  "input": {
+    "idempotencyKey": "example-decision-with-evidence-replace-me",
+    "title": "Vendor renewal: Acme or Globex",
+    "question": "Should we renew with Acme or switch to Globex?",
+    "nodes": [
+      {
+        "id": "context",
+        "kind": "declarative",
+        "medium": "ui",
+        "spec": {
+          "root": "main",
+          "elements": {
+            "main": {
+              "type": "Note",
+              "props": { "markdown": { "$state": "/data/markdown" } },
+              "children": []
+            }
+          }
+        },
+        "data": { "markdown": "Our Acme contract ends on **1 December**. Globex is cheaper but needs a two-week migration.\n\nPick one and say why." }
+      },
+      {
+        "id": "costs",
+        "kind": "declarative",
+        "medium": "ui",
+        "spec": {
+          "root": "main",
+          "elements": {
+            "main": {
+              "type": "MetricTiles",
+              "props": { "tiles": { "$state": "/data/tiles" } },
+              "children": []
+            }
+          }
+        },
+        "data": {
+          "tiles": [
+            { "label": "Acme per month", "value": 1200, "unit": "USD", "baseline": 1100 },
+            { "label": "Globex per month", "value": 980, "unit": "USD" }
+          ]
+        }
+      },
+      {
+        "id": "compare",
+        "kind": "declarative",
+        "medium": "ui",
+        "spec": {
+          "root": "main",
+          "elements": {
+            "main": {
+              "type": "Comparison",
+              "props": {
+                "options": { "$state": "/data/options" },
+                "criteria": { "$state": "/data/criteria" },
+                "recommended": { "$state": "/data/recommended" }
+              },
+              "children": []
+            }
+          }
+        },
+        "data": {
+          "options": [
+            { "name": "Acme", "values": { "Price": "$1,200", "Support": "24/7", "Migration": "None" } },
+            { "name": "Globex", "values": { "Price": "$980", "Support": "Business hours", "Migration": "Two weeks" } }
+          ],
+          "criteria": ["Price", "Support", "Migration"],
+          "recommended": "Acme"
+        }
+      },
+      {
+        "id": "choice",
+        "kind": "declarative",
+        "medium": "ui",
+        "spec": {
+          "root": "main",
+          "elements": {
+            "main": {
+              "type": "Decision",
+              "props": {
+                "options": { "$state": "/data/options" },
+                "layout": "cards",
+                "requireReason": true,
+                "field": "choice"
+              },
+              "children": []
+            }
+          }
+        },
+        "data": {
+          "options": [
+            { "value": "renew", "label": "Renew with Acme", "description": "Keeps current terms and support" },
+            { "value": "switch", "label": "Switch to Globex", "description": "Saves about $2,600 a year" }
+          ]
+        }
+      }
+    ],
+    "edges": [
+      { "from": "context", "to": "compare" },
+      { "from": "costs", "to": "compare" },
+      { "from": "compare", "to": "choice" }
+    ],
+    "answerSchema": {
+      "type": "object",
+      "properties": {
+        "choice": { "type": "string", "title": "Vendor", "enum": ["renew", "switch"] },
+        "choiceReason": { "type": "string", "title": "Reason" }
+      },
+      "required": ["choice", "choiceReason"]
+    }
+  }
+}

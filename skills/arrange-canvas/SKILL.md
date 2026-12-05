@@ -1,0 +1,143 @@
+---
+name: arrange-canvas
+description: Lay out, line up, space, move or resize nodes on a CanvasView canvas, and choose between the canvas view and the components view. Use when someone asks to tidy a canvas, put one thing next to another, or show parts side by side.
+---
+
+# Arrange a canvas
+
+Layout lives beside the canvas spec. Moving or sizing nodes with `arrange_canvas` is free, does
+not change the canvas version, and moves the nodes live in every open browser. Use it instead of
+`update_canvas` whenever only the arrangement changes.
+
+## Sizing and automatic layout
+
+Choose `size: { width }` (160–1600) to fit what each node needs rather than leaving wide content at the 320px fallback:
+- **Checkpoints**: ~360–440 (focused notes, checklists, decisions), ~560–720 (charts, comparisons, calculators), ~760–1120 (tables, boards, multi-column grids, portals). Height grows naturally up to 1200.
+- **Auto-placement**: `edges` lay nodes out top-to-bottom (`flow`); without edges, nodes go in a `grid`. For editorial layouts (wide hero above side-by-side analysis + decision rail), use `arrange_canvas` and verify with `screenshot_canvas`.
+
+People can drag and resize nodes and tidy the canvas themselves. Resending a canvas with `update_canvas`
+does not undo their moves: a position in the spec only wins when it is new or changed.
+
+## `arrange_canvas` operations
+
+Pass the canvas `id` and any of these. They apply in this order: `sizes`, `layout`, `positions`,
+`align`, `distribute`. `nodes` limits `layout`, `align` and `distribute` to those node IDs, and
+`spacing` sets the gap (default 40).
+
+- `layout`: `flow`, `grid`, `row` or `column`.
+- `positions`: `{ "<node id>": { "x": 0, "y": 0 } }`, the top-left corner of each node.
+- `sizes`: `{ "<node id>": { "width": 640, "height": 360 } }`. Fixes the size: taller content
+  scrolls inside it. Use it only when someone asks for a node of a set size; people can also drag a node's corner.
+- `align`: `left`, `right`, `top`, `bottom`, `center-horizontal` (one shared center x) or
+  `center-vertical` (one shared center y).
+- `distribute`: `horizontal` or `vertical`, with gaps of `spacing` or shared evenly.
+
+The result is the final layout of every node (`x`, `y`, `width`, `height`), plus `panes` and `view`.
+
+### "Line these up"
+
+Put the chosen nodes in one row with equal gaps:
+
+```json
+{ "id": "<canvas id>", "nodes": ["costs", "compare", "choice"], "layout": "row", "spacing": 40 }
+```
+
+To keep their current horizontal order and only level them, align and distribute instead:
+
+```json
+{ "id": "<canvas id>", "nodes": ["costs", "compare", "choice"], "align": "top", "distribute": "horizontal" }
+```
+
+### "Put the chart next to the table"
+
+1. Call `get_canvas` and read `layout` for both nodes, for example
+   `"spend": { "x": 0, "y": 280, "width": 640, "height": 320 }`.
+2. Place the chart to the right, at the same top, one gap away:
+
+```json
+{ "id": "<canvas id>", "positions": { "trend": { "x": 680, "y": 280 } } }
+```
+
+`x` is the table's `x` + `width` + 40. For "below", use the table's `y` + `height` + 40 and its `x`.
+
+### "Tidy it up"
+
+`{ "id": "<canvas id>", "layout": "flow" }` (with edges) or `"grid"`. Layouts never overlap nodes.
+Align and distribute keep the chosen nodes apart but may overlap nodes you did not choose, so
+check the returned layout.
+
+## Frames
+
+A frame is a titled box that holds nodes and clips what sticks out, such as one stage of a tool canvas. `get_canvas`
+lists `frames` (`id`, `title`, `x`, `y`, `width`, `height`, `source`: `spec` or `live` for one a person drew, and
+`hidden` for a spec frame a person removed) and says which frame each node and instance is in (`frame`; structured
+content has `frameOf`). A frame is not content: no edges, names, colors or minimizing.
+
+- Tidy or a `layout` over every node (no `nodes`) arranges frames and loose nodes as blocks and never rearranges
+  inside a frame. Naming a framed node in `nodes` without `within` is refused.
+- `within` arranges only that frame's members, inside it. Without `nodes` it starts at the frame's padding (24); with
+  `nodes` it starts at that group's own top-left. It never resizes the frame, so pair it with `sizes` on the frame
+  (240 to 6000 wide, 160 to 4000 high) when the members overflow. Overflow is clipped, not grown.
+- `frames` moves nodes and instances in or out, free: `{ "<node or instance id>": "<frame id>" }`, or `null` to take
+  one out (it moves down off the frame). Without a `position` a node takes the frame's next free slot. A person's
+  hand-made frame is a target only here, by its `id`: a node's `frame` in the spec cannot name it.
+- `positions` on a frame's ID moves the frame with its members. All coordinates are canvas coordinates, never
+  relative to a frame.
+- A member that `positions`, `sizes` or `within` leaves wholly outside its frame leaves the frame where it stands;
+  one partly outside stays in it, clipped.
+
+Grow a frame and lay its members out in a row:
+
+```json
+{ "id": "<canvas id>", "sizes": { "stage-1": { "width": 1400, "height": 480 } },
+  "within": "stage-1", "layout": "row", "spacing": 20 }
+```
+
+Declare frames with `patch_canvas` `add_node { node: { kind: "frame", id, title } }` (a `frame` field on a node or `update_node`
+puts it in one); removing a frame leaves its members where they are.
+
+## Plans
+
+A canvas made from a template has a `plan`: rows, stacks and grids of node IDs in its spec. CanvasView places the
+nodes by the plan and moves them as their real heights arrive, until someone moves a node. Tidy goes back to the plan.
+Remove it with `patch_canvas` `set { plan: null }`, or send a new one the same way.
+
+## Canvas view and components view
+
+Every canvas has two views:
+
+- **Canvas view**: nodes on a board, with edges. Best for an overview, many small nodes, and
+  showing how evidence leads to the decision.
+- **Components view**: the screen split into 1, 2 or 4 areas (two side by side, four in a two
+  by two grid), each showing nodes as tabs at full size. Best when people work closely with a
+  few large nodes: a contract beside its approval, a table beside its chart, a component that
+  needs room.
+
+Set the shared arrangement and the view links open in:
+
+```json
+{
+  "id": "<canvas id>",
+  "panes": { "areas": 2, "tabs": [["addendum"], ["sign-off"]] },
+  "view": "components"
+}
+```
+
+- Give one list of node IDs per area. Each node appears at most once; nodes you leave out are
+  open in no area. Without a default the view starts empty and people open the nodes they want.
+- `sizes` sets each split's first region in percent (10 to 90): `[left]` for 2 areas,
+  `[top, top left, bottom left]` for 4. Leave it out for even splits.
+- People can change their own screen without changing the default for others, and their screen
+  remembers its own arrangement for each area count. A new default you set reaches people who
+  have not arranged their own screen.
+- A hidden tab is unmounted, so a component reloads when its tab is shown again. Values in
+  shared state survive; values in React state do not.
+- Small screens show one area: the person's one-area arrangement.
+
+## Common mistakes
+
+- Using `update_canvas` (which may cost money and bumps the version) just to move nodes.
+- Guessing positions without reading `get_canvas` first.
+- A node ID that is not on the canvas: the call fails with `unknown_nodes` and nothing changes.
+- Moving a framed node with `positions` only partly out of its frame and expecting it to leave: use `frames` with `null`.
+- Arranging a canvas that is answered or closed: it fails with `canvas_closed`.

@@ -1,0 +1,97 @@
+---
+name: create-canvas
+description: Create a multi-medium CanvasView canvas (UI, 3D, PDF, Graphic, or Tier 2 TSX) when someone needs people to decide, review, approve, collaborate, or download deliverables. Covers declarative specs, /data/... separation, answerSchema, library reuse, and sending the link.
+---
+
+# Create a canvas
+
+A canvas holds live nodes across four declarative mediums (`ui`, `3d`, `pdf`, `graphic`) plus Tier 2 custom TSX. Call `get_context()` first (or `get_context({ canvasId })` before editing an existing canvas) to check your workspace, balance/cap, applicable skills, and ordered `nextSteps`. Over MCP, inspect schemas with `search` and call SDK methods inside `execute` (`validate_canvas`, `create_canvas`), then send the link (or `open_canvas_card`) and read back answers, shared state, or deliverables. Creating a canvas costs money (`get_balance`), so validate first.
+
+## 1. Start from the purpose
+
+- **What must come back?** Choices, numbers, ticked items, or text become `answerSchema`. If people just collaborate, review a deliverable, or edit live data, omit `answerSchema` (and `question`): it stays open with no answer panel. Use `stayOpen: true` with `answerSchema` for multiple submissions.
+- **Who will use it?** One decider, invited reviewers, or a workspace team (see work-with-people). Interactive blocks share state automatically; keep personal drafts private.
+- **What evidence belongs?** Only what changes the outcome or deliverable. Never send secrets.
+- **Always write `description`.** Plain text (up to 300 characters, no links or email addresses—the canvas link is already in the email). Address it to the people who will open the canvas: what it is, what is wanted of them, and by when. Invitees read it first in the invitation email and in the canvas header.
+  - Good: `"Pick one of three homepage directions by Friday. Comments on the copy are welcome too."`
+  - Bad: `"A canvas with a table, a chart, and a decision block."` (describes parts instead of what the person should do)
+
+## 2. Reuse before you write
+
+1. **Whole canvas**: call `search_templates` (keep its `searchId`), inspect with `get_template`, validate and create via `create_canvas { idempotencyKey, template: "<name>", content, searchId, useCase }`. Pass `searchId` and a one-sentence `useCase` even when building custom canvases. Answer `questions` from context first. If a person states a standing team preference, check `template` on `get_canvas` and update via `save_template` (`note`, `sourceCanvasId`; see write-template). On a template-update notice, read `list_template_versions` and honor its preference (`ask_user`, `apply_if_safe`, `info_only`).
+2. **Duplicate an existing canvas**: call `duplicate_canvas { id, idempotencyKey, title?, workspace?, access?, tags?, includeState?, includeTools?, expiresInHours? }` to fork a live canvas you can read into a fresh `v1` copy (default title `"<Original> (copy)"`, priced as `create_canvas`). Preserves spec, compiled TSX, layout/frames, panes, annotations, stickers, and live tools (`includeTools: true` by default; cross-workspace requires matching approved `dataSources`). Always resets access to target workspace defaults (never inheriting invite lists, link exposure, or PIN grants), starts an empty conversation/log, omits placed files, and resets shared state unless `includeState: true`.
+3. **Existing workspace items**: call `search_components` across all 5 mediums (`ui`, `pdf`, `graphic`, `3d`, Custom App). Reuse with `{ kind: "declarative", medium, ref: "<name>", data }` or `{ kind: "component", ref: "<name>", data }`, or fork via `get_component`. Promote live nodes via `save_from_canvas`.
+4. **Organization design**: call `get_skill` with `{ name: "design-system" }` first. Tier 1 declarative specs auto-inherit all 12 Org Design tokens across `ui`, `3d`, `pdf`, and `graphic` (including `.pdf`, `.svg`, `.png`, and 3D PNG downloads).
+
+## 3. Choosing between Tier 1 declarative (`json-render`) and Tier 2 TSX
+
+CanvasView gives you two complementary ways to build nodes—mix them freely on the same canvas:
+
+- **Tier 1 `kind: "declarative"` (`json-render` specs across 4 mediums)**: Fast, zero-iframe, statically validated, auto-inherits all 12 Organization Design tokens, and supports surgical RFC 6902 edits (`patch_canvas` `update_node` `specPatch`) plus in-place upgrade to TSX via `eject_node`. Compose shadcn layout primitives (`Card`, `Stack`, `Grid`, `Tabs`, `Badge`, `Separator`, `Progress`) around CanvasView blocks rather than dropping bare single blocks onto the board.
+
+| Medium | Catalog & Role |
+| --- | --- |
+| `ui` (64 + 13 actions) | 35 shadcn primitives + 22 CanvasView blocks (`Note`, `RecordDetail`, `DataTable`, `Chart`, `MetricTiles`, `Comparison`, `DocumentViewer`, `Timeline`, `Conversation`, `StatusList`, `Decision`, `Approval`, `Calculator`, `Poll`, `RankedVote`, `Board`, `Checklist`, `PersonPicker`, `PersonChip`, `Image`, `FileCard`, `Pdf`) + 4 Canvas Apps (`Database`, `Document`, `Embed`, `Viz`) + 3 embeddables (`Scene3D`, `Graphic`, `PdfPreview`). Actions: `setState`, `pushState`, `removeState`, `validateForm`, `stateWrite`, `draftAnswer`, `requestSubmit`, `sendMessage`, `fetchData`, `callTool`, `openInstance`, `navigate`, `addFile`. |
+| `3d` (45) | Interactive WebGL scenes (`Scene3D` when embedded in `ui`), with high-res PNG snapshot download. |
+| `pdf` (14) | Page-by-page PDF rendered in-browser (`PdfPreview` when embedded in `ui`), with `.pdf` download and page comments. |
+| `graphic` (9) | Crisp Satori vector/raster graphics (`Graphic` when embedded in `ui`), with `.svg` and `.png` downloads. |
+
+- **Tables: prefer `Database` over `DataTable`.** Default to the `Database` Canvas App (`{ type: "Database", props: { table: "<id>", columns, rows } }`, or create/update live SQLite tables with `create_table`, `mutate_table`, and `import_table_file` for up to 50,000 rows). It gives people typed columns (select badges, currency, percent, person, formulas), resizable headers, grid/kanban views, inline editing, live filtering/sorting, and CSV export—and `Chart` can plot it live via `props.table`. Reserve `DataTable` only for tiny, static read-only summaries.
+- **Strict structure / `data` separation**: bind dynamic copy, numbers, and rows with `{ "$state": "/data/..." }` into `node.data` (never put `"data"` in `spec.state`—that raises `reserved_state_key`). Updating `node.data` via `patch_canvas` refreshes UI, 3D, PDF, and Graphic without touching `spec` and costs no included update.
+- **Placed files**: `Image`, `Pdf`, and `FileCard` show files placed via `place_file` (named by ID in `data.file`)—add them with `patch_canvas` after creating the canvas.
+- **Tier 2 TSX (`kind: "component"`)**: Reach for TSX whenever you want bespoke visual craft or custom interaction—editorial cards, rich comparison grids, interactive client portals (`PinGate`), custom calculators, shaders, npm `packages`, `uses: ["members"|"files"|"access"]`, or `SchemaForm` / `RouteLink` / `ToolUnavailable` (TSX-only; in declarative `ui` use shadcn inputs + `draftAnswer` / `validateForm`). See build-component.
+- **Size each node for its content**: Set `size: { width }` intentionally (range 160–1600) rather than leaving wide content squeezed into a narrow box—suggested checkpoints: ~360–440 for focused notes or decision cards, ~560–720 for charts, comparisons, or calculators, and ~760–1120 for rich tables, boards, dashboards, or portals.
+
+Give every node a reader-facing `title` (1–120 chars). Full catalog props are in [kit.md](../../reference/kit.md) (also returned by `get_kit_reference`); tool inputs are in [tools.md](../../reference/tools.md).
+
+## 4. Wire answers correctly
+
+Every `field` prop (or `draftAnswer` action `params.field`) must exist in `answerSchema`:
+- `Decision` (`field: "choice"`): string (ideally `enum`); if `requireReason: true`, declare `choiceReason` too.
+- `Checklist`: integer array of checked indexes. Item/`Board` `owner` needs `{ id, name }` from `list_canvas_people` or `{ name, external: true }`.
+- `Approval` and `Calculator`: `object`. Only mark required fields `required`; use `stayOpen: true` for multiple responses.
+
+## 5. Create it
+
+```json
+{
+  "idempotencyKey": "vendor-renewal-2026-11-acme-v1",
+  "title": "Vendor renewal",
+  "description": "Review Acme's contract terms and choose whether to renew or switch by 1 December.",
+  "question": "Should we renew with Acme?",
+  "nodes": [
+    {
+      "id": "context", "kind": "declarative", "medium": "ui", "title": "Contract summary",
+      "spec": { "root": "r", "elements": { "r": { "type": "Note", "props": { "markdown": { "$state": "/data/markdown" } }, "children": [] } } },
+      "data": { "markdown": "Contract ends **1 December**." }
+    },
+    {
+      "id": "choice", "kind": "declarative", "medium": "ui", "title": "Your decision",
+      "spec": { "root": "r", "elements": { "r": { "type": "Decision", "props": { "options": { "$state": "/data/options" }, "field": "choice" }, "children": [] } } },
+      "data": { "options": ["Renew", "Switch"] }
+    }
+  ],
+  "edges": [{ "from": "context", "to": "choice" }],
+  "answerSchema": { "type": "object", "properties": { "choice": { "type": "string", "enum": ["Renew", "Switch"] } }, "required": ["choice"] }
+}
+```
+
+- **Idempotency**: derive one stable `idempotencyKey` per intended canvas; retrying with changed input raises `idempotency_conflict`.
+- `expiresInHours` defaults to 168 (max 2160). Pass `workspace` if not using your home workspace.
+- `tags`: up to 10 names (pass `{ name, stacked: true }` on recurring series; update tags alone via `update_canvas` `{ id, tags }`).
+- **Checkpoints & free restore**: every version is Git-backed (`initial` auto-tagged on v1; `before-eject-<nodeId>` / `ejected-<nodeId>` on `eject_node`). Pass optional `checkpoint` on `create_canvas`, `update_canvas`, `patch_canvas`, or `eject_node` (or use `tag_canvas_version`), inspect via `list_canvas_versions` / `get_canvas_version` / `diff_canvas_versions`, and undo regressions or partial nodes free with `restore_canvas_version`.
+- **Stages in frames**: declare `{ id, kind: "frame", title }` and set `frame` on child nodes.
+
+## 6. Visual self-check, send the link & start from 18 examples
+
+- **Quick visual self-check**: after creating a canvas or making major layout, TSX, `3d`, `graphic`, or `pdf` edits, call the direct tool `screenshot_canvas` (whole canvas on `desktop`/`mobile`, or focused `nodeId` and `page` for declarative `pdf` inspection) to catch runtime errors, overlapping nodes, clipping, or overflow before sharing. Do **not** spam `screenshot_canvas` on minor data-only `patch_canvas` edits.
+- Send the `url` with what you need and by when, then wait (`wait_for_message { canvases: [canvas], contents: ["answer"] }`). Link-only visitors get View only; invite participants by email (`access.invited`) or build a zero-account PIN portal (`set_canvas_access_code`, see `work-with-people`). Always run `validate_canvas` first (free). Start from `list_examples` / `get_example`:
+- UI & Canvas Apps: [decision-with-evidence.json](../../examples/decision-with-evidence.json), [data-review.json](../../examples/data-review.json), [approval.json](../../examples/approval.json), [group-poll.json](../../examples/group-poll.json), [launch-board.json](../../examples/launch-board.json), [checklist-review.json](../../examples/checklist-review.json), [calculator-decision.json](../../examples/calculator-decision.json), [project-workbench.json](../../examples/project-workbench.json)
+- Multi-medium: [board-brief-pdf.json](../../examples/board-brief-pdf.json), [launch-summary-graphic.json](../../examples/launch-summary-graphic.json), [product-stage-3d.json](../../examples/product-stage-3d.json), [multimedium-launch-kit.json](../../examples/multimedium-launch-kit.json)
+- Tier 2 TSX: [custom-component-shared-state.json](../../examples/custom-component-shared-state.json), [contract-app.json](../../examples/contract-app.json), [inbox.json](../../examples/inbox.json), [files-chart.json](../../examples/files-chart.json), [real-estate-buyer-portal.json](../../examples/real-estate-buyer-portal.json), [prospect-demo-portal.json](../../examples/prospect-demo-portal.json)
+
+## Common mistakes
+
+- Using `kind: "widget"` or `@1` refs (removed), putting `"data"` in `spec.state`, or omitting `field` from `answerSchema`.
+- Leaving wide tables, charts, or comparison views squeezed into a narrow width instead of sizing nodes for their content.
+- Exceeding the 1 MB canvas limit or writing one giant monolithic TSX node when combining declarative `ui`/`pdf`/`graphic`/`3d` blocks with a focused TSX view would be cleaner.

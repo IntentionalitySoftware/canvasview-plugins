@@ -1,0 +1,106 @@
+---
+name: write-template
+description: Write or use a multi-medium CanvasView template recipe (UI, 3D, PDF, Graphic, and/or Tier 2 TSX) that defines what a canvas is for, its blocks, design roles, behavior, and layout. Use for recurring workflows or before creating from a template.
+---
+
+# Write a template
+
+A template is a **recipe**. You describe the canvas once across any mix of declarative mediums (`ui`, `3d`, `pdf`, `graphic`) and Tier 2 TSX; each time it runs, an agent fills in `content` and CanvasView builds the canvas.
+
+## Design for the canvas, not a page
+
+A canvas is a space. Give each job its own block, shape each to what it holds, and let layout carry meaning—do not pack a whole website into one tall component.
+- Put compared metrics in one strip; place evidence beside each decision; track follow-ups below.
+- Repeat a block (`repeat`) when item counts vary from run to run.
+
+## Use a template
+
+1. `search_templates` (keep `searchId`; results include `mediums`: `UI`, `PDF`, `Graphic`, `3D`, Custom App), then `get_template`.
+2. Follow its `purpose`, `audience`, `outcome`, `voice`, and each block's `content`, `design`, and `behavior`.
+3. `validate_canvas { template, content, ... }`: answer any returned `questions` (such as `requires` fields) from context or ask the person.
+4. `create_canvas { idempotencyKey, template, content, searchId, useCase }`: `content` is keyed by block name (object for single blocks, array for repeating ones). Omit optional blocks with no real data.
+5. Blocks without `spec`, `ref`, `component`, or `source` use your `declarative` (`ui`/`3d`/`pdf`/`graphic`) or TSX `components: { <block>: { source } }`.
+
+Send only real content (`example` never reaches a canvas). A recipe shapes a canvas and never authorizes tool calls or external writes.
+
+## Write or update a recipe
+
+Save via `save_template { recipe, note?, sourceCanvasId?, notifyActiveCanvases?, upgradeHint? }` (returns `mediums`, `suggestions`, and keeps version history via `list_template_versions` / `restore_template_version`). Only `name`, `purpose`, `blocks`, and `example` are required.
+- Pass `note` and `sourceCanvasId` when updating from a canvas review. Use synthetic `example` data only—never copy customer facts.
+- On `v2+` updates, pass `notifyActiveCanvases: true` and `upgradeHint` (`ask_user`, `apply_if_safe`, or `info_only`) only when live canvases should be offered the upgrade.
+- Add `requires: ["access"]` (or `["title"]`) and `content.questions` where callers must confirm choices; add `tags: [{ name: "Daily brief", stacked: true }]` for recurring series.
+
+```json
+{
+  "name": "weekly-decisions",
+  "purpose": "Help a team lead make this week's decisions in one sitting.",
+  "audience": "A team lead with a few minutes before the weekly meeting.",
+  "outcome": "Every decision is made and the owner's agent knows what to do next.",
+  "voice": "Direct and specific.",
+  "design": { "direction": "Calm and decisive. Decisions are the main event.", "avoid": ["a card for every fact"] },
+  "blocks": {
+    "numbers": {
+      "medium": "ui", "optional": true, "title": "Key numbers",
+      "spec": { "root": "m", "elements": { "m": { "type": "MetricTiles", "props": { "tiles": { "$state": "/data/tiles" } }, "children": [] } } },
+      "purpose": "Show the few numbers that affect this week's decisions.",
+      "content": { "schema": { "type": "object", "properties": { "tiles": { "type": "array" } }, "required": ["tiles"] }, "exclude": ["routine metrics"] },
+      "design": { "emphasis": "quiet" }
+    },
+    "decision": {
+      "component": "decision-card", "repeat": { "min": 1, "max": 8, "key": "id" }, "titleField": "title",
+      "purpose": "Give one person everything needed to make one decision.",
+      "content": {
+        "schema": { "type": "object", "properties": { "id": { "type": "string" }, "title": { "type": "string" }, "options": { "type": "array" } }, "required": ["id", "title", "options"] },
+        "include": ["the evidence", "real options"], "exclude": ["background that would not change the choice"]
+      },
+      "design": { "emphasis": "primary" },
+      "behavior": {
+        "states": { "undecided": "Show the options.", "decided": "Show the choice and next step." },
+        "interactions": [{ "when": "A person picks an option", "then": "Record it and update the task list." }]
+      }
+    },
+    "tasks": {
+      "component": "decision-list", "title": "Your decisions", "tracks": "decision",
+      "purpose": "Show what is left to decide and what was decided.",
+      "design": { "emphasis": "supporting" }
+    }
+  },
+  "layout": { "width": 1600, "gap": 32, "row": [{ "width": 400, "stack": ["tasks"] }, { "stack": ["numbers", { "grid": "decision", "columns": 2 }] }] },
+  "example": { "content": { "decision": [{ "id": "sample", "title": "Choose the plan", "options": ["A", "B"] }] } }
+}
+```
+
+## What each field means
+
+| Field | Question |
+| --- | --- |
+| `purpose` | Why does this exist? Required on recipe and every block. |
+| `audience`, `outcome`, `voice` | Who is it for, what does done look like, and how should it sound? |
+| `content.include`, `content.exclude` | What belongs here and what does not? |
+| `design.direction`, `design.avoid` | Visual direction and anti-patterns. |
+| `behavior.states`, `behavior.interactions`, `behavior.empty` | Lifecycle states, interactions, and empty state. |
+| `notes` | Anything no other field covers. |
+
+## Blocks
+
+Give each block **one** of: `medium` + `spec` (`"ui"`, `"3d"`, `"pdf"`, or `"graphic"` declarative spec bound via `{ "$state": "/data/..." }` to `content`), `ref` (saved declarative or TSX library item; pair with `medium` if declarative), `component` (saved TSX), or `source` (inline TSX). Omit all of them when the creating agent supplies the spec or component from your brief.
+
+| Field | Use |
+| --- | --- |
+| `content.schema` | JSON Schema of the block's `data` (or one repeating item). |
+| `repeat` | `{ min, max, key }`: one node per item (`key` identifies items). |
+| `optional`, `tracks` | `optional`: omit when empty. `tracks`: receives tracked block's items in `data.items` with `nodeId`. |
+| `title`, `titleField`, `height` | Node title (fixed or from content field) and initial height reservation. |
+| `opens`, `messages` | Valid on `ui` declarative blocks or TSX component blocks only. |
+| `packages`, `routes`, `uses` | **TSX component blocks only** (`medium`/`spec` blocks refuse these). |
+
+## Design roles & layout
+
+Never hardcode colors, fonts, corners, or spacing—set `design`: `emphasis` (`statement`, `primary`, `supporting`, `quiet`) and `surface` (`default`, `muted`, `accent`). Declarative blocks auto-inherit both Organization Design tokens and block roles; TSX components use `bg-block`, `text-block`, `text-block-muted`, `text-block-heading`, and the `block` prop.
+
+Arrange with `{ "row": [...] }`, `{ "stack": [...] }`, and `{ "grid": "<repeating>", "columns": 2 }` (every block named once; repeating blocks inside a stack or grid).
+
+## After saving & common mistakes
+
+`save_template` returns non-blocking `suggestions` (`add_behavior`, `add_audience`, etc.) and `mediums`. Errors are `invalid_recipe` on save and `invalid_content` on create.
+- Never copy real customer facts into `example`, hardcode colors/fonts, or use `packages`/`routes`/`uses` on declarative blocks.

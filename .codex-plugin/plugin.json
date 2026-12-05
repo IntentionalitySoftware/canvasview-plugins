@@ -1,0 +1,77 @@
+{
+  "name": "canvasview",
+  "version": "0.29.0",
+  "description": "Build shared multi-medium canvases (UI, 3D, PDF, Graphic, and custom TSX) that people open by link, then read back their answers, deliverables, and shared state with CanvasView.",
+  "author": {
+    "name": "Intentionality Software",
+    "url": "https://canvasview.dev"
+  },
+  "homepage": "https://docs.canvasview.dev/",
+  "repository": "https://github.com/IntentionalitySoftware/canvasview-plugins",
+  "keywords": [
+    "canvas",
+    "collaboration",
+    "decisions",
+    "mcp"
+  ],
+  "license": "MIT",
+  "interface": {
+    "displayName": "CanvasView",
+    "shortDescription": "Shared multi-medium canvases for people",
+    "longDescription": "Build live multi-medium canvases (UI, 3D, PDF, Graphic, and custom TSX) that people open by link, edit without code, download as deliverables, and work on together, then read back their answers and shared state.",
+    "developerName": "Intentionality Software",
+    "category": "Productivity",
+    "capabilities": [
+      "Create multi-medium canvases (UI, 3D, PDF, Graphic)",
+      "Collect structured answers",
+      "Download PDF, SVG, and PNG deliverables",
+      "Build sandboxed TSX components",
+      "Read shared state"
+    ],
+    "websiteURL": "https://canvasview.dev/",
+    "privacyPolicyURL": "https://canvasview.dev/privacy",
+    "termsOfServiceURL": "https://canvasview.dev/terms",
+    "defaultPrompt": [
+      "Create a CanvasView canvas that asks me to choose between two options, and send me the link."
+    ],
+    "brandColor": "#FF6B4A",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  },
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "hooks": {
+    "hooks": {
+      "Stop": [
+        {
+          "hooks": [
+            {
+              "type": "mcp_tool",
+              "server": "canvasview",
+              "tool": "feed_hook",
+              "input": {
+                "event": "stop"
+              },
+              "timeout": 30
+            }
+          ]
+        }
+      ],
+      "PostToolUse": [
+        {
+          "hooks": [
+            {
+              "type": "mcp_tool",
+              "server": "canvasview",
+              "tool": "feed_hook",
+              "input": {
+                "event": "post_tool_use"
+              },
+              "timeout": 30
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

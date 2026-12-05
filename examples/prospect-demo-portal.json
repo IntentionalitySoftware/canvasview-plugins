@@ -1,0 +1,29 @@
+{
+  "description": "An embeddable CanvasView Prospect Demo Portal (chrome-less PinGate supporting both in-frame /embed navigation and fullscreen new-tab breakout handoff).",
+  "input": {
+    "idempotencyKey": "example-prospect-demo-portal-replace-me",
+    "title": "Prospect Demo Portal",
+    "landingNode": "demo-gate",
+    "nodes": [
+      {
+        "id": "demo-gate",
+        "kind": "component",
+        "title": "Interactive Demo Portal",
+        "uses": [
+          "access"
+        ],
+        "size": {
+          "width": 560,
+          "height": 460
+        },
+        "data": {
+          "eyebrow": "CanvasView Interactive Demo",
+          "heading": "Explore live canvases",
+          "subtitle": "Enter your 4-digit demo PIN to try curated interactive workspaces inline or full screen."
+        },
+        "source": "import { PinGate, type AccessSession } from \"@canvasview/kit\";\n\ntype Data = {\n  eyebrow: string;\n  heading: string;\n  subtitle: string;\n};\n\nexport default function ProspectDemoPortal({ data }: { data: Data }) {\n  return (\n    <div className=\"min-h-full bg-background text-foreground font-sans p-6 flex items-center justify-center\">\n      <div className=\"w-full max-w-xl\">\n        <p className=\"text-xs uppercase tracking-wider text-muted mb-2\">{data.eyebrow}</p>\n        <PinGate\n          title={data.heading}\n          subtitle={data.subtitle}\n          codeLabel=\"Demo access PIN\"\n          codeLength={4}\n          submitLabel=\"Unlock demos\"\n          defaultTarget=\"frame\"\n        >\n          {(session: AccessSession) => (\n            <section className=\"rounded-lg border border-border bg-surface p-6 grid gap-4\">\n              <div className=\"flex items-start justify-between gap-4\">\n                <div className=\"grid gap-1\">\n                  <h1 className=\"text-xl font-heading font-semibold text-foreground\">{data.heading}</h1>\n                  <p className=\"text-sm text-muted\">\n                    {session.label ? `Demo session for ${session.label}` : \"Demo session active\"}\n                  </p>\n                </div>\n                <button\n                  type=\"button\"\n                  className=\"rounded border border-border bg-background px-3 py-1.5 text-sm text-foreground\"\n                  onClick={() => void session.lock()}\n                  disabled={session.pending}\n                >\n                  {session.pending ? \"Locking…\" : \"Lock\"}\n                </button>\n              </div>\n              {session.canvases.length > 0 ? (\n                <ul className=\"grid gap-2.5\">\n                  {session.canvases.map((demo) => (\n                    <li key={demo.id} className=\"rounded-md border border-border bg-background p-3.5 flex flex-wrap items-center justify-between gap-3\">\n                      <span className=\"text-sm font-medium text-foreground\">{demo.title}</span>\n                      <div className=\"flex items-center gap-2\">\n                        <button\n                          type=\"button\"\n                          className=\"rounded bg-accent text-accent-foreground px-3 py-1.5 text-xs font-medium\"\n                          onClick={() => session.openCanvas(demo.id, { target: \"frame\" })}\n                        >\n                          Open inline\n                        </button>\n                        <button\n                          type=\"button\"\n                          className=\"rounded border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground\"\n                          onClick={() => session.openCanvas(demo.id, { target: \"new-tab\" })}\n                        >\n                          Full screen ↗\n                        </button>\n                      </div>\n                    </li>\n                  ))}\n                </ul>\n              ) : (\n                <p className=\"text-sm text-muted\">Attach demo canvases to this portal in Access → Access code.</p>\n              )}\n            </section>\n          )}\n        </PinGate>\n      </div>\n    </div>\n  );\n}\n"
+      }
+    ],
+    "edges": []
+  }
+}
