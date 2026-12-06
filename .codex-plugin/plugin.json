@@ -1,7 +1,7 @@
 {
   "name": "canvasview",
-  "version": "0.29.0",
-  "description": "Build shared multi-medium canvases (UI, 3D, PDF, Graphic, and custom TSX) that people open by link, then read back their answers, deliverables, and shared state with CanvasView.",
+  "version": "0.29.1",
+  "description": "CanvasView is the multiplayer UI layer for AI agents. Over MCP, Claude Code, Codex, and other agents build live interactive apps—dashboards, tables, documents, PDFs, forms, and custom React tools—that your team and guests open by link, edit together, and approve, with every change and decision returned straight to your agent.",
   "author": {
     "name": "Intentionality Software",
     "url": "https://canvasview.dev"
@@ -9,30 +9,34 @@
   "homepage": "https://docs.canvasview.dev/",
   "repository": "https://github.com/IntentionalitySoftware/canvasview-plugins",
   "keywords": [
-    "canvas",
-    "collaboration",
-    "decisions",
-    "mcp"
+    "mcp",
+    "mcp-apps",
+    "generative-ui",
+    "agent-ui",
+    "human-in-the-loop",
+    "multiplayer",
+    "approvals",
+    "dashboards"
   ],
   "license": "MIT",
   "interface": {
     "displayName": "CanvasView",
-    "shortDescription": "Shared multi-medium canvases for people",
-    "longDescription": "Build live multi-medium canvases (UI, 3D, PDF, Graphic, and custom TSX) that people open by link, edit without code, download as deliverables, and work on together, then read back their answers and shared state.",
+    "shortDescription": "Multiplayer UI & live apps for AI agents",
+    "longDescription": "CanvasView is the multiplayer UI layer for AI agents. Over MCP, Claude Code, Codex, and other agents build live interactive apps—dashboards, tables, documents, PDFs, forms, and custom React tools—that your team and guests open by link, edit together, and approve, with every change and decision returned straight to your agent.",
     "developerName": "Intentionality Software",
     "category": "Productivity",
     "capabilities": [
-      "Create multi-medium canvases (UI, 3D, PDF, Graphic)",
-      "Collect structured answers",
+      "Build live multiplayer apps (UI, 3D, PDF, Graphic, and custom TSX)",
+      "Collect human-in-the-loop approvals and structured answers",
       "Download PDF, SVG, and PNG deliverables",
-      "Build sandboxed TSX components",
-      "Read shared state"
+      "Render live MCP App cards in chat hosts",
+      "Read back live shared state and table rows"
     ],
     "websiteURL": "https://canvasview.dev/",
     "privacyPolicyURL": "https://canvasview.dev/privacy",
     "termsOfServiceURL": "https://canvasview.dev/terms",
     "defaultPrompt": [
-      "Create a CanvasView canvas that asks me to choose between two options, and send me the link."
+      "Build a live CanvasView decision app asking my team to choose between two options with a required reason, and send me the link."
     ],
     "brandColor": "#FF6B4A",
     "composerIcon": "./assets/icon.png",

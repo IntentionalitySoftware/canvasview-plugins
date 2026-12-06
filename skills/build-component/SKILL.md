@@ -50,7 +50,7 @@ A violation fails with `component_compile_failed` (naming node, line, and valid 
 ## People and files
 
 - **Members (`uses: ["members"]`)**: `useMembers()` returns `{ id, name, color }`. Store `{ id, name }` (or `{ name, external: true }` for outsiders). `PersonPicker` picks people, `PersonChip` renders them, `useViewer().isMe(value)` matches the viewer. Read the list yourself with `list_canvas_people`.
-- **Files (`uses: ["files"]`)**: `useFiles()` lists placed files; `useFile(id)` returns `{ status, file, url }` (`<Image file={id} alt="…" />`, `<FileCard file={id} />`). `await readFile(id, { as: "text" | "bytes" | "json" })` reads up to 5 MiB (e.g., CSV parsing); `await addFile()` prompts the user to attach a file when `canAdd` is true. A PDF requires a declarative `ui` node with `Pdf` or a `medium: "pdf"` node (`Pdf` renders nothing inside a TSX component). See [kit.md](../../reference/kit.md).
+- **Files (`uses: ["files"]`)**: Attach images or assets via `place_file_from_signed_url` (fetches a signed/public `https://` URL up to 25 MiB and returns `file.id` without adding a loose board node) or `place_file`, then pass `file.id` in `data` and render `<Image file={id} alt="…" />` or `<FileCard file={id} />`. `useFiles()` returns `{ files, ... }`; `useFile(id)` returns `{ status, file, url }`; `await readFile(id, { as: "text" | "bytes" | "json" })` reads up to 5 MiB (e.g., CSV parsing); `await addFile()` prompts the user to attach a file when `canAdd` is true. A PDF requires a declarative `ui` node with `Pdf` or a `medium: "pdf"` node (`Pdf` renders nothing inside a TSX component). See [kit.md](../../reference/kit.md).
 
 ## One person in control
 

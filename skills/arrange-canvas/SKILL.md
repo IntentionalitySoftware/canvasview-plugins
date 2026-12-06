@@ -78,7 +78,7 @@ content has `frameOf`). A frame is not content: no edges, names, colors or minim
 - `within` arranges only that frame's members, inside it. Without `nodes` it starts at the frame's padding (24); with
   `nodes` it starts at that group's own top-left. It never resizes the frame, so pair it with `sizes` on the frame
   (240 to 6000 wide, 160 to 4000 high) when the members overflow. Overflow is clipped, not grown.
-- `frames` moves nodes and instances in or out, free: `{ "<node or instance id>": "<frame id>" }`, or `null` to take
+- `frames` moves nodes, instances and annotations in or out, free: `{ "<id>": "<frame id>" }`, or `null` to take
   one out (it moves down off the frame). Without a `position` a node takes the frame's next free slot. A person's
   hand-made frame is a target only here, by its `id`: a node's `frame` in the spec cannot name it.
 - `positions` on a frame's ID moves the frame with its members. All coordinates are canvas coordinates, never
@@ -95,6 +95,10 @@ Grow a frame and lay its members out in a row:
 
 Declare frames with `patch_canvas` `add_node { node: { kind: "frame", id, title } }` (a `frame` field on a node or `update_node`
 puts it in one); removing a frame leaves its members where they are.
+
+Stickies (texts, notes, shapes) are members too: create one with `annotate_canvas` and `frame`, no `x`/`y`, and it
+takes the frame's next free slot. `frame: null` takes one out. Read an area back with `read_frame({ canvasId, frame })`
+(its notes in reading order, who wrote each, the stickers on each); without `frame` it reads every frame and `loose`.
 
 ## Plans
 

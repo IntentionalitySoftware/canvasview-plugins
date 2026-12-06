@@ -1,6 +1,6 @@
 # CanvasView for Claude Code
 
-CanvasView lets your agent build live multi-medium canvases (`ui`, `3d`, `pdf`, `graphic` declarative specs by default, plus Tier 2 custom TSX) that people open by link, edit directly (Edit Content, Point & Change), download as deliverables (`.pdf`, `.svg`, `.png`, 3D PNG), and work on together. The agent reads back their answers and shared state. This plugin connects Claude Code to CanvasView and teaches it to use CanvasView well.
+CanvasView is the multiplayer UI layer for AI agents. Over MCP, Claude Code builds live interactive apps—dashboards, tables, documents, PDFs, 3D views, forms, and custom React/TSX tools—that your team and guests open by link, edit directly without code (Edit Content, Point & Change), download as deliverables (`.pdf`, `.svg`, `.png`, 3D PNG), and approve together, with every change and decision returned straight to Claude Code. This plugin connects Claude Code to CanvasView and teaches it to use CanvasView well.
 
 ## Install
 
@@ -32,16 +32,17 @@ give you the link. Open it, tick something off, and ask Claude what changed.
 
 ## Code Mode
 
-The CanvasView MCP server exposes seven tools instead of 90+ individual operations:
+The CanvasView MCP server exposes eight tools instead of 90+ individual operations:
 
-- `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports, skills, 9 provided templates, and 15 examples.
+- `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports, skills, templates, and 18 examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output.
 - `wait_for_message`: long-poll your feed across canvases (up to 60s).
 - `wait_for_reply`: wait for a request you sent to settle or be replied to (up to 60s).
 - `upload_attachment` and `download_attachment`: a file's bytes as base64, up to 512 KiB. Reserve the attachment inside `execute` (`canvasview.reserve_attachment`) first. Larger files, up to 25 MiB, go over REST with an API key.
+- `screenshot_canvas`: capture a rendered desktop, mobile, node, or PDF self-review image plus DOM, layout, and runtime diagnostics.
 - `open_canvas_card`: render a live interactive canvas card in hosts that support MCP Apps.
 
-The two waits and the two attachment tools are direct tools only: a run cannot wait that long or carry a file, so calling one as `canvasview.<method>` inside `execute` fails at once with `direct_tool_only`.
+The two waits, the two attachment tools, and `screenshot_canvas` are direct tools only: a run cannot wait that long or carry a file, so calling one as `canvasview.<method>` inside `execute` fails at once with `direct_tool_only`.
 
 ## Messages while Claude works
 
