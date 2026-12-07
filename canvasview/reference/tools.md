@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.30.3. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
+Plugin version 0.30.4. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -555,7 +555,7 @@ Set a canvas's expiry to expiresInHours from now (1 to 2160, 90 days). Canvases 
 
 Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Keep a canvas permanently (pinned: true) or let it expire again (pinned: false). A kept canvas never expires and is never deleted automatically; keeping an expired canvas inside its read-only period reopens it. Up to 50 kept canvases per account. Unpinning gives it the account's default expiry from now, so only a manager (its owner, its workspace's Leads and Admins) may unpin; an editor may pin. Free, not an update.
+Keep a canvas permanently (pinned: true) or let it expire again (pinned: false). A kept canvas never expires and is never deleted automatically; keeping an expired canvas inside its read-only period reopens it. Unpinning gives it the account's default expiry from now, so only a manager (its owner, its workspace's Leads and Admins) may unpin; an editor may pin. Free, not an update.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |

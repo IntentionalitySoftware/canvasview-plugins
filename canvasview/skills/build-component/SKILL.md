@@ -130,6 +130,7 @@ Save reusable TSX components via `save_component` (`name` 2–64 lowercase/digit
 
 ## Common mistakes
 
+- Hardcoding titles, prose copy, numbers, or dataset rows inside TSX literals without reading `{ data }`: pass them in `node.data` and read `{ data }` so teammates can edit copy for free in **Edit Content** and future refreshes use `patch_canvas` with `data` without recompiling TSX.
 - Leaving rich multi-column layouts squeezed into a narrow width instead of sizing the node for its content.
 - Fetching URLs instead of `data` / `useData`, storing shared choices in `usePrivateState`, or drafting undeclared `answerSchema` fields.
 - Building one giant monolithic TSX component when composing focused TSX views alongside declarative nodes (`pdf`, `graphic`, `3d`, `ui`) would be cleaner and easier to collaborate on.

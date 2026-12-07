@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.30.3. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.30.4. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -203,7 +203,6 @@ Plugin version 0.30.3. A failed MCP tool call returns `isError: true` with JSON 
 | `payment_disputed` | 402 | A payment on this account is under dispute. Contact support@canvasview.dev. |
 | `payment_method_required` | 400 | Add a card before turning on auto-reload. |
 | `payment_recovery_required` | 409 | Review the Stripe payment before retrying grant issuance. |
-| `pin_limit` | 409 | This account already keeps … canvases, the most allowed. Unpin one before keeping another. |
 | `presentation_mode_active` | 409 | Presentation mode is active. Edits are temporarily locked while … is presenting. |
 | `prompt_too_long` | 400 | Keep a prompt within … characters. This one has …. |
 | `proposal_not_found` | 404 | No pending template proposal has that ID. |
