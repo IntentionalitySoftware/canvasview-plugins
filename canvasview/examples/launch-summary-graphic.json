@@ -3,12 +3,16 @@
   "input": {
     "idempotencyKey": "example-launch-summary-graphic-replace-me",
     "title": "Billing v2 Launch Card (Graphic)",
+    "description": "Review the launch summary card and download crisp SVG or PNG assets.",
     "nodes": [
       {
         "id": "card",
         "kind": "declarative",
         "medium": "graphic",
-        "size": { "width": 580, "height": 340 },
+        "size": {
+          "width": 580,
+          "height": 340
+        },
         "spec": {
           "root": "frame",
           "elements": {
@@ -20,91 +24,189 @@
                 "padding": 52,
                 "justifyContent": "space-between"
               },
-              "children": ["header", "metrics", "footer"]
+              "children": [
+                "header",
+                "metrics",
+                "footer"
+              ]
             },
             "header": {
               "type": "Column",
-              "props": { "gap": 14 },
-              "children": ["eyebrow", "headline", "subheadline"]
+              "props": {
+                "gap": 14
+              },
+              "children": [
+                "eyebrow",
+                "headline",
+                "subheadline"
+              ]
             },
             "eyebrow": {
               "type": "Text",
-              "props": { "text": { "$state": "/data/eyebrow" }, "fontSize": 18, "fontWeight": "bold" },
+              "props": {
+                "text": {
+                  "$state": "/data/eyebrow"
+                },
+                "fontSize": 18,
+                "fontWeight": "bold"
+              },
               "children": []
             },
             "headline": {
               "type": "Heading",
-              "props": { "text": { "$state": "/data/headline" }, "level": "h1" },
+              "props": {
+                "text": {
+                  "$state": "/data/headline"
+                },
+                "level": "h1"
+              },
               "children": []
             },
             "subheadline": {
               "type": "Text",
-              "props": { "text": { "$state": "/data/subheadline" }, "fontSize": 22, "lineHeight": 1.35 },
+              "props": {
+                "text": {
+                  "$state": "/data/subheadline"
+                },
+                "fontSize": 22,
+                "lineHeight": 1.35
+              },
               "children": []
             },
             "metrics": {
               "type": "Row",
-              "props": { "gap": 24 },
-              "children": ["m1", "m2", "m3"]
+              "props": {
+                "gap": 24
+              },
+              "children": [
+                "m1",
+                "m2",
+                "m3"
+              ]
             },
             "m1": {
               "type": "Box",
-              "props": { "flex": 1, "padding": 24, "borderWidth": 1 },
-              "children": ["m1Val", "m1Label"]
+              "props": {
+                "flex": 1,
+                "padding": 24,
+                "borderWidth": 1
+              },
+              "children": [
+                "m1Val",
+                "m1Label"
+              ]
             },
             "m1Val": {
               "type": "Heading",
-              "props": { "text": { "$state": "/data/metricOneValue" }, "level": "h2" },
+              "props": {
+                "text": {
+                  "$state": "/data/metricOneValue"
+                },
+                "level": "h2"
+              },
               "children": []
             },
             "m1Label": {
               "type": "Text",
-              "props": { "text": { "$state": "/data/metricOneLabel" }, "fontSize": 16 },
+              "props": {
+                "text": {
+                  "$state": "/data/metricOneLabel"
+                },
+                "fontSize": 16
+              },
               "children": []
             },
             "m2": {
               "type": "Box",
-              "props": { "flex": 1, "padding": 24, "borderWidth": 1 },
-              "children": ["m2Val", "m2Label"]
+              "props": {
+                "flex": 1,
+                "padding": 24,
+                "borderWidth": 1
+              },
+              "children": [
+                "m2Val",
+                "m2Label"
+              ]
             },
             "m2Val": {
               "type": "Heading",
-              "props": { "text": { "$state": "/data/metricTwoValue" }, "level": "h2" },
+              "props": {
+                "text": {
+                  "$state": "/data/metricTwoValue"
+                },
+                "level": "h2"
+              },
               "children": []
             },
             "m2Label": {
               "type": "Text",
-              "props": { "text": { "$state": "/data/metricTwoLabel" }, "fontSize": 16 },
+              "props": {
+                "text": {
+                  "$state": "/data/metricTwoLabel"
+                },
+                "fontSize": 16
+              },
               "children": []
             },
             "m3": {
               "type": "Box",
-              "props": { "flex": 1, "padding": 24, "borderWidth": 1 },
-              "children": ["m3Val", "m3Label"]
+              "props": {
+                "flex": 1,
+                "padding": 24,
+                "borderWidth": 1
+              },
+              "children": [
+                "m3Val",
+                "m3Label"
+              ]
             },
             "m3Val": {
               "type": "Heading",
-              "props": { "text": { "$state": "/data/metricThreeValue" }, "level": "h2" },
+              "props": {
+                "text": {
+                  "$state": "/data/metricThreeValue"
+                },
+                "level": "h2"
+              },
               "children": []
             },
             "m3Label": {
               "type": "Text",
-              "props": { "text": { "$state": "/data/metricThreeLabel" }, "fontSize": 16 },
+              "props": {
+                "text": {
+                  "$state": "/data/metricThreeLabel"
+                },
+                "fontSize": 16
+              },
               "children": []
             },
             "footer": {
               "type": "Column",
-              "props": { "gap": 10 },
-              "children": ["rule", "footnote"]
+              "props": {
+                "gap": 10
+              },
+              "children": [
+                "rule",
+                "footnote"
+              ]
             },
             "rule": {
               "type": "Divider",
-              "props": { "thickness": 1, "marginTop": 0, "marginBottom": 4 },
+              "props": {
+                "thickness": 1,
+                "marginTop": 0,
+                "marginBottom": 4
+              },
               "children": []
             },
             "footnote": {
               "type": "Text",
-              "props": { "text": { "$state": "/data/footnote" }, "fontSize": 16 },
+              "props": {
+                "text": {
+                  "$state": "/data/footnote"
+                },
+                "fontSize": 16
+              },
               "children": []
             }
           }

@@ -27,7 +27,7 @@ Over MCP, discover schemas and the 4-medium catalog with `search` (`domain`, `qu
 | Recurring briefs or customer-ready multi-medium kits | Recipes (`search_templates`, `write-template`, `tags`) | write-template |
 | Organization branding across all 4 mediums | 12-field Organization Design (`design-system`) | organization-design |
 
-Tier 1 declarative `json-render` specs cover most work with zero iframe, automatic Org Design theming, RFC 6902 `specPatch`, and seamless agent-only `eject_node` upgrade to TSX if complexity grows. `get_kit_reference` documents every block and action; `list_examples` ships **18** complete canvases across UI, Canvas Apps, PDF, Graphic, 3D, mixed UI, and TSX.
+Tier 1 declarative `json-render` specs cover most work with zero iframe, automatic Org Design theming, RFC 6902 `specPatch`, and seamless agent-only `eject_node` upgrade to TSX if complexity grows. `get_kit_reference` documents every block and action; `list_examples` ships **16** complete canvases across UI, Canvas Apps, PDF, Graphic, 3D, mixed UI, and TSX.
 
 ## Human editing, deliverables & what comes back
 

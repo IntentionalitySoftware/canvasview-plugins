@@ -3,14 +3,22 @@
   "input": {
     "idempotencyKey": "example-files-chart-replace-me",
     "title": "Monthly numbers",
+    "description": "Drop or attach a CSV file onto the canvas to inspect and chart its rows together.",
     "nodes": [
       {
         "id": "chart",
         "kind": "component",
         "title": "Chart a CSV",
-        "uses": ["files"],
-        "size": { "width": 480, "height": 420 },
-        "data": { "prompt": "Drop a CSV file onto the canvas, with a label and a number on each line, to chart it here." },
+        "uses": [
+          "files"
+        ],
+        "size": {
+          "width": 480,
+          "height": 420
+        },
+        "data": {
+          "prompt": "Drop a CSV file onto the canvas, with a label and a number on each line, to chart it here."
+        },
         "source": "import { useEffect } from \"react\";\nimport { addFile, Chart, readFile, useComponentState, useFiles, usePrivateState } from \"@canvasview/kit\";\n\ntype Row = { label: string; value: number };\ntype Read = { id: string; rows: Row[]; problem?: string };\n\n// Lines of \"label,value\", with or without a header line. A file's content is untrusted: it is parsed as data,\n// and anything that is not a label and a number is skipped.\nfunction parse(text: string): Row[] {\n  return text.split(/\\r?\\n/).flatMap((line) => {\n    const [label, value] = line.split(\",\");\n    const number = Number(value);\n    return label && value && value.trim() !== \"\" && Number.isFinite(number) ? [{ label: label.trim().slice(0, 40), value: number }] : [];\n  }).slice(0, 200);\n}\n\nexport default function FileChart({ data }: { data: { prompt: string } }) {\n  // The files placed on this canvas, live. The node declares uses: [\"files\"]; without it this list is empty.\n  const { files, status, canAdd } = useFiles();\n  const sheets = files.filter((file) => file.name.toLowerCase().endsWith(\".csv\"));\n  // Which file is charted is shared, so everyone looks at the same one.\n  const [chosen, setChosen] = useComponentState<string | null>(\"chosen\", null);\n  const [read, setRead] = usePrivateState<Read | null>(null);\n  const [notice, setNotice] = usePrivateState(\"\");\n  const current = sheets.find((file) => file.id === chosen) ?? sheets[0];\n  const currentId = current?.id;\n\n  useEffect(() => {\n    if (!currentId) return;\n    let live = true;\n    // CanvasView reads the file for the component: the sandbox has no network.\n    readFile(currentId).then(\n      (text) => { if (live) setRead({ id: currentId, rows: parse(text) }); },\n      (error) => { if (live) setRead({ id: currentId, rows: [], problem: error.code }); },\n    );\n    return () => { live = false; };\n  }, [currentId]);\n\n  async function add() {\n    // CanvasView asks the person to choose and confirm a file, and adds it as them.\n    const result = await addFile();\n    if (result.ok) setChosen(result.file.id);\n    setNotice(result.ok || result.reason === \"cancelled\" ? \"\" : result.reason === \"too_large\" ? \"That file is over 25 MB.\" : \"The file was not added.\");\n  }\n\n  const shown = read && read.id === currentId ? read : null;\n  const button = \"rounded-lg border border-border px-3 py-2 text-left font-medium hover:bg-default\";\n  return (\n    <div className=\"grid gap-3 p-4\">\n      <p className=\"text-muted\">{data.prompt}</p>\n      {status === \"ready\" ? null : <p role=\"status\">Files are not available here.</p>}\n      {sheets.length ? (\n        <ul className=\"grid gap-1\" aria-label=\"CSV files on this canvas\">\n          {sheets.map((file) => (\n            <li key={file.id}>\n              <button type=\"button\" aria-pressed={file.id === currentId} className={file.id === currentId ? button + \" bg-default\" : button} onClick={() => setChosen(file.id)}>{file.name}</button>\n            </li>\n          ))}\n        </ul>\n      ) : <p className=\"rounded-lg bg-default px-3 py-2\">No CSV file on this canvas yet.</p>}\n      {current && !shown ? <p role=\"status\" className=\"text-muted\">Reading {current.name}</p> : null}\n      {shown?.problem ? <p role=\"alert\">This file could not be read ({shown.problem}).</p> : null}\n      {shown && !shown.problem && !shown.rows.length ? <p>This file has no lines of a label and a number.</p> : null}\n      {shown && shown.rows.length ? <Chart type=\"bar\" rows={shown.rows} /> : null}\n      {canAdd ? <button type=\"button\" className={button} onClick={() => void add()}>Add a CSV file</button> : null}\n      {notice ? <p role=\"alert\">{notice}</p> : null}\n    </div>\n  );\n}\n"
       }
     ]

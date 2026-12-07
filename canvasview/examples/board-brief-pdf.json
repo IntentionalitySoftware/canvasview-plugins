@@ -3,113 +3,226 @@
   "input": {
     "idempotencyKey": "example-board-brief-pdf-replace-me",
     "title": "Q4 Board Brief (PDF)",
+    "description": "Q4 executive board brief formatted for page-by-page review, comments, and PDF download.",
     "nodes": [
       {
         "id": "brief",
         "kind": "declarative",
         "medium": "pdf",
-        "size": { "width": 560, "height": 560 },
+        "size": {
+          "width": 560,
+          "height": 560
+        },
         "spec": {
           "root": "doc",
           "elements": {
             "doc": {
               "type": "Document",
               "props": {
-                "title": { "$state": "/data/docTitle" },
-                "author": { "$state": "/data/author" }
+                "title": {
+                  "$state": "/data/docTitle"
+                },
+                "author": {
+                  "$state": "/data/author"
+                }
               },
-              "children": ["p1", "p2"]
+              "children": [
+                "p1",
+                "p2"
+              ]
             },
             "p1": {
               "type": "Page",
               "props": {},
-              "children": ["title", "subtitle", "div1", "summary", "sp1", "metricsHeading", "metricsTable", "sp2", "highlightsHeading", "highlightsList", "p1Number"]
+              "children": [
+                "title",
+                "subtitle",
+                "div1",
+                "summary",
+                "sp1",
+                "metricsHeading",
+                "metricsTable",
+                "sp2",
+                "highlightsHeading",
+                "highlightsList",
+                "p1Number"
+              ]
             },
             "title": {
               "type": "Heading",
-              "props": { "text": { "$state": "/data/heading" }, "level": "h1" },
+              "props": {
+                "text": {
+                  "$state": "/data/heading"
+                },
+                "level": "h1"
+              },
               "children": []
             },
             "subtitle": {
               "type": "Text",
-              "props": { "text": { "$state": "/data/subtitle" }, "fontSize": 11 },
+              "props": {
+                "text": {
+                  "$state": "/data/subtitle"
+                },
+                "fontSize": 11
+              },
               "children": []
             },
             "div1": {
               "type": "Divider",
-              "props": { "marginTop": 10, "marginBottom": 14 },
+              "props": {
+                "marginTop": 10,
+                "marginBottom": 14
+              },
               "children": []
             },
             "summary": {
               "type": "Text",
-              "props": { "text": { "$state": "/data/summary" }, "lineHeight": 1.45 },
+              "props": {
+                "text": {
+                  "$state": "/data/summary"
+                },
+                "lineHeight": 1.45
+              },
               "children": []
             },
-            "sp1": { "type": "Spacer", "props": { "height": 14 }, "children": [] },
+            "sp1": {
+              "type": "Spacer",
+              "props": {
+                "height": 14
+              },
+              "children": []
+            },
             "metricsHeading": {
               "type": "Heading",
-              "props": { "text": { "$state": "/data/metricsHeading" }, "level": "h2" },
+              "props": {
+                "text": {
+                  "$state": "/data/metricsHeading"
+                },
+                "level": "h2"
+              },
               "children": []
             },
             "metricsTable": {
               "type": "Table",
               "props": {
-                "columns": { "$state": "/data/columns" },
-                "rows": { "$state": "/data/rows" },
+                "columns": {
+                  "$state": "/data/columns"
+                },
+                "rows": {
+                  "$state": "/data/rows"
+                },
                 "striped": true
               },
               "children": []
             },
-            "sp2": { "type": "Spacer", "props": { "height": 14 }, "children": [] },
+            "sp2": {
+              "type": "Spacer",
+              "props": {
+                "height": 14
+              },
+              "children": []
+            },
             "highlightsHeading": {
               "type": "Heading",
-              "props": { "text": { "$state": "/data/highlightsHeading" }, "level": "h2" },
+              "props": {
+                "text": {
+                  "$state": "/data/highlightsHeading"
+                },
+                "level": "h2"
+              },
               "children": []
             },
             "highlightsList": {
               "type": "List",
-              "props": { "items": { "$state": "/data/highlights" }, "ordered": false },
+              "props": {
+                "items": {
+                  "$state": "/data/highlights"
+                },
+                "ordered": false
+              },
               "children": []
             },
             "p1Number": {
               "type": "PageNumber",
-              "props": { "align": "right" },
+              "props": {
+                "align": "right"
+              },
               "children": []
             },
             "p2": {
               "type": "Page",
               "props": {},
-              "children": ["appendixHeading", "div2", "appendixNote", "sp3", "nextHeading", "nextList", "p2Number"]
+              "children": [
+                "appendixHeading",
+                "div2",
+                "appendixNote",
+                "sp3",
+                "nextHeading",
+                "nextList",
+                "p2Number"
+              ]
             },
             "appendixHeading": {
               "type": "Heading",
-              "props": { "text": { "$state": "/data/appendixHeading" }, "level": "h2" },
+              "props": {
+                "text": {
+                  "$state": "/data/appendixHeading"
+                },
+                "level": "h2"
+              },
               "children": []
             },
             "div2": {
               "type": "Divider",
-              "props": { "marginTop": 8, "marginBottom": 12 },
+              "props": {
+                "marginTop": 8,
+                "marginBottom": 12
+              },
               "children": []
             },
             "appendixNote": {
               "type": "Text",
-              "props": { "text": { "$state": "/data/appendixNote" }, "lineHeight": 1.45 },
+              "props": {
+                "text": {
+                  "$state": "/data/appendixNote"
+                },
+                "lineHeight": 1.45
+              },
               "children": []
             },
-            "sp3": { "type": "Spacer", "props": { "height": 14 }, "children": [] },
+            "sp3": {
+              "type": "Spacer",
+              "props": {
+                "height": 14
+              },
+              "children": []
+            },
             "nextHeading": {
               "type": "Heading",
-              "props": { "text": { "$state": "/data/nextHeading" }, "level": "h3" },
+              "props": {
+                "text": {
+                  "$state": "/data/nextHeading"
+                },
+                "level": "h3"
+              },
               "children": []
             },
             "nextList": {
               "type": "List",
-              "props": { "items": { "$state": "/data/nextSteps" }, "ordered": true },
+              "props": {
+                "items": {
+                  "$state": "/data/nextSteps"
+                },
+                "ordered": true
+              },
               "children": []
             },
             "p2Number": {
               "type": "PageNumber",
-              "props": { "align": "right" },
+              "props": {
+                "align": "right"
+              },
               "children": []
             }
           }
@@ -122,15 +235,43 @@
           "summary": "Annual recurring revenue grew 18% quarter-over-quarter while gross margin expanded by 240 basis points. Enterprise expansion drove 68% of net new bookings, keeping net dollar retention above 122%.",
           "metricsHeading": "Key Financial Metrics",
           "columns": [
-            { "header": "Metric", "width": "44%", "align": "left" },
-            { "header": "Q3 Actual", "width": "28%", "align": "right" },
-            { "header": "Q4 Target", "width": "28%", "align": "right" }
+            {
+              "header": "Metric",
+              "width": "44%",
+              "align": "left"
+            },
+            {
+              "header": "Q3 Actual",
+              "width": "28%",
+              "align": "right"
+            },
+            {
+              "header": "Q4 Target",
+              "width": "28%",
+              "align": "right"
+            }
           ],
           "rows": [
-            ["ARR ($M)", "$14.2M", "$16.8M"],
-            ["Gross Margin", "78.4%", "80.0%"],
-            ["Net Retention", "122%", "124%"],
-            ["Burn Multiple", "0.8x", "0.7x"]
+            [
+              "ARR ($M)",
+              "$14.2M",
+              "$16.8M"
+            ],
+            [
+              "Gross Margin",
+              "78.4%",
+              "80.0%"
+            ],
+            [
+              "Net Retention",
+              "122%",
+              "124%"
+            ],
+            [
+              "Burn Multiple",
+              "0.8x",
+              "0.7x"
+            ]
           ],
           "highlightsHeading": "Quarter Highlights",
           "highlights": [

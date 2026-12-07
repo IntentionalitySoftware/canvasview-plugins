@@ -3,6 +3,7 @@
   "input": {
     "idempotencyKey": "example-group-poll-replace-me",
     "title": "Team offsite location",
+    "description": "Cast one vote on the offsite destination before voting closes.",
     "question": "Where should the team offsite be?",
     "nodes": [
       {
@@ -14,12 +15,18 @@
           "elements": {
             "main": {
               "type": "Note",
-              "props": { "markdown": { "$state": "/data/markdown" } },
+              "props": {
+                "markdown": {
+                  "$state": "/data/markdown"
+                }
+              },
               "children": []
             }
           }
         },
-        "data": { "markdown": "Vote by **Friday 17:00**. You can change your vote until voting closes. The organizer then submits the result." }
+        "data": {
+          "markdown": "Vote by **Friday 17:00**. You can change your vote until voting closes. The organizer then submits the result."
+        }
       },
       {
         "id": "options",
@@ -31,8 +38,12 @@
             "main": {
               "type": "Comparison",
               "props": {
-                "options": { "$state": "/data/options" },
-                "criteria": { "$state": "/data/criteria" }
+                "options": {
+                  "$state": "/data/options"
+                },
+                "criteria": {
+                  "$state": "/data/criteria"
+                }
               },
               "children": []
             }
@@ -40,11 +51,32 @@
         },
         "data": {
           "options": [
-            { "name": "Lisbon", "values": { "Cost per person": "$1,150", "Travel time": "3 hours" } },
-            { "name": "Edinburgh", "values": { "Cost per person": "$980", "Travel time": "1 hour" } },
-            { "name": "Remote", "values": { "Cost per person": "$150", "Travel time": "None" } }
+            {
+              "name": "Lisbon",
+              "values": {
+                "Cost per person": "$1,150",
+                "Travel time": "3 hours"
+              }
+            },
+            {
+              "name": "Edinburgh",
+              "values": {
+                "Cost per person": "$980",
+                "Travel time": "1 hour"
+              }
+            },
+            {
+              "name": "Remote",
+              "values": {
+                "Cost per person": "$150",
+                "Travel time": "None"
+              }
+            }
           ],
-          "criteria": ["Cost per person", "Travel time"]
+          "criteria": [
+            "Cost per person",
+            "Travel time"
+          ]
         }
       },
       {
@@ -57,8 +89,12 @@
             "main": {
               "type": "Poll",
               "props": {
-                "question": { "$state": "/data/question" },
-                "options": { "$state": "/data/options" },
+                "question": {
+                  "$state": "/data/question"
+                },
+                "options": {
+                  "$state": "/data/options"
+                },
                 "stateKey": "offsite-vote",
                 "closedKey": "offsite-vote-closed",
                 "hideUntilClosed": true,
@@ -70,20 +106,36 @@
         },
         "data": {
           "question": "Where should we go?",
-          "options": ["Lisbon", "Edinburgh", "Remote"]
+          "options": [
+            "Lisbon",
+            "Edinburgh",
+            "Remote"
+          ]
         }
       }
     ],
     "edges": [
-      { "from": "context", "to": "options" },
-      { "from": "options", "to": "vote" }
+      {
+        "from": "context",
+        "to": "options"
+      },
+      {
+        "from": "options",
+        "to": "vote"
+      }
     ],
     "answerSchema": {
       "type": "object",
       "properties": {
-        "result": { "type": "object", "title": "Poll result" }
+        "result": {
+          "type": "object",
+          "title": "Poll result"
+        }
       },
-      "required": ["result"]
-    }
+      "required": [
+        "result"
+      ]
+    },
+    "expiresInHours": 72
   }
 }

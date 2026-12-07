@@ -3,22 +3,35 @@
   "input": {
     "idempotencyKey": "example-approval-replace-me",
     "title": "Approve the Acme data processing addendum",
+    "description": "Review the highlighted renewal clauses and record approval or requested edits by Friday.",
     "question": "Can we sign the Acme data processing addendum as written?",
-    "access": { "mode": "invited", "invited": ["legal@example.com"] },
+    "access": {
+      "mode": "invited",
+      "invited": [
+        "legal@example.com"
+      ]
+    },
     "nodes": [
       {
         "id": "addendum",
         "kind": "declarative",
         "medium": "ui",
-        "size": { "width": 560, "height": 360 },
+        "size": {
+          "width": 560,
+          "height": 360
+        },
         "spec": {
           "root": "main",
           "elements": {
             "main": {
               "type": "DocumentViewer",
               "props": {
-                "text": { "$state": "/data/text" },
-                "highlights": { "$state": "/data/highlights" }
+                "text": {
+                  "$state": "/data/text"
+                },
+                "highlights": {
+                  "$state": "/data/highlights"
+                }
               },
               "children": []
             }
@@ -27,8 +40,16 @@
         "data": {
           "text": "# Data processing addendum\n\nAcme may use subprocessors in the EU and US.\n\nCustomer data is deleted **within 90 days** of termination.\n\nAcme notifies the customer of a breach within 72 hours.",
           "highlights": [
-            { "start": 101, "end": 115, "note": "Our policy asks for 30 days." },
-            { "start": 174, "end": 189, "note": "Matches our standard." }
+            {
+              "start": 101,
+              "end": 115,
+              "note": "Our policy asks for 30 days."
+            },
+            {
+              "start": 174,
+              "end": 189,
+              "note": "Matches our standard."
+            }
           ]
         }
       },
@@ -42,23 +63,38 @@
             "main": {
               "type": "Approval",
               "props": {
-                "statement": { "$state": "/data/statement" },
+                "statement": {
+                  "$state": "/data/statement"
+                },
                 "field": "approval"
               },
               "children": []
             }
           }
         },
-        "data": { "statement": "Approve signing the Acme data processing addendum as written." }
+        "data": {
+          "statement": "Approve signing the Acme data processing addendum as written."
+        }
       }
     ],
-    "edges": [{ "from": "addendum", "to": "sign-off" }],
+    "edges": [
+      {
+        "from": "addendum",
+        "to": "sign-off"
+      }
+    ],
     "answerSchema": {
       "type": "object",
       "properties": {
-        "approval": { "type": "object", "title": "Approval" }
+        "approval": {
+          "type": "object",
+          "title": "Approval"
+        }
       },
-      "required": ["approval"]
-    }
+      "required": [
+        "approval"
+      ]
+    },
+    "expiresInHours": 168
   }
 }

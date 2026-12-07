@@ -116,7 +116,7 @@ export default function ShortlistCompare({ data }: { data: { eyebrow: string; he
 }
 ```
 
-See [custom-component-shared-state.json](../../examples/custom-component-shared-state.json) for a full canvas.
+See [contract-app.json](../../examples/contract-app.json) and [files-chart.json](../../examples/files-chart.json) for full canvases.
 
 ## Routes, sizing, and visual self-check
 

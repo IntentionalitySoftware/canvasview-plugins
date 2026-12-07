@@ -31,7 +31,7 @@ Both **declarative `ui` nodes** (`openInstance` action) and **Tier 2 TSX nodes**
 - `key` deduplicates open instances (reopening updates `data`); `title` picks the label field (max 120 chars).
 - Link viewers can open/minimize/close unless `"access": "named"` restricts to invited/member users; removing requires participant/member access. `opens` nests up to 3 levels (500 instances/canvas, 150/parent, 64 KB input).
 - Instance state: `useSharedState` in an opened instance stays scoped to that instance; `useFamilyState` shares across parent + children; `useCanvasState` is canvas-wide (`useOpenedState` reads child keys from parent). Declare instance/family scopes in `contract.scopes`.
-- `get_canvas` lists `instances`; `change_instances` opens, closes, removes, renames, or colors (`#rrggbb`) nodes/instances for free. Add `"frame": "<frameId>"` to send opened instances into a frame. See [inbox.json](../../examples/inbox.json).
+- `get_canvas` lists `instances`; `change_instances` opens, closes, removes, renames, or colors (`#rrggbb`) nodes/instances for free. Add `"frame": "<frameId>"` to send opened instances into a frame.
 
 ## Live data from an approved data source (`dataSources`)
 

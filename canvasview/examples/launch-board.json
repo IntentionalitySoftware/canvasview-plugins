@@ -3,6 +3,7 @@
   "input": {
     "idempotencyKey": "example-launch-board-replace-me",
     "title": "Spring launch board",
+    "description": "Track launch tasks across columns and review live workstream status together.",
     "nodes": [
       {
         "id": "brief",
@@ -13,26 +14,39 @@
           "elements": {
             "main": {
               "type": "Note",
-              "props": { "markdown": { "$state": "/data/markdown" } },
+              "props": {
+                "markdown": {
+                  "$state": "/data/markdown"
+                }
+              },
               "children": []
             }
           }
         },
-        "data": { "markdown": "Move cards as work progresses. The status table refreshes each morning." }
+        "data": {
+          "markdown": "Move cards as work progresses. The status table refreshes each morning."
+        }
       },
       {
         "id": "status",
         "kind": "declarative",
         "medium": "ui",
-        "size": { "width": 520, "height": 260 },
+        "size": {
+          "width": 520,
+          "height": 260
+        },
         "spec": {
           "root": "main",
           "elements": {
             "main": {
               "type": "DataTable",
               "props": {
-                "columns": { "$state": "/data/columns" },
-                "rows": { "$state": "/data/rows" }
+                "columns": {
+                  "$state": "/data/columns"
+                },
+                "rows": {
+                  "$state": "/data/rows"
+                }
               },
               "children": []
             }
@@ -40,14 +54,36 @@
         },
         "data": {
           "columns": [
-            { "key": "area", "label": "Area" },
-            { "key": "owner", "label": "Owner" },
-            { "key": "state", "label": "State", "type": "badge" }
+            {
+              "key": "area",
+              "label": "Area"
+            },
+            {
+              "key": "owner",
+              "label": "Owner"
+            },
+            {
+              "key": "state",
+              "label": "State",
+              "type": "badge"
+            }
           ],
           "rows": [
-            { "area": "Pricing page", "owner": "Dana", "state": "In review" },
-            { "area": "Release notes", "owner": "Lee", "state": "Drafting" },
-            { "area": "Support macros", "owner": "Sam", "state": "Done" }
+            {
+              "area": "Pricing page",
+              "owner": "Dana",
+              "state": "In review"
+            },
+            {
+              "area": "Release notes",
+              "owner": "Lee",
+              "state": "Drafting"
+            },
+            {
+              "area": "Support macros",
+              "owner": "Sam",
+              "state": "Done"
+            }
           ]
         }
       },
@@ -55,32 +91,64 @@
         "id": "tasks",
         "kind": "declarative",
         "medium": "ui",
-        "size": { "width": 640, "height": 360 },
+        "size": {
+          "width": 640,
+          "height": 360
+        },
         "spec": {
           "root": "main",
           "elements": {
             "main": {
               "type": "Board",
               "props": {
-                "columns": { "$state": "/data/columns" },
+                "columns": {
+                  "$state": "/data/columns"
+                },
                 "stateKey": "launch-board",
-                "cards": { "$state": "/data/cards" }
+                "cards": {
+                  "$state": "/data/cards"
+                }
               },
               "children": []
             }
           }
         },
         "data": {
-          "columns": ["To do", "Doing", "Done"],
+          "columns": [
+            "To do",
+            "Doing",
+            "Done"
+          ],
           "cards": [
-            { "text": "Final pricing copy", "column": "Doing" },
-            { "text": "Record the demo video", "column": "To do", "owner": { "name": "Studio Nine", "external": true } },
-            { "text": "Brief the support team", "column": "Done" }
+            {
+              "text": "Final pricing copy",
+              "column": "Doing"
+            },
+            {
+              "text": "Record the demo video",
+              "column": "To do",
+              "owner": {
+                "name": "Studio Nine",
+                "external": true
+              }
+            },
+            {
+              "text": "Brief the support team",
+              "column": "Done"
+            }
           ]
         }
       }
     ],
-    "edges": [{ "from": "brief", "to": "status" }, { "from": "brief", "to": "tasks" }],
-    "expiresInHours": 720
+    "edges": [
+      {
+        "from": "brief",
+        "to": "status"
+      },
+      {
+        "from": "brief",
+        "to": "tasks"
+      }
+    ]
   }
 }

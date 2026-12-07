@@ -3,6 +3,7 @@
   "input": {
     "idempotencyKey": "example-real-estate-buyer-portal-replace-me",
     "title": "Buyer Portal — Maple & Oak Shortlist",
+    "description": "Enter your buyer access code to review shortlisted properties, comps, and tour notes.",
     "landingNode": "gate",
     "nodes": [
       {

@@ -82,13 +82,13 @@ Every `field` prop (or `draftAnswer` action `params.field`) must exist in `answe
 - **Checkpoints & free restore**: every version is Git-backed (`initial` auto-tagged on v1; `before-eject-<nodeId>` / `ejected-<nodeId>` on `eject_node`). Pass optional `checkpoint` on `create_canvas`, `update_canvas`, `patch_canvas`, or `eject_node` (or use `tag_canvas_version`), inspect via `list_canvas_versions` / `get_canvas_version` / `diff_canvas_versions`, and undo regressions or partial nodes free with `restore_canvas_version`.
 - **Stages in frames**: declare `{ id, kind: "frame", title }` and set `frame` on child nodes.
 
-## 6. Visual self-check, send the link & start from 18 examples
+## 6. Visual self-check, send the link & start from 16 examples
 
 - **Quick visual self-check**: after creating a canvas or making major layout, TSX, `3d`, `graphic`, or `pdf` edits, call the direct tool `screenshot_canvas` (whole canvas on `desktop`/`mobile`, or focused `nodeId` and `page` for declarative `pdf` inspection) to catch runtime errors, overlapping nodes, clipping, or overflow before sharing. Do **not** spam `screenshot_canvas` on minor data-only `patch_canvas` edits.
 - Send the `url` with what you need and by when, then wait (`wait_for_message { canvases: [canvas], contents: ["answer"] }`). Link-only visitors get View only; invite participants by email (`access.invited`) or build a zero-account PIN portal (`set_canvas_access_code`, see `work-with-people`). Always run `validate_canvas` first (free). Start from `list_examples` / `get_example`:
 - UI & Canvas Apps: [decision-with-evidence.json](../../examples/decision-with-evidence.json), [data-review.json](../../examples/data-review.json), [approval.json](../../examples/approval.json), [group-poll.json](../../examples/group-poll.json), [launch-board.json](../../examples/launch-board.json), [checklist-review.json](../../examples/checklist-review.json), [calculator-decision.json](../../examples/calculator-decision.json), [project-workbench.json](../../examples/project-workbench.json)
 - Multi-medium: [board-brief-pdf.json](../../examples/board-brief-pdf.json), [launch-summary-graphic.json](../../examples/launch-summary-graphic.json), [product-stage-3d.json](../../examples/product-stage-3d.json), [multimedium-launch-kit.json](../../examples/multimedium-launch-kit.json)
-- Tier 2 TSX: [custom-component-shared-state.json](../../examples/custom-component-shared-state.json), [contract-app.json](../../examples/contract-app.json), [inbox.json](../../examples/inbox.json), [files-chart.json](../../examples/files-chart.json), [real-estate-buyer-portal.json](../../examples/real-estate-buyer-portal.json), [prospect-demo-portal.json](../../examples/prospect-demo-portal.json)
+- Tier 2 TSX & hybrid apps: [contract-app.json](../../examples/contract-app.json), [files-chart.json](../../examples/files-chart.json), [real-estate-buyer-portal.json](../../examples/real-estate-buyer-portal.json), [prospect-demo-portal.json](../../examples/prospect-demo-portal.json)
 
 ## Common mistakes
 

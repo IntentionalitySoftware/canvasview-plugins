@@ -3,6 +3,7 @@
   "input": {
     "idempotencyKey": "example-data-review-replace-me",
     "title": "Q3 cloud spend review",
+    "description": "Review Q3 cloud spend by service and submit whether the report is ready for finance.",
     "question": "Is the Q3 cloud spend report ready to send to finance?",
     "nodes": [
       {
@@ -14,15 +15,28 @@
           "elements": {
             "main": {
               "type": "MetricTiles",
-              "props": { "tiles": { "$state": "/data/tiles" } },
+              "props": {
+                "tiles": {
+                  "$state": "/data/tiles"
+                }
+              },
               "children": []
             }
           }
         },
         "data": {
           "tiles": [
-            { "label": "Q3 total", "value": 48200, "unit": "USD", "baseline": 41500 },
-            { "label": "Services over budget", "value": 2, "baseline": 0 }
+            {
+              "label": "Q3 total",
+              "value": 48200,
+              "unit": "USD",
+              "baseline": 41500
+            },
+            {
+              "label": "Services over budget",
+              "value": 2,
+              "baseline": 0
+            }
           ]
         }
       },
@@ -30,16 +44,25 @@
         "id": "spend",
         "kind": "declarative",
         "medium": "ui",
-        "size": { "width": 640, "height": 320 },
+        "size": {
+          "width": 640,
+          "height": 320
+        },
         "spec": {
           "root": "main",
           "elements": {
             "main": {
               "type": "DataTable",
               "props": {
-                "rows": { "$state": "/data/rows" },
-                "columns": { "$state": "/data/columns" },
-                "highlightWhere": { "$state": "/data/highlightWhere" }
+                "rows": {
+                  "$state": "/data/rows"
+                },
+                "columns": {
+                  "$state": "/data/columns"
+                },
+                "highlightWhere": {
+                  "$state": "/data/highlightWhere"
+                }
               },
               "children": []
             }
@@ -47,25 +70,66 @@
         },
         "data": {
           "rows": [
-            { "Service": "Compute", "July": 9100, "August": 9800, "September": 10400, "Status": "Over budget" },
-            { "Service": "Storage", "July": 3200, "August": 3300, "September": 3350, "Status": "On budget" },
-            { "Service": "Database", "July": 2400, "August": 2900, "September": 3750, "Status": "Over budget" }
+            {
+              "Service": "Compute",
+              "July": 9100,
+              "August": 9800,
+              "September": 10400,
+              "Status": "Over budget"
+            },
+            {
+              "Service": "Storage",
+              "July": 3200,
+              "August": 3300,
+              "September": 3350,
+              "Status": "On budget"
+            },
+            {
+              "Service": "Database",
+              "July": 2400,
+              "August": 2900,
+              "September": 3750,
+              "Status": "Over budget"
+            }
           ],
           "columns": [
-            { "key": "Service" },
-            { "key": "July", "type": "currency", "currency": "USD" },
-            { "key": "August", "type": "currency", "currency": "USD" },
-            { "key": "September", "type": "currency", "currency": "USD" },
-            { "key": "Status", "type": "badge" }
+            {
+              "key": "Service"
+            },
+            {
+              "key": "July",
+              "type": "currency",
+              "currency": "USD"
+            },
+            {
+              "key": "August",
+              "type": "currency",
+              "currency": "USD"
+            },
+            {
+              "key": "September",
+              "type": "currency",
+              "currency": "USD"
+            },
+            {
+              "key": "Status",
+              "type": "badge"
+            }
           ],
-          "highlightWhere": { "key": "Status", "equals": "Over budget" }
+          "highlightWhere": {
+            "key": "Status",
+            "equals": "Over budget"
+          }
         }
       },
       {
         "id": "trend",
         "kind": "declarative",
         "medium": "ui",
-        "size": { "width": 640, "height": 320 },
+        "size": {
+          "width": 640,
+          "height": 320
+        },
         "spec": {
           "root": "main",
           "elements": {
@@ -73,21 +137,54 @@
               "type": "Chart",
               "props": {
                 "type": "line",
-                "labels": { "$state": "/data/labels" },
-                "series": { "$state": "/data/series" },
-                "xLabel": { "$state": "/data/xLabel" },
-                "yLabel": { "$state": "/data/yLabel" }
+                "labels": {
+                  "$state": "/data/labels"
+                },
+                "series": {
+                  "$state": "/data/series"
+                },
+                "xLabel": {
+                  "$state": "/data/xLabel"
+                },
+                "yLabel": {
+                  "$state": "/data/yLabel"
+                }
               },
               "children": []
             }
           }
         },
         "data": {
-          "labels": ["July", "August", "September"],
+          "labels": [
+            "July",
+            "August",
+            "September"
+          ],
           "series": [
-            { "name": "Compute", "values": [9100, 9800, 10400] },
-            { "name": "Storage", "values": [3200, 3300, 3350] },
-            { "name": "Database", "values": [2400, 2900, 3750] }
+            {
+              "name": "Compute",
+              "values": [
+                9100,
+                9800,
+                10400
+              ]
+            },
+            {
+              "name": "Storage",
+              "values": [
+                3200,
+                3300,
+                3350
+              ]
+            },
+            {
+              "name": "Database",
+              "values": [
+                2400,
+                2900,
+                3750
+              ]
+            }
           ],
           "xLabel": "Month",
           "yLabel": "Spend (USD)"
@@ -102,23 +199,45 @@
           "elements": {
             "card": {
               "type": "Card",
-              "props": { "title": "Verdict" },
-              "children": ["stack"]
+              "props": {
+                "title": "Verdict"
+              },
+              "children": [
+                "stack"
+              ]
             },
             "stack": {
               "type": "Stack",
-              "props": { "direction": "vertical", "gap": "md" },
-              "children": ["status", "notes"]
+              "props": {
+                "direction": "vertical",
+                "gap": "md"
+              },
+              "children": [
+                "status",
+                "notes"
+              ]
             },
             "status": {
               "type": "Select",
               "props": {
                 "label": "Report status",
-                "options": { "$state": "/data/statusOptions" },
-                "value": { "$bindState": "/local/status" }
+                "options": {
+                  "$state": "/data/statusOptions"
+                },
+                "value": {
+                  "$bindState": "/local/status"
+                }
               },
               "on": {
-                "change": { "action": "draftAnswer", "params": { "field": "status", "value": { "$state": "/local/status" } } }
+                "change": {
+                  "action": "draftAnswer",
+                  "params": {
+                    "field": "status",
+                    "value": {
+                      "$state": "/local/status"
+                    }
+                  }
+                }
               },
               "children": []
             },
@@ -126,27 +245,53 @@
               "type": "Textarea",
               "props": {
                 "label": "What should change?",
-                "value": { "$bindState": "/local/notes" }
+                "value": {
+                  "$bindState": "/local/notes"
+                }
               },
               "on": {
-                "change": { "action": "draftAnswer", "params": { "field": "notes", "value": { "$state": "/local/notes" } } }
+                "change": {
+                  "action": "draftAnswer",
+                  "params": {
+                    "field": "notes",
+                    "value": {
+                      "$state": "/local/notes"
+                    }
+                  }
+                }
               },
               "children": []
             }
           }
         },
         "data": {
-          "statusOptions": ["Ready to send", "Needs changes"]
+          "statusOptions": [
+            "Ready to send",
+            "Needs changes"
+          ]
         }
       }
     ],
     "answerSchema": {
       "type": "object",
       "properties": {
-        "status": { "type": "string", "title": "Report status", "enum": ["Ready to send", "Needs changes"] },
-        "notes": { "type": "string", "title": "Notes" }
+        "status": {
+          "type": "string",
+          "title": "Report status",
+          "enum": [
+            "Ready to send",
+            "Needs changes"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "title": "Notes"
+        }
       },
-      "required": ["status"]
-    }
+      "required": [
+        "status"
+      ]
+    },
+    "expiresInHours": 168
   }
 }

@@ -10,30 +10,52 @@
         "kind": "declarative",
         "medium": "ui",
         "title": "Work & pipeline database",
-        "size": { "width": 880, "height": 480 },
+        "size": {
+          "width": 880,
+          "height": 480
+        },
         "spec": {
           "root": "main",
           "elements": {
             "main": {
               "type": "Stack",
-              "props": { "direction": "vertical", "gap": "md", "align": "stretch" },
-              "children": ["metrics", "database"]
+              "props": {
+                "direction": "vertical",
+                "gap": "md",
+                "align": "stretch"
+              },
+              "children": [
+                "metrics",
+                "database"
+              ]
             },
             "metrics": {
               "type": "MetricTiles",
-              "props": { "tiles": { "$state": "/data/metrics" } },
+              "props": {
+                "tiles": {
+                  "$state": "/data/metrics"
+                }
+              },
               "children": []
             },
             "database": {
               "type": "Database",
               "props": {
                 "table": "workbench_items",
-                "title": { "$state": "/data/tableTitle" },
+                "title": {
+                  "$state": "/data/tableTitle"
+                },
                 "stateKey": "workbench.selection",
                 "height": 380,
-                "columns": { "$state": "/data/columns" },
-                "rows": { "$state": "/data/rows" },
-                "views": { "$state": "/data/views" }
+                "columns": {
+                  "$state": "/data/columns"
+                },
+                "rows": {
+                  "$state": "/data/rows"
+                },
+                "views": {
+                  "$state": "/data/views"
+                }
               },
               "children": []
             }
@@ -42,40 +64,136 @@
         "data": {
           "tableTitle": "Q1 Expansion Accounts",
           "metrics": [
-            { "label": "Open pipeline", "value": "$1.48M", "baseline": "$1.22M" },
-            { "label": "Weighted forecast", "value": "$866k", "caption": "Formula-computed" },
-            { "label": "Commit stage", "value": "$590k", "caption": "2 accounts" }
+            {
+              "label": "Open pipeline",
+              "value": "$1.48M",
+              "baseline": "$1.22M"
+            },
+            {
+              "label": "Weighted forecast",
+              "value": "$866k",
+              "caption": "Formula-computed"
+            },
+            {
+              "label": "Commit stage",
+              "value": "$590k",
+              "caption": "2 accounts"
+            }
           ],
           "columns": [
-            { "key": "name", "label": "Account", "type": "text", "width": 190 },
+            {
+              "key": "name",
+              "label": "Account",
+              "type": "text",
+              "width": 190
+            },
             {
               "key": "stage",
               "label": "Stage",
               "type": "select",
               "width": 150,
               "options": [
-                { "value": "Discovery", "tone": "blue" },
-                { "value": "Technical Eval", "tone": "purple" },
-                { "value": "Security Review", "tone": "amber" },
-                { "value": "Commit", "tone": "green" }
+                {
+                  "value": "Discovery",
+                  "tone": "blue"
+                },
+                {
+                  "value": "Technical Eval",
+                  "tone": "purple"
+                },
+                {
+                  "value": "Security Review",
+                  "tone": "amber"
+                },
+                {
+                  "value": "Commit",
+                  "tone": "green"
+                }
               ]
             },
-            { "key": "owner", "label": "Owner", "type": "text", "width": 130 },
-            { "key": "value", "label": "Annual ARR", "type": "currency", "currency": "USD", "width": 135 },
-            { "key": "confidence", "label": "Win %", "type": "percent", "width": 100 },
-            { "key": "weighted", "label": "Weighted ARR", "type": "formula", "formula": "round(value * confidence / 100, 0)", "width": 145 }
+            {
+              "key": "owner",
+              "label": "Owner",
+              "type": "text",
+              "width": 130
+            },
+            {
+              "key": "value",
+              "label": "Annual ARR",
+              "type": "currency",
+              "currency": "USD",
+              "width": 135
+            },
+            {
+              "key": "confidence",
+              "label": "Win %",
+              "type": "percent",
+              "width": 100
+            },
+            {
+              "key": "weighted",
+              "label": "Weighted ARR",
+              "type": "formula",
+              "formula": "round(value * confidence / 100, 0)",
+              "width": 145
+            }
           ],
           "views": [
-            { "id": "all-grid", "name": "All accounts", "kind": "grid" },
-            { "id": "stage-kanban", "name": "Stage Kanban", "kind": "kanban", "groupBy": "stage" }
+            {
+              "id": "all-grid",
+              "name": "All accounts",
+              "kind": "grid"
+            },
+            {
+              "id": "stage-kanban",
+              "name": "Stage Kanban",
+              "kind": "kanban",
+              "groupBy": "stage"
+            }
           ],
           "rows": [
-            { "name": "Datadog Global", "stage": "Commit", "owner": "Maya Lin", "value": 340000, "confidence": 85 },
-            { "name": "Miro Enterprise", "stage": "Commit", "owner": "Devon Brooks", "value": 250000, "confidence": 80 },
-            { "name": "Notion Platform", "stage": "Security Review", "owner": "Maya Lin", "value": 290000, "confidence": 55 },
-            { "name": "Plaid Core", "stage": "Security Review", "owner": "Priya Patel", "value": 220000, "confidence": 50 },
-            { "name": "Snyk Cloud", "stage": "Technical Eval", "owner": "Devon Brooks", "value": 210000, "confidence": 35 },
-            { "name": "Vercel APAC", "stage": "Discovery", "owner": "Priya Patel", "value": 170000, "confidence": 20 }
+            {
+              "name": "Datadog Global",
+              "stage": "Commit",
+              "owner": "Maya Lin",
+              "value": 340000,
+              "confidence": 85
+            },
+            {
+              "name": "Miro Enterprise",
+              "stage": "Commit",
+              "owner": "Devon Brooks",
+              "value": 250000,
+              "confidence": 80
+            },
+            {
+              "name": "Notion Platform",
+              "stage": "Security Review",
+              "owner": "Maya Lin",
+              "value": 290000,
+              "confidence": 55
+            },
+            {
+              "name": "Plaid Core",
+              "stage": "Security Review",
+              "owner": "Priya Patel",
+              "value": 220000,
+              "confidence": 50
+            },
+            {
+              "name": "Snyk Cloud",
+              "stage": "Technical Eval",
+              "owner": "Devon Brooks",
+              "value": 210000,
+              "confidence": 35
+            },
+            {
+              "name": "Vercel APAC",
+              "stage": "Discovery",
+              "owner": "Priya Patel",
+              "value": 170000,
+              "confidence": 20
+            }
           ]
         }
       },
@@ -84,7 +202,10 @@
         "kind": "declarative",
         "medium": "ui",
         "title": "Living brief & decisions",
-        "size": { "width": 620, "height": 480 },
+        "size": {
+          "width": 620,
+          "height": 480
+        },
         "spec": {
           "root": "editor",
           "elements": {
@@ -92,9 +213,15 @@
               "type": "Document",
               "props": {
                 "doc": "workbench_brief",
-                "title": { "$state": "/data/docTitle" },
-                "markdown": { "$state": "/data/markdown" },
-                "placeholder": { "$state": "/data/placeholder" },
+                "title": {
+                  "$state": "/data/docTitle"
+                },
+                "markdown": {
+                  "$state": "/data/markdown"
+                },
+                "placeholder": {
+                  "$state": "/data/placeholder"
+                },
                 "height": 440
               },
               "children": []
@@ -112,25 +239,46 @@
         "kind": "declarative",
         "medium": "ui",
         "title": "Live stage rollup & deal flow",
-        "size": { "width": 560, "height": 400 },
+        "size": {
+          "width": 560,
+          "height": 400
+        },
         "spec": {
           "root": "main",
-          "state": { "tab": "stage" },
+          "state": {
+            "tab": "stage"
+          },
           "elements": {
             "main": {
               "type": "Stack",
-              "props": { "direction": "vertical", "gap": "md", "align": "stretch" },
-              "children": ["tabs", "stageChart", "flowViz"]
+              "props": {
+                "direction": "vertical",
+                "gap": "md",
+                "align": "stretch"
+              },
+              "children": [
+                "tabs",
+                "stageChart",
+                "flowViz"
+              ]
             },
             "tabs": {
               "type": "Tabs",
               "props": {
                 "tabs": [
-                  { "value": "stage", "label": "By stage (live DB)" },
-                  { "value": "flow", "label": "Flow Sankey" }
+                  {
+                    "value": "stage",
+                    "label": "By stage (live DB)"
+                  },
+                  {
+                    "value": "flow",
+                    "label": "Flow Sankey"
+                  }
                 ],
                 "defaultValue": "stage",
-                "value": { "$bindState": "/tab" }
+                "value": {
+                  "$bindState": "/tab"
+                }
               },
               "children": []
             },
@@ -142,20 +290,32 @@
                 "groupBy": "stage",
                 "valueColumn": "weighted",
                 "aggregate": "sum",
-                "yLabel": { "$state": "/data/yLabel" }
+                "yLabel": {
+                  "$state": "/data/yLabel"
+                }
               },
-              "visible": { "$state": "/tab", "eq": "stage" },
+              "visible": {
+                "$state": "/tab",
+                "eq": "stage"
+              },
               "children": []
             },
             "flowViz": {
               "type": "Viz",
               "props": {
                 "kind": "sankey",
-                "nodes": { "$state": "/data/flowNodes" },
-                "links": { "$state": "/data/flowLinks" },
+                "nodes": {
+                  "$state": "/data/flowNodes"
+                },
+                "links": {
+                  "$state": "/data/flowLinks"
+                },
                 "height": 280
               },
-              "visible": { "$state": "/tab", "eq": "flow" },
+              "visible": {
+                "$state": "/tab",
+                "eq": "flow"
+              },
               "children": []
             }
           }
@@ -163,17 +323,53 @@
         "data": {
           "yLabel": "Weighted ARR ($)",
           "flowNodes": [
-            { "id": "inbound", "label": "Champion ask", "group": "source" },
-            { "id": "qbr", "label": "Executive QBR", "group": "source" },
-            { "id": "eval", "label": "Technical & Security", "group": "stage" },
-            { "id": "commit", "label": "Q1 Commit", "group": "outcome" },
-            { "id": "nurture", "label": "Q2 Pipeline", "group": "outcome" }
+            {
+              "id": "inbound",
+              "label": "Champion ask",
+              "group": "source"
+            },
+            {
+              "id": "qbr",
+              "label": "Executive QBR",
+              "group": "source"
+            },
+            {
+              "id": "eval",
+              "label": "Technical & Security",
+              "group": "stage"
+            },
+            {
+              "id": "commit",
+              "label": "Q1 Commit",
+              "group": "outcome"
+            },
+            {
+              "id": "nurture",
+              "label": "Q2 Pipeline",
+              "group": "outcome"
+            }
           ],
           "flowLinks": [
-            { "source": "inbound", "target": "eval", "value": 680 },
-            { "source": "qbr", "target": "eval", "value": 800 },
-            { "source": "eval", "target": "commit", "value": 866 },
-            { "source": "eval", "target": "nurture", "value": 614 }
+            {
+              "source": "inbound",
+              "target": "eval",
+              "value": 680
+            },
+            {
+              "source": "qbr",
+              "target": "eval",
+              "value": 800
+            },
+            {
+              "source": "eval",
+              "target": "commit",
+              "value": 866
+            },
+            {
+              "source": "eval",
+              "target": "nurture",
+              "value": 614
+            }
           ]
         }
       },
@@ -182,16 +378,25 @@
         "kind": "declarative",
         "medium": "ui",
         "title": "Architecture & rollout flow (Figma)",
-        "size": { "width": 520, "height": 400 },
+        "size": {
+          "width": 520,
+          "height": 400
+        },
         "spec": {
           "root": "embed",
           "elements": {
             "embed": {
               "type": "Embed",
               "props": {
-                "url": { "$state": "/data/url" },
-                "title": { "$state": "/data/embedTitle" },
-                "caption": { "$state": "/data/caption" },
+                "url": {
+                  "$state": "/data/url"
+                },
+                "title": {
+                  "$state": "/data/embedTitle"
+                },
+                "caption": {
+                  "$state": "/data/caption"
+                },
                 "height": 320
               },
               "children": []
@@ -209,49 +414,94 @@
         "kind": "declarative",
         "medium": "pdf",
         "title": "Executive snapshot (PDF)",
-        "size": { "width": 480, "height": 400 },
+        "size": {
+          "width": 480,
+          "height": 400
+        },
         "spec": {
           "root": "doc",
           "elements": {
             "doc": {
               "type": "Document",
-              "props": { "title": { "$state": "/data/title" } },
-              "children": ["page"]
+              "props": {
+                "title": {
+                  "$state": "/data/title"
+                }
+              },
+              "children": [
+                "page"
+              ]
             },
             "page": {
               "type": "Page",
               "props": {},
-              "children": ["heading", "rule", "summary", "sp", "table", "pageNum"]
+              "children": [
+                "heading",
+                "rule",
+                "summary",
+                "sp",
+                "table",
+                "pageNum"
+              ]
             },
             "heading": {
               "type": "Heading",
-              "props": { "text": { "$state": "/data/title" }, "level": "h1" },
+              "props": {
+                "text": {
+                  "$state": "/data/title"
+                },
+                "level": "h1"
+              },
               "children": []
             },
             "rule": {
               "type": "Divider",
-              "props": { "marginTop": 8, "marginBottom": 12 },
+              "props": {
+                "marginTop": 8,
+                "marginBottom": 12
+              },
               "children": []
             },
             "summary": {
               "type": "Text",
-              "props": { "text": { "$state": "/data/summary" }, "lineHeight": 1.45 },
+              "props": {
+                "text": {
+                  "$state": "/data/summary"
+                },
+                "lineHeight": 1.45
+              },
               "children": []
             },
             "sp": {
               "type": "Spacer",
-              "props": { "height": 12 },
+              "props": {
+                "height": 12
+              },
               "children": []
             },
             "table": {
               "type": "Table",
               "props": {
                 "columns": [
-                  { "header": "Account", "width": "42%", "align": "left" },
-                  { "header": "Stage", "width": "30%", "align": "left" },
-                  { "header": "Weighted", "width": "28%", "align": "right" }
+                  {
+                    "header": "Account",
+                    "width": "42%",
+                    "align": "left"
+                  },
+                  {
+                    "header": "Stage",
+                    "width": "30%",
+                    "align": "left"
+                  },
+                  {
+                    "header": "Weighted",
+                    "width": "28%",
+                    "align": "right"
+                  }
                 ],
-                "rows": { "$state": "/data/rows" },
+                "rows": {
+                  "$state": "/data/rows"
+                },
                 "striped": true
               },
               "children": []
@@ -267,18 +517,39 @@
           "title": "Q1 Expansion — Executive Snapshot",
           "summary": "Open Q1 expansion pipeline is $1.48M ($866k weighted) across six active enterprise accounts.",
           "rows": [
-            ["Datadog Global", "Commit", "$289,000"],
-            ["Miro Enterprise", "Commit", "$200,000"],
-            ["Notion Platform", "Security Review", "$159,500"],
-            ["Plaid Core", "Security Review", "$110,000"]
+            [
+              "Datadog Global",
+              "Commit",
+              "$289,000"
+            ],
+            [
+              "Miro Enterprise",
+              "Commit",
+              "$200,000"
+            ],
+            [
+              "Notion Platform",
+              "Security Review",
+              "$159,500"
+            ],
+            [
+              "Plaid Core",
+              "Security Review",
+              "$110,000"
+            ]
           ]
         }
       }
     ],
     "edges": [
-      { "from": "tracker", "to": "analytics" },
-      { "from": "brief", "to": "executive-pdf" }
-    ],
-    "expiresInHours": 2160
+      {
+        "from": "tracker",
+        "to": "analytics"
+      },
+      {
+        "from": "brief",
+        "to": "executive-pdf"
+      }
+    ]
   }
 }

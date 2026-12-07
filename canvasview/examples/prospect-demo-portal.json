@@ -3,6 +3,7 @@
   "input": {
     "idempotencyKey": "example-prospect-demo-portal-replace-me",
     "title": "Prospect Demo Portal",
+    "description": "Enter your access code to explore interactive product demos and tailored pricing.",
     "landingNode": "demo-gate",
     "nodes": [
       {

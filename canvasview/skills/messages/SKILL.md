@@ -129,7 +129,7 @@ export default function Mail({ data }: { data: { to: string } }) {
 
 `useMessages` gives the sender's own requests (and the owner, those waiting for their approval):
 `{ id, type, status, payload, result?, failure?, cancellation?, approval, claimed, mine }`;
-`canvas.cancel(id)` withdraws one. The email templates show a full mail flow (`get_template`).
+`canvas.cancel(id)` withdraws one.
 
 ## Typed content
 

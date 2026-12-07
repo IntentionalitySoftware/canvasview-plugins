@@ -3,6 +3,7 @@
   "input": {
     "idempotencyKey": "example-checklist-review-replace-me",
     "title": "Launch readiness: billing v2",
+    "description": "Work through the release checklist together and record the final go or no-go call before cutover.",
     "question": "Is billing v2 ready to launch on Thursday?",
     "nodes": [
       {
@@ -14,16 +15,33 @@
           "elements": {
             "main": {
               "type": "Timeline",
-              "props": { "events": { "$state": "/data/events" } },
+              "props": {
+                "events": {
+                  "$state": "/data/events"
+                }
+              },
               "children": []
             }
           }
         },
         "data": {
           "events": [
-            { "at": "2026-11-10", "label": "Code freeze", "status": "success" },
-            { "at": "2026-11-11", "label": "Load test", "detail": "Target 500 requests per second", "status": "warning" },
-            { "at": "2026-11-12", "label": "Launch", "detail": "Thursday 10:00 UTC" }
+            {
+              "at": "2026-11-10",
+              "label": "Code freeze",
+              "status": "success"
+            },
+            {
+              "at": "2026-11-11",
+              "label": "Load test",
+              "detail": "Target 500 requests per second",
+              "status": "warning"
+            },
+            {
+              "at": "2026-11-12",
+              "label": "Launch",
+              "detail": "Thursday 10:00 UTC"
+            }
           ]
         }
       },
@@ -37,7 +55,9 @@
             "main": {
               "type": "Checklist",
               "props": {
-                "items": { "$state": "/data/items" },
+                "items": {
+                  "$state": "/data/items"
+                },
                 "stateKey": "launch-checks",
                 "field": "checked"
               },
@@ -49,7 +69,14 @@
           "items": [
             "Load test passed",
             "Rollback tested",
-            { "label": "Support briefed", "owner": { "name": "Northwind support desk", "external": true }, "note": "Share the new invoice screenshots" },
+            {
+              "label": "Support briefed",
+              "owner": {
+                "name": "Northwind support desk",
+                "external": true
+              },
+              "note": "Share the new invoice screenshots"
+            },
             "Status page message drafted"
           ]
         }
@@ -64,7 +91,9 @@
             "main": {
               "type": "Decision",
               "props": {
-                "options": { "$state": "/data/options" },
+                "options": {
+                  "$state": "/data/options"
+                },
                 "requireReason": true,
                 "field": "launch"
               },
@@ -74,24 +103,55 @@
         },
         "data": {
           "options": [
-            { "value": "go", "label": "Go" },
-            { "value": "no-go", "label": "No-go" }
+            {
+              "value": "go",
+              "label": "Go"
+            },
+            {
+              "value": "no-go",
+              "label": "No-go"
+            }
           ]
         }
       }
     ],
     "edges": [
-      { "from": "plan", "to": "checks" },
-      { "from": "checks", "to": "go" }
+      {
+        "from": "plan",
+        "to": "checks"
+      },
+      {
+        "from": "checks",
+        "to": "go"
+      }
     ],
     "answerSchema": {
       "type": "object",
       "properties": {
-        "launch": { "type": "string", "title": "Launch", "enum": ["go", "no-go"] },
-        "launchReason": { "type": "string", "title": "Reason" },
-        "checked": { "type": "array", "title": "Checks done", "items": { "type": "integer" } }
+        "launch": {
+          "type": "string",
+          "title": "Launch",
+          "enum": [
+            "go",
+            "no-go"
+          ]
+        },
+        "launchReason": {
+          "type": "string",
+          "title": "Reason"
+        },
+        "checked": {
+          "type": "array",
+          "title": "Checks done",
+          "items": {
+            "type": "integer"
+          }
+        }
       },
-      "required": ["launch"]
-    }
+      "required": [
+        "launch"
+      ]
+    },
+    "expiresInHours": 72
   }
 }

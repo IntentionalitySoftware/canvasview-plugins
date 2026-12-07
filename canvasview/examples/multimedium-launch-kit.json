@@ -3,35 +3,59 @@
   "input": {
     "idempotencyKey": "example-multimedium-launch-kit-replace-me",
     "title": "Multi-Medium Release Kit",
+    "description": "Inspect the social graphic, press brief PDF, and 3D stage together, then approve the launch kit.",
     "question": "Are all launch deliverables ready to publish?",
     "nodes": [
       {
         "id": "assets",
         "kind": "declarative",
         "medium": "ui",
-        "size": { "width": 580, "height": 960 },
+        "size": {
+          "width": 580,
+          "height": 960
+        },
         "spec": {
           "root": "card",
           "elements": {
             "card": {
               "type": "Card",
-              "props": { "title": { "$state": "/data/cardTitle" } },
-              "children": ["stack"]
+              "props": {
+                "title": {
+                  "$state": "/data/cardTitle"
+                }
+              },
+              "children": [
+                "stack"
+              ]
             },
             "stack": {
               "type": "Stack",
-              "props": { "direction": "vertical", "gap": "md" },
-              "children": ["tiles", "graphicBlock", "pdfBlock", "sceneBlock"]
+              "props": {
+                "direction": "vertical",
+                "gap": "md"
+              },
+              "children": [
+                "tiles",
+                "graphicBlock",
+                "pdfBlock",
+                "sceneBlock"
+              ]
             },
             "tiles": {
               "type": "MetricTiles",
-              "props": { "tiles": { "$state": "/data/tiles" } },
+              "props": {
+                "tiles": {
+                  "$state": "/data/tiles"
+                }
+              },
               "children": []
             },
             "graphicBlock": {
               "type": "Graphic",
               "props": {
-                "title": { "$state": "/data/graphicTitle" },
+                "title": {
+                  "$state": "/data/graphicTitle"
+                },
                 "width": 560,
                 "height": 280,
                 "spec": {
@@ -39,27 +63,55 @@
                   "elements": {
                     "frame": {
                       "type": "Frame",
-                      "props": { "width": 560, "height": 280, "padding": 28, "justifyContent": "space-between" },
-                      "children": ["gCol", "gRule"]
+                      "props": {
+                        "width": 560,
+                        "height": 280,
+                        "padding": 28,
+                        "justifyContent": "space-between"
+                      },
+                      "children": [
+                        "gCol",
+                        "gRule"
+                      ]
                     },
                     "gCol": {
                       "type": "Column",
-                      "props": { "gap": 10 },
-                      "children": ["gHead", "gBody"]
+                      "props": {
+                        "gap": 10
+                      },
+                      "children": [
+                        "gHead",
+                        "gBody"
+                      ]
                     },
                     "gHead": {
                       "type": "Heading",
-                      "props": { "text": { "$state": "/data/graphicHeadline" }, "level": "h2" },
+                      "props": {
+                        "text": {
+                          "$state": "/data/graphicHeadline"
+                        },
+                        "level": "h2"
+                      },
                       "children": []
                     },
                     "gBody": {
                       "type": "Text",
-                      "props": { "text": { "$state": "/data/graphicSummary" }, "fontSize": 16, "lineHeight": 1.4 },
+                      "props": {
+                        "text": {
+                          "$state": "/data/graphicSummary"
+                        },
+                        "fontSize": 16,
+                        "lineHeight": 1.4
+                      },
                       "children": []
                     },
                     "gRule": {
                       "type": "Divider",
-                      "props": { "thickness": 1, "marginTop": 0, "marginBottom": 0 },
+                      "props": {
+                        "thickness": 1,
+                        "marginTop": 0,
+                        "marginBottom": 0
+                      },
                       "children": []
                     }
                   }
@@ -70,33 +122,58 @@
             "pdfBlock": {
               "type": "PdfPreview",
               "props": {
-                "title": { "$state": "/data/pdfTitle" },
+                "title": {
+                  "$state": "/data/pdfTitle"
+                },
                 "spec": {
                   "root": "doc",
                   "elements": {
                     "doc": {
                       "type": "Document",
-                      "props": { "title": { "$state": "/data/pdfTitle" } },
-                      "children": ["page"]
+                      "props": {
+                        "title": {
+                          "$state": "/data/pdfTitle"
+                        }
+                      },
+                      "children": [
+                        "page"
+                      ]
                     },
                     "page": {
                       "type": "Page",
                       "props": {},
-                      "children": ["pHead", "pDiv", "pBody"]
+                      "children": [
+                        "pHead",
+                        "pDiv",
+                        "pBody"
+                      ]
                     },
                     "pHead": {
                       "type": "Heading",
-                      "props": { "text": { "$state": "/data/pdfHeading" }, "level": "h2" },
+                      "props": {
+                        "text": {
+                          "$state": "/data/pdfHeading"
+                        },
+                        "level": "h2"
+                      },
                       "children": []
                     },
                     "pDiv": {
                       "type": "Divider",
-                      "props": { "marginTop": 6, "marginBottom": 10 },
+                      "props": {
+                        "marginTop": 6,
+                        "marginBottom": 10
+                      },
                       "children": []
                     },
                     "pBody": {
                       "type": "Text",
-                      "props": { "text": { "$state": "/data/pdfBody" }, "lineHeight": 1.4 },
+                      "props": {
+                        "text": {
+                          "$state": "/data/pdfBody"
+                        },
+                        "lineHeight": 1.4
+                      },
                       "children": []
                     }
                   }
@@ -107,7 +184,9 @@
             "sceneBlock": {
               "type": "Scene3D",
               "props": {
-                "title": { "$state": "/data/sceneTitle" },
+                "title": {
+                  "$state": "/data/sceneTitle"
+                },
                 "width": 560,
                 "height": 260,
                 "spec": {
@@ -115,8 +194,18 @@
                   "elements": {
                     "group": {
                       "type": "Group",
-                      "props": { "position": [0, -0.3, 0] },
-                      "children": ["base", "orb", "label"]
+                      "props": {
+                        "position": [
+                          0,
+                          -0.3,
+                          0
+                        ]
+                      },
+                      "children": [
+                        "base",
+                        "orb",
+                        "label"
+                      ]
                     },
                     "base": {
                       "type": "RoundedBox",
@@ -125,7 +214,11 @@
                         "height": 0.35,
                         "depth": 1.4,
                         "radius": 0.08,
-                        "position": [0, 0.2, 0]
+                        "position": [
+                          0,
+                          0.2,
+                          0
+                        ]
                       },
                       "children": []
                     },
@@ -133,15 +226,25 @@
                       "type": "Sphere",
                       "props": {
                         "radius": 0.45,
-                        "position": [0, 0.95, 0]
+                        "position": [
+                          0,
+                          0.95,
+                          0
+                        ]
                       },
                       "children": []
                     },
                     "label": {
                       "type": "Text3D",
                       "props": {
-                        "text": { "$state": "/data/sceneLabel" },
-                        "position": [0, 1.7, 0],
+                        "text": {
+                          "$state": "/data/sceneLabel"
+                        },
+                        "position": [
+                          0,
+                          1.7,
+                          0
+                        ],
                         "fontSize": 0.26,
                         "anchorX": "center",
                         "anchorY": "middle"
@@ -158,8 +261,14 @@
         "data": {
           "cardTitle": "Launch Deliverables Packet",
           "tiles": [
-            { "label": "Assets Ready", "value": "3 / 3" },
-            { "label": "Target Date", "value": "Dec 12" }
+            {
+              "label": "Assets Ready",
+              "value": "3 / 3"
+            },
+            {
+              "label": "Target Date",
+              "value": "Dec 12"
+            }
           ],
           "graphicTitle": "Social Launch Card",
           "graphicHeadline": "CanvasView Multi-Medium Release",
@@ -181,7 +290,9 @@
             "main": {
               "type": "Decision",
               "props": {
-                "options": { "$state": "/data/options" },
+                "options": {
+                  "$state": "/data/options"
+                },
                 "layout": "cards",
                 "requireReason": true,
                 "field": "release"
@@ -192,20 +303,47 @@
         },
         "data": {
           "options": [
-            { "value": "go", "label": "Publish launch kit", "description": "All deliverables verified and on-brand." },
-            { "value": "hold", "label": "Hold for edits", "description": "Request copy or asset updates first." }
+            {
+              "value": "go",
+              "label": "Publish launch kit",
+              "description": "All deliverables verified and on-brand."
+            },
+            {
+              "value": "hold",
+              "label": "Hold for edits",
+              "description": "Request copy or asset updates first."
+            }
           ]
         }
       }
     ],
-    "edges": [{ "from": "assets", "to": "decision" }],
+    "edges": [
+      {
+        "from": "assets",
+        "to": "decision"
+      }
+    ],
     "answerSchema": {
       "type": "object",
       "properties": {
-        "release": { "type": "string", "title": "Release decision", "enum": ["go", "hold"] },
-        "releaseReason": { "type": "string", "title": "Reason" }
+        "release": {
+          "type": "string",
+          "title": "Release decision",
+          "enum": [
+            "go",
+            "hold"
+          ]
+        },
+        "releaseReason": {
+          "type": "string",
+          "title": "Reason"
+        }
       },
-      "required": ["release", "releaseReason"]
-    }
+      "required": [
+        "release",
+        "releaseReason"
+      ]
+    },
+    "expiresInHours": 168
   }
 }
