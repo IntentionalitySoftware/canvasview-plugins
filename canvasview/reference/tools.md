@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.32.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
+Plugin version 0.33.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -1299,13 +1299,14 @@ Read an attachment of a message you can read now; every call checks your members
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Capture a rendered visual self-review screenshot of a canvas (or one focused node) plus lightweight DOM, layout, and runtime diagnostics (uncaught/TSX ComponentFrame errors, declarative error boundaries, overlapping React Flow node boxes, horizontal/vertical overflow, zero-height or clipped nodes, and measured vs declared node dimensions). Use viewport "desktop" (1280x800, default) or "mobile" (390x844, Components view), theme "light" (default) or "dark", optional nodeId to focus one content node at full legible width (ui, 3d, graphic, pdf, or TSX), and optional 1-based page when inspecting a declarative pdf node. Over MCP this is a direct tool: call it as its own tool, never as canvasview.<method> inside execute; it returns a native image content block (PNG, or JPEG fallback <= 1.5 MB) followed by a JSON text block with metadata and diagnostics. Over REST, GET /api/canvases/:id/screenshot streams raw image bytes (with X-Canvas-Version and X-Canvas-Cached headers), or returns JSON with base64 data and diagnostics when Accept: application/json is sent. Cached by canvas version, layout, and placed files (up to 5 recent shots per canvas); fresh renders are limited to 6/min per canvas and 30/min per organization. Editor access required. Free.
+Capture a rendered visual self-review screenshot of a canvas (or one focused node) plus lightweight DOM, layout, and runtime diagnostics (uncaught/TSX ComponentFrame errors, declarative error boundaries, overlapping React Flow node boxes, horizontal/vertical overflow, zero-height or clipped nodes, and measured vs declared node dimensions). Use viewport "desktop" (1280x800, default) or "mobile" (390x844, Components view), theme "light" (default) or "dark", optional format "jpeg" (default over MCP for fast layout/visual review) or "png" (default over REST for lossless user captures), optional nodeId to focus one content node at full legible width (ui, 3d, graphic, pdf, or TSX), and optional 1-based page when inspecting a declarative pdf node. Over MCP this is a direct tool: call it as its own tool, never as canvasview.<method> inside execute; it returns a native image content block (JPEG by default, or PNG when format="png" <= 1.5 MB) followed by a JSON text block with metadata and diagnostics. Over REST, GET /api/canvases/:id/screenshot streams raw image bytes (with X-Canvas-Version and X-Canvas-Cached headers), or returns JSON with base64 data and diagnostics when Accept: application/json is sent. Cached by canvas version, layout, placed files, and format (up to 5 recent shots per canvas, expiring after 7 days); fresh renders are limited to 6/min per canvas and 30/min per organization. Editor access required. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `id` | string matching `^[a-f0-9]{32}$` | yes | |
 | `viewport` | "desktop" \| "mobile" | no | |
 | `theme` | "light" \| "dark" | no | |
+| `format` | "png" \| "jpeg" | no | |
 | `nodeId` | string (1 to 64 characters) | no | |
 | `page` | integer (1 to 200) | no | |
 
