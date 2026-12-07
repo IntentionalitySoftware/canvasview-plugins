@@ -77,7 +77,7 @@ Every `field` prop (or `draftAnswer` action `params.field`) must exist in `answe
 ```
 
 - **Idempotency**: derive one stable `idempotencyKey` per intended canvas; retrying with changed input raises `idempotency_conflict`.
-- `expiresInHours` defaults to 168 (max 2160). Pass `workspace` if not using your home workspace.
+- **Lifetime (`expiresInHours`)**: canvases are **permanent (never expire) by default** unless the workspace/organization changed its default. Always pass `expiresInHours` (1 to 2160) when the canvas is **not** meant to last long-term: one-off decisions/approvals or polls (`24`–`168`), meeting prep or point-in-time status snapshots (`24`–`72`), and recurring/scheduled briefings (match cadence, e.g. `24`–`168`). Omit `expiresInHours` (or pass `null` to override an expiring workspace default) for lasting workbenches, dashboards, portals, deliverables, and ongoing team docs. Pass `workspace` if not using your home workspace.
 - `tags`: up to 10 names (pass `{ name, stacked: true }` on recurring series; update tags alone via `update_canvas` `{ id, tags }`).
 - **Checkpoints & free restore**: every version is Git-backed (`initial` auto-tagged on v1; `before-eject-<nodeId>` / `ejected-<nodeId>` on `eject_node`). Pass optional `checkpoint` on `create_canvas`, `update_canvas`, `patch_canvas`, or `eject_node` (or use `tag_canvas_version`), inspect via `list_canvas_versions` / `get_canvas_version` / `diff_canvas_versions`, and undo regressions or partial nodes free with `restore_canvas_version`.
 - **Stages in frames**: declare `{ id, kind: "frame", title }` and set `frame` on child nodes.

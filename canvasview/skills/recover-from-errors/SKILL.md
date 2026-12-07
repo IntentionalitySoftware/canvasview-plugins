@@ -88,7 +88,7 @@ Nothing is charged when a call fails these checks or fails validation.
 ## The canvas is not available
 
 - `canvas_closed`: the canvas takes nothing new; the message says why. Expired: extend it
-  (`extend_canvas`) or keep it (`pin_canvas`), then retry. Closed or deleted: it stays read-only,
+  or clear its expiry with `extend_canvas` (`expiresInHours: <hours>` or `null`), then retry. Closed or deleted: it stays read-only,
   its conversation included. Answered (without `stayOpen`): it accepts no changes, and its
   conversation still takes messages.
 - `canvas_not_found`: wrong ID, another account's canvas, or expired long ago. Use `list_canvases`.

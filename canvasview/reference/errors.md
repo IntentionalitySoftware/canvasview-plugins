@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.30.4. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.31.0. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -37,9 +37,8 @@ Plugin version 0.30.4. A failed MCP tool call returns `isError: true` with JSON 
 | `attachment_not_found` | 404 | Use an attachment ID from reserve_attachment, or from a message you can read. / This canvas's conversation has no such attachment. |
 | `attachment_too_large` | 413 | An attachment is at most 25 MiB. |
 | `attachments_unavailable` | 503 | Attachments are not available. Retry later. |
-| `canvas_closed` | 409 | This canvas no longer takes comments. / This canvas no longer takes files. / This canvas is closed, has expired or was deleted, so it takes no new message, request or attachment. An expired canvas takes them again once it is extended (extend_canvas) or kept (pin_canvas); a closed canvas is not reopened, and a deleted one is gone. The message says which it is. / This canvas no longer accepts changes. / This canvas is read-only. Only active canvases can write to a data source. / This canvas expires within a minute, so it sends no more requests. Extend it first. / This canvas no longer accepts requests. / A closed canvas cannot be reopened. |
+| `canvas_closed` | 409 | This canvas no longer takes comments. / This canvas no longer takes files. / This canvas is closed, has expired or was deleted, so it takes no new message, request or attachment. An expired canvas takes them again once it is extended (extend_canvas); a closed canvas is not reopened, and a deleted one is gone. The message says which it is. / This canvas no longer accepts changes. / This canvas is read-only. Only active canvases can write to a data source. / This canvas expires within a minute, so it sends no more requests. Extend it first. / This canvas no longer accepts requests. / A closed canvas cannot be reopened. |
 | `canvas_expired` | 409 | This canvas has expired. Extend or keep it to reopen it. |
-| `canvas_kept` | 409 | This canvas is kept permanently and has no expiry. Unpin it first. |
 | `canvas_limit` | 409 | This account has … active canvases, the most allowed. Delete some with delete_canvas or let them expire before creating another. |
 | `canvas_locked` | 409 | … is editing this canvas. Try again in … seconds, or once they finish. |
 | `canvas_not_found` | 404 | This canvas has no conversation you can open. / Check the link with the person who shared it. / Use a canvas belonging to this account. / That … does not exist in this organization. / This portal canvas is not available. / This organization has no such canvas. / This canvas does not exist or has already been deleted. / This canvas is no longer available. |

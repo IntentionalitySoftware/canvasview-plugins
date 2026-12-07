@@ -49,8 +49,8 @@ Never edit your person's instruction or memory files from a scheduled run, whate
 
 When a scheduled run creates a recurring canvas (a daily brief, weekly metrics, an ops digest), always tag the series so it does not crowd out everything else on the Canvases page:
 
-- If you use a template (such as `daily-briefing`), its recipe `tags` are applied automatically.
-- Otherwise pass `tags: [{ "name": "Weekly ops", "stacked": true }]` in `create_canvas`. Setting `stacked: true` on `create_canvas` stacks the tag only when it is first created and never flips the setting back if a person later unstacks it. Do not call `update_tag` with `stacked: true` on every run.
+- If you use a template (such as `daily-briefing`), its recipe `tags` and `expiresInHours` are applied automatically.
+- Otherwise pass `tags: [{ "name": "Weekly ops", "stacked": true }]` and an explicit `expiresInHours` matching the series cadence (for example `168` for daily briefs kept a week, or `336`–`720` for weekly/monthly digests) in `create_canvas` — canvases are permanent by default, so recurring runs without `expiresInHours` will accumulate and eventually hit the 1,000-canvas account limit. Setting `stacked: true` on `create_canvas` stacks the tag only when it is first created and never flips the setting back if a person later unstacks it. Do not call `update_tag` with `stacked: true` on every run.
 - To compare against yesterday's issue, call `list_canvases` with `tag` — agent listings are always unstacked.
 
 ## Set it up

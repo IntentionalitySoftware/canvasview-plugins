@@ -21,7 +21,8 @@ person who asked you for the canvas and let them decide.
 ## Share the link
 
 Send the `url` from `create_canvas` to the people who should answer, with what you need from
-them and by when. The canvas expires after `expiresInHours` (default a week).
+them and by when. Canvases are permanent by default; set `expiresInHours` (1 to 2160) for
+time-bound decisions, polls, or short-lived reviews so they expire automatically once the window closes.
 
 ## Choose who can open it
 
