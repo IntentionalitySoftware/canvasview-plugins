@@ -5,13 +5,13 @@ description: Write a Tier 2 sandboxed TSX component when declarative ui, 3d, pdf
 
 # Build a component (Tier 2 TSX)
 
-A component node (`kind: "component"`) runs your TSX in a sandboxed frame. Pair TSX with Tier 1 declarative nodes (`ui`, `3d`, `pdf`, `graphic`) on the same canvas—check `search_components` first for reusable pieces, or upgrade an existing declarative node in-place via `eject_node`. Reach for TSX whenever you want bespoke visual layouts, rich comparison cards, interactive client portals (`PinGate`), custom calculators or algorithms, WebGL shaders, npm `packages`, `uses: ["members"|"files"|"access"]`, or `SchemaForm` / `RouteLink` / `ToolUnavailable` (TSX-only). For multi-node apps, `dataSources`, or npm `packages`, see build-app.
+A component node (`kind: "component"`) runs your TSX in a sandboxed frame. Pair TSX with Tier 1 declarative nodes (`ui`, `3d`, `pdf`, `graphic`) on the same canvas—check `search_components` first for reusable pieces, or upgrade an existing declarative node in-place via `eject_node`. Reach for TSX whenever you want bespoke visual layouts, rich comparison cards, interactive client portals (`PinGate`), live board tallies/summaries (`uses: ["board"]`), custom calculators or algorithms, WebGL shaders, npm `packages`, `uses: ["members"|"files"|"access"|"board"]`, or `SchemaForm` / `RouteLink` / `ToolUnavailable` (TSX-only). For multi-node apps, `dataSources`, or npm `packages`, see build-app.
 
 ## The rules the server checks
 
 - One TSX file with a **default export** accepting `{ data, theme, size }` (`theme`: `"light"` or `"dark"`; `size.width`: node width).
 - **Static imports from `react`, `@canvasview/kit`, and declared `packages`** only. No dynamic `import()`, no `require`, and do not name identifiers `require` or `exports`.
-- At most 64 KB of source; whole canvas (including `data`) under 1 MB.
+- At most 64 KB of source; whole canvas (including `data`) under 4 MB.
 
 A violation fails with `component_compile_failed` (naming node, line, and valid exports) and charges nothing. Run `validate_canvas` first (free).
 
@@ -39,6 +39,7 @@ A violation fails with `component_compile_failed` (naming node, line, and valid 
 | Have the owner's agent act externally | `useMessages()` (see messages) |
 | Organization people / assignment | `uses: ["members"]`, `useMembers()`, `PersonPicker` |
 | Read/show/add placed canvas files | `uses: ["files"]`, `useFiles()`, `useFile(id)`, `readFile(id)` |
+| Live board introspection (tallies, frames, notes, stickers, nodes) | `uses: ["board"]`, `useBoard({ kinds?, fields? })`, `useBoardSelection()`, `readFrame`, `stickersOn`, `arrowsFor`, `inFrame`, `byKind` |
 | Live query over a `Database` table | `useTableQuery(tableId, query)` |
 | Custom responsive D3 SVG/HTML | `useD3Container(renderFn, deps)` |
 
@@ -47,10 +48,11 @@ A violation fails with `component_compile_failed` (naming node, line, and valid 
 - Use `<SchemaForm privateState />` for personal answers, or `usePrivateState`. Keep native controls controlled (or mark uncontrolled personal inputs `data-cv-private`); the compiler checks `useState`, `useReducer`, `useActionState`, `useOptimistic`.
 - Call `draft?.(...)` and declare every drafted field in `answerSchema`. Prefer `draft` over `submit` so people can review first.
 
-## People and files
+## People, files, and board
 
 - **Members (`uses: ["members"]`)**: `useMembers()` returns `{ id, name, color }`. Store `{ id, name }` (or `{ name, external: true }` for outsiders). `PersonPicker` picks people, `PersonChip` renders them, `useViewer().isMe(value)` matches the viewer. Read the list yourself with `list_canvas_people`.
 - **Files (`uses: ["files"]`)**: Attach images or assets via `place_file_from_signed_url` (fetches a signed/public `https://` URL up to 25 MiB and returns `file.id` without adding a loose board node) or `place_file`, then pass `file.id` in `data` and render `<Image file={id} alt="…" />` or `<FileCard file={id} />`. `useFiles()` returns `{ files, ... }`; `useFile(id)` returns `{ status, file, url }`; `await readFile(id, { as: "text" | "bytes" | "json" })` reads up to 5 MiB (e.g., CSV parsing); `await addFile()` prompts the user to attach a file when `canAdd` is true. A PDF requires a declarative `ui` node with `Pdf` or a `medium: "pdf"` node (`Pdf` renders nothing inside a TSX component). See [kit.md](../../reference/kit.md).
+- **Board (`uses: ["board"]`)**: `useBoard({ kinds?, fields? })` subscribes live to frames, nodes (with full `meta.data`), open/closed instances, sticky notes, text, shapes, arrows, and stickers without an MCP round-trip. Narrow `kinds` (e.g. `["frame", "note", "sticker"]`) so unrelated node edits never re-clone across the iframe. Pair with pure helpers `readFrame(board, frameId?)`, `stickersOn(board, targetId)`, `arrowsFor(board, targetId)`, `inFrame(board, frameId)`, and `byKind(board, ...kinds)`. Call `board.focus(itemId)` inside a click handler to pan the viewer's own camera, `await board.getViewport()` for on-demand viewport bounds, and `useBoardSelection()` for the viewer's current selection. Never exposes TSX source, declarative spec AST, ink strokes, or user IDs/emails.
 
 ## One person in control
 

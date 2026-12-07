@@ -96,9 +96,7 @@ Grow a frame and lay its members out in a row:
 Declare frames with `patch_canvas` `add_node { node: { kind: "frame", id, title } }` (a `frame` field on a node or `update_node`
 puts it in one); removing a frame leaves its members where they are.
 
-Stickies (texts, notes, shapes) are members too: create one with `annotate_canvas` and `frame`, no `x`/`y`, and it
-takes the frame's next free slot. `frame: null` takes one out. Read an area back with `read_frame({ canvasId, frame })`
-(its notes in reading order, who wrote each, the stickers on each); without `frame` it reads every frame and `loose`.
+Stickies (texts, notes, shapes) are members too: create one with `annotate_canvas` and `frame` (omitting `x`/`y` takes the next free slot; `frame: null` removes it). Read an area back with `read_frame({ canvasId, frame })` (or omit `frame` for all frames + `loose`), or run filtered dot-path queries across any mix of frames, nodes, instances, annotations, arrows, and stickers with `query_board({ canvasId, where, select })` (omits bulky `meta.data` unless `includeData: true` or selected).
 
 ## Plans
 

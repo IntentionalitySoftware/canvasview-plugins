@@ -20,7 +20,7 @@ Over MCP, discover schemas and the 4-medium catalog with `search` (`domain`, `qu
 | Interactive 3D product stage or spatial model | Tier 1 declarative `3d` (45 components) or `Scene3D` in `ui` | create-canvas |
 | Branded report, brief, or handout to read & download | Tier 1 declarative `pdf` (14 components) or `PdfPreview` in `ui` | create-canvas |
 | Crisp poster, social card, badge, or diagram | Tier 1 declarative `graphic` (9 components) or `Graphic` in `ui` | create-canvas |
-| Custom algorithms, WebGL shaders, npm packages | Tier 2 TSX (`kind: "component"` or `eject_node` upgrade) | build-component |
+| Custom algorithms, live board tallies (`uses: ["board"]`), WebGL shaders, npm packages | Tier 2 TSX (`kind: "component"` or `eject_node` upgrade) | build-component |
 | Multi-node app, live external API, or multi-route view | Shared `contract`, `dataSources` (`fetchData`/`useData`), `routes` | build-app |
 | Server-side lookups, persistent storage, polls/streams | Canvas tools (`create_tool`, `callTool`, `publish_tools`) | build-tools |
 | Trigger external agent actions (email, Slack, tickets) | Node `messages` (`sendMessage` / `useMessages`) | messages |
@@ -46,7 +46,7 @@ Tier 1 declarative `json-render` specs cover most work with zero iframe, automat
 | The data is | Do this |
 | --- | --- |
 | Structured table, tracker, log, or growing dataset | Use the `Database` Canvas App (`{ type: "Database", props: { table, columns, rows } }`, or pair with `create_table` / `mutate_table` / `import_table_file` for live SQLite tables up to 50,000 rows, typed columns, formulas, grid/kanban views, and CSV export). Prefer `Database` over `DataTable` for any interactive, editable, multi-column, or ongoing table. |
-| Small and fixed | Put it in `node.data` and bind via `{ "$state": "/data/..." }` (whole canvas < 1 MB). Reserve `DataTable` for tiny static read-only summaries. |
+| Small and fixed | Put it in `node.data` and bind via `{ "$state": "/data/..." }` (whole canvas < 4 MB). Reserve `DataTable` for tiny static read-only summaries. |
 | Large and fixed | Summarize first, or attach a file (up to 25 MiB) and `place_file` (`Image`, `Pdf`, `FileCard`; TSX reads files with `uses: ["files"]` + `readFile` up to 5 MiB). |
 | Live or external | Request a Lead-approved data source (`request_data_source`), then use `fetchData` / `useData` or a canvas tool. |
 | Entered by people | Declarative blocks/actions and TSX hooks sync shared state live (`usePrivateState` for private drafts). |
@@ -57,4 +57,4 @@ Tier 1 declarative `json-render` specs cover most work with zero iframe, automat
 - **No sign-in screens or secret fields** (passwords, API keys, card numbers).
 - **No bulk canvas/answer JSON export** (deliverables download `.pdf`, `.svg`, `.png`, and 3D PNG; `FileCard` downloads placed files).
 - **No built-in Gmail/Microsoft/Slack OAuth** (requests route to the owner's agent as messages) and **no Video/Remotion medium**.
-- **Sizes**: 1 MB canvas, 256 KB declarative spec, 64 KB TSX source, 64 KB shared-state value, 12 npm packages / 3 MB bundle per TSX node. Expiring canvases default to 7 days (max 90). Use `send_feedback` for missing capabilities.
+- **Sizes**: 4 MB canvas, 256 KB declarative spec, 64 KB TSX source, 128 KB shared-state value (4 MB per canvas), 12 npm packages / 3 MB bundle per TSX node. Expiring canvases default to 7 days (max 90). Use `send_feedback` for missing capabilities.

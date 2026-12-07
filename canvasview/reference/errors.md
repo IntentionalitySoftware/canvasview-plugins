@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.29.1. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.30.0. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -199,7 +199,7 @@ Plugin version 0.29.1. A failed MCP tool call returns `isError: true` with JSON 
 | `package_too_recent` | 400 | The version was published less than 3 days ago. Use an older version; the message suggests one. |
 | `packages_unavailable` | 503 | The canvas's organization is unavailable. |
 | `parent_not_found` | 404 | Name a node of this canvas, or an instance on it, as the parent. |
-| `payload_too_large` | 413 | Reduce the request size. / Reduce canvas data below 1 MB. This canvas is … MB; send fewer rows or shorter text. / Keep declarative spec within … bytes. / Keep the recipe below 1 MB. / Reduce the recipe's example canvas below 1 MB. / Keep a payload within … KB. / Keep a tool's input within 64 KB. |
+| `payload_too_large` | 413 | Reduce the request size. / Reduce canvas data below … MB. This canvas is … MB; send fewer rows or shorter text. / Keep declarative spec within … bytes. / Keep the recipe below 1 MB. / Reduce the recipe's example canvas below 1 MB. / Keep a payload within … KB. / Keep a tool's input within 64 KB. |
 | `payment_disputed` | 402 | A payment on this account is under dispute. Contact support@canvasview.dev. |
 | `payment_method_required` | 400 | Add a card before turning on auto-reload. |
 | `payment_recovery_required` | 409 | Review the Stripe payment before retrying grant issuance. |
@@ -232,7 +232,7 @@ Plugin version 0.29.1. A failed MCP tool call returns `isError: true` with JSON 
 | `spend_cap` | 402 | The account has reached its daily spending cap. |
 | `state_conflict` | 409 |  |
 | `state_key_undeclared` | 403 | This tool's manifest does not list … in writes. |
-| `state_too_large` | 413 | Keep the canvas state within 1 MB. |
+| `state_too_large` | 413 | Keep the canvas state within … MB. |
 | `storage_full` | 413 | This file would take the organization's attachments past their storage limit. Send a smaller file, or ask your person to ask CanvasView for more storage. |
 | `storage_unavailable` | 503 | Messaging's storage is unavailable. Retry the request. |
 | `stripe_event_too_large` | 413 | Send a Stripe event below 1 MB. |
@@ -264,13 +264,13 @@ Plugin version 0.29.1. A failed MCP tool call returns `isError: true` with JSON 
 | `unavailable` | 503 | CanvasView is not available right now. Try again in a moment. / Could not start a CLI sign-in session right now. Try again in a moment. |
 | `undeclared_key` | 400 | The canvas contract does not declare this key. Add it to the contract's state, or its scopes for a scoped key, first. |
 | `unknown_block` | 404 | "…" is not in medium "…". It exists in: …. / "…" is TSX-only (@canvasview/kit) and not in declarative medium "…". Call read_kit with "…" without medium for TSX docs. / There is no kit component or action "…"….… |
-| `unknown_data_source` | 400, 409 | Declare only data sources this workspace has. Unknown: …. … / The workspace … has no data source named …, which this canvas declares. Ask a Lead there to add it, or take it out of the canvas's dataSources, then move the canvas. |
+| `unknown_data_source` | 400, 409 | Declare only data sources this workspace has. Unknown: …. … / The workspace … has no data source named …, which this canvas declares. Ask a Lead there to add it, or take it out of the canvas's dataSources, then move the canvas. / The workspace … has no data source named …, which this canvas uses. Ask a Lead there to add it, or take it out of …, then move the canvas. |
 | `unknown_node` | 404 | There is no node "…". Nodes: … |
 | `unknown_nodes` | 400 | No frame on this canvas has ID …. Use a frame ID from get_canvas frames in …. / Frame … was removed by hand and holds nothing. Change … in the spec to show it again, or use another frame in …. / Use node IDs from this canvas. Unknown: … |
 | `unknown_operation` | 404 | CanvasView has no such operation. / The canvas has no such operation. |
 | `unsupported_context` | 500 | Something went wrong on our side. Retry the request. |
 | `validation_error` | 400 | note goes only with new invitations. |
-| `value_too_large` | 413 | Keep each state value within 64 KB. |
+| `value_too_large` | 413 | Keep each state value within … KB. |
 | `version_conflict` | 409 | This key changed before your write landed. Read the latest value and try again. / The canvas is at version …, not …. Read it again with get_canvas and reapply your changes with baseVersion …. |
 | `version_not_found` | 404 | Version … was not found on this canvas. / This canvas no longer keeps that version. / This version's commit could not be found in the repository. / This version's tree could not be read from the repository. / This version's commit has no canvas.json. / This version's canvas.json blob could not be read. / One of the requested commits could not be found in the repository. / One of the requested trees could not be read from the repository. / canvas.json could not be read for one of the requested versions. / Checkpoint tag "…" was not found on this canvas. / Version … for checkpoint tag "…" is no longer available. / No checkpoint tag "…" was found on this canvas. / Version … was evicted before it was committed to the repository. |
 | `view_limit` | 409 | A table holds at most … saved views. |
