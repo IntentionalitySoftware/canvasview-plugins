@@ -10,6 +10,7 @@ A workspace Lead (or organization Admin) configures up to 12 Workspace Design fi
 1. Call `get_skill` with `{ "name": "design-system", "workspace": "<workspace>" }` (omit `workspace` for your home workspace; over MCP inside `execute`: `return await canvasview.get_skill({ name: "design-system" });`).
 2. **Tier 1 declarative specs (`ui`, `3d`, `pdf`, `graphic`) & deliverables (`.pdf`, `.svg`, `.png`, 3D PNG)** automatically inherit the workspace's Design tokens, embedded fonts, logos, and medium defaults.
 3. **Tier 2 TSX components** (`kind: "component"`) must follow the returned `design-system` skill using kit classes (`bg-accent`, `bg-brand-1`..`6`, `bg-block`, `bg-surface`, `font-sans`, `font-heading`) rather than hardcoded colors or fonts.
-4. If `found: false`, carry on with the neutral kit.
+4. **Organization purpose, standing guidance & clarifying questions:** Even when visual tokens remain neutral, `design-system` includes the organization's `organizationPurpose` (captured from onboarding or `/settings/design`), standing rules, and workspace rules/questions. Read them directly via `get_guidance` (also surfaced in `get_context`). Organization Admins update `purpose` and/or org-wide `guidance` with `set_organization_guidance`, and Workspace Leads update workspace rules and standing intake questions with `set_workspace_guidance`.
+5. If `found: false`, carry on with the neutral kit.
 
 Re-read `design-system` at the start of each new piece of work: workspace design updates apply immediately across declarative mediums and compliant TSX components.

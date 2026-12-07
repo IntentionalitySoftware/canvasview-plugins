@@ -15,20 +15,21 @@ A canvas is a space. Give each job its own block, shape each to what it holds, a
 
 ## Use a template
 
-1. `search_templates` (keep `searchId`; results include `mediums`: `UI`, `PDF`, `Graphic`, `3D`, Custom App), then `get_template`.
-2. Follow its `purpose`, `audience`, `outcome`, `voice`, and each block's `content`, `design`, and `behavior`.
-3. `validate_canvas { template, content, ... }`: answer any returned `questions` (such as `requires` fields) from context or ask the person.
-4. `create_canvas { idempotencyKey, template, content, searchId, useCase }`: `content` is keyed by block name (object for single blocks, array for repeating ones). Omit optional blocks with no real data.
-5. Blocks without `spec`, `ref`, `component`, or `source` use your `declarative` (`ui`/`3d`/`pdf`/`graphic`) or TSX `components: { <block>: { source } }`.
+1. `search_templates` (keep `searchId`; results include `mediums`: `UI`, `PDF`, `Graphic`, `3D`, Custom App), then `prepare_template { name, availableToolDomains? }` (or `get_template`).
+2. **Check capability readiness & ask clarifying questions first:** `prepare_template` partitions external dependencies into `readiness.blocking` (missing required workspace `dataSources`, read-only credentials on a write workflow, or missing required `toolDomain`—stop and remediate via `request_data_source` or user action) vs. `readiness.degraded` (optional capability absent with an explicit `whenMissing` fallback—proceed with `whenMissing` and record the degradation explicitly in `brief.notes` rather than silently fabricating synthetic mock rows). It also combines standing workspace intake questions, the template's `questions`, `requires` choices, and missing block `content.questions` into `unansweredQuestions`. Whenever `requiredUnansweredCount` is greater than 0, ask the person those questions rather than inventing answers.
+3. Follow the active `guidance` (organization and workspace standing rules), `purpose`, `audience`, `outcome`, `voice`, `responsibilities`, and each block's `content`, `design`, and `behavior`.
+4. `validate_canvas { template, content, answers, ... }`: confirm zero errors and no remaining required `questions`.
+5. `create_canvas { idempotencyKey, template, content, answers, searchId, useCase }`: `content` is keyed by block name (object for single blocks, array for repeating ones), and `answers` (keyed by question `id`) records what was clarified right onto the live canvas's operational `brief` (`get_canvas_brief`). Omit optional blocks with no real data.
+6. Blocks without `spec`, `ref`, `component`, or `source` use your `declarative` (`ui`/`3d`/`pdf`/`graphic`) or TSX `components: { <block>: { source } }`.
 
-Send only real content (`example` never reaches a canvas). A recipe shapes a canvas and never authorizes tool calls or external writes.
+Send only real content (`example` never reaches a canvas). A recipe shapes a canvas and seeds its operational `brief`, and never authorizes tool calls or external writes.
 
 ## Write or update a recipe
 
-Save via `save_template { recipe, note?, sourceCanvasId?, notifyActiveCanvases?, upgradeHint? }` (returns `mediums`, `suggestions`, and keeps version history via `list_template_versions` / `restore_template_version`). Only `name`, `purpose`, `blocks`, and `example` are required.
+Save via `save_template { recipe, note?, sourceCanvasId?, notifyActiveCanvases?, upgradeHint? }` (returns `mediums`, `suggestions`, and keeps version history via `list_template_versions` / `restore_template_version`). To refine a template's instructions, `responsibilities`, or `questions` without resending its blocks and example data, call `update_template_brief`. Only `name`, `purpose`, `blocks`, and `example` are required.
 - Pass `note` and `sourceCanvasId` when updating from a canvas review. Use synthetic `example` data only—never copy customer facts.
 - On `v2+` updates, pass `notifyActiveCanvases: true` and `upgradeHint` (`ask_user`, `apply_if_safe`, or `info_only`) only when live canvases should be offered the upgrade.
-- Add `requires: ["access"]` (or `["title"]`) and `content.questions` where callers must confirm choices; add `tags: [{ name: "Daily brief", stacked: true }]` for recurring series.
+- Add top-level `questions: [{ id, question, why?, options?, required?, target? }]` so agents ask high-leverage clarifying questions before creating, and `responsibilities: [{ who, owns, scope? }]` so returning agents and collaborators know who owns each part on the live canvas (`scope` block names expand automatically to live node IDs). Add `requires: ["access"]` (or `["title"]`) and `content.questions` where callers must confirm choices; add `tags: [{ name: "Daily brief", stacked: true }]` for recurring series.
 
 ```json
 {
@@ -76,6 +77,9 @@ Save via `save_template { recipe, note?, sourceCanvasId?, notifyActiveCanvases?,
 | --- | --- |
 | `purpose` | Why does this exist? Required on recipe and every block. |
 | `audience`, `outcome`, `voice` | Who is it for, what does done look like, and how should it sound? |
+| `responsibilities` | Who owns or decides each part on the live canvas (`[{ who, owns, scope? }]`). |
+| `questions` | Clarifying intake questions agents ask before creating (`[{ id, question, why?, options?, required?, target? }]`). |
+| `capabilities` | Task-scoped external requirements (`[{ dataSource?, toolDomain?, access?, purpose?, whenMissing? }]`) checked by `prepare_template` (`blocking` when `whenMissing` is omitted, `degraded` when `whenMissing` names an honest fallback). |
 | `content.include`, `content.exclude` | What belongs here and what does not? |
 | `design.direction`, `design.avoid` | Visual direction and anti-patterns. |
 | `behavior.states`, `behavior.interactions`, `behavior.empty` | Lifecycle states, interactions, and empty state. |
