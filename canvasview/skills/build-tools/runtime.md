@@ -43,7 +43,7 @@ the last page leaves or all have been silent for five minutes, and start again w
   reading then writing is safe. Every case starts with an empty database. A tool cannot set alarms.
 - **Shared state**: `await this.env.CANVAS.setState(key, value)`, for a key the manifest lists in
   `writes`. Without a contract the key must start `tools.<name>.`; with one, the contract must
-  declare it. JSON up to 64 KB, 20 writes a second. It throws when refused. Every write is stored,
+  declare it. JSON up to 128 KB, 20 writes a second. It throws when refused. Every write is stored,
   but pages hear a key at most 10 times a second: the first write at once, then the latest.
 - **Limits**: 20 tools a canvas; 10 seconds a call (or `timeoutMs`); 5 seconds of CPU; 8 calls in flight
   per canvas, on active canvases only. Agents and people the owner named (invited as participant or above, or members) call tools; anyone with only the link gets `invite_required`, so on a public canvas collect answers and call the tool yourself. A person's call, and each write the tool makes during it, is recorded for that person in `get_action_log`.
