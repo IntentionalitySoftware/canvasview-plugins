@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.31.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
+Plugin version 0.32.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -1572,7 +1572,7 @@ No input.
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Read the full 4-medium declarative catalog (ui: 60 components + 9 CanvasView + 4 built-in actions, 3d: 45, pdf: 14, graphic: 9), deliverables (.pdf, .svg, .png, 3D PNG), Tier 2 TSX requirements (eject_node, packages, answer hooks), 5-medium library guidance, and this organization's 12-field design tokens and agent rules (plus any workspace standing rules). Read get_skill for how-to guides.
+Read the full 4-medium declarative catalog (ui: 60 components + 9 CanvasView + 4 built-in actions, 3d: 45, pdf: 14, graphic: 9), deliverables (.pdf, .svg, .png, 3D PNG), Tier 2 TSX requirements (eject_node, packages, answer hooks), 5-medium library guidance, and the target workspace's 12-field design tokens and agent rules (defaults to your home workspace). Read get_skill for how-to guides.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -1582,7 +1582,7 @@ Read the full 4-medium declarative catalog (ui: 60 components + 9 CanvasView + 4
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Read CanvasView's how-to guides: creating a canvas, building a component or an app, arranging a canvas, working with people on one, and recovering from errors. With no name, lists each skill's name, description and skill:// URI. With name, returns that skill's SKILL.md text. An organization that chose a design (or a workspace with standing rules) has one more, design-system: read it before building or changing a component. Also available over REST at GET /api/skills and GET /api/skills/:name. Free.
+Read CanvasView's how-to guides: creating a canvas, building a component or an app, arranging a canvas, working with people on one, and recovering from errors. With no name, lists each skill's name, description and skill:// URI. With name, returns that skill's SKILL.md text. A workspace that chose a design has one more, design-system: read it before building or changing a component. Also available over REST at GET /api/skills and GET /api/skills/:name. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
