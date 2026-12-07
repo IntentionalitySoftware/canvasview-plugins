@@ -15,7 +15,8 @@ Over MCP `execute`, failures also carry `ok: false`, `tool` (the failing `canvas
 `fix`, `logs`, `calls` (what already ran), and `details` (the error body with `fix`). Inside `execute`,
 caught errors expose `err.code`, `err.fix`, and `err.body`.
 `direct_tool_only` means you called a direct tool as `canvasview.<method>`: `wait_for_message`,
-`wait_for_reply`, `upload_attachment`, `download_attachment`, and `screenshot_canvas` are direct MCP tools.
+`wait_for_reply`, `upload_attachment`, `download_attachment`, and `screenshot_canvas` are direct MCP tools,
+and `search`, `execute`, and `open_canvas_card` are top-level MCP tools. Call each as its own tool.
 `execution_timeout` means the run passed 20 seconds: split the work across runs.
 Invalid input to a method inside `execute` adds `issues` (`{ path, message }`); invalid input to a direct
 tool is plain text naming the field. Every code is listed in [errors.md](../../reference/errors.md).
