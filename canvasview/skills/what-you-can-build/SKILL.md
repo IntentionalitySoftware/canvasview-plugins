@@ -1,15 +1,24 @@
 ---
 name: what-you-can-build
-description: Read first when deciding what to make on CanvasView, or when someone asks what CanvasView can do. Covers the two-tier engine (four declarative mediums ui, 3d, pdf, graphic plus Tier 2 TSX), deliverables, code-free human editing, data intake, and limits.
+description: Read first when deciding what to make on CanvasView, or when someone asks what CanvasView can do. Covers dual-headed design (multiplayer UI + headless server state & tools), the two-tier engine (four declarative mediums ui, 3d, pdf, graphic plus Tier 2 TSX), deliverables, code-free human editing, data intake, and limits.
 ---
 
 # What you can build
 
-CanvasView hosts interactive multi-medium canvases that people open by link and work on together, live. Pick the smallest approach below, then read the linked skill. Specs and code stay 100% agent-managed—CanvasView never shows raw specs, code editors, or an Eject button in the UI.
+CanvasView hosts interactive multi-medium canvases that people open by link and work on together, live—**and** runs each canvas on the server as a durable, headless state machine + tool surface you can operate over MCP with zero browsers open. Pick the smallest approach below, then read the linked skill. Specs and code stay 100% agent-managed—CanvasView never shows raw specs, code editors, or an Eject button in the UI.
+
+## Dual-headed by default (human UI + headless agent parity)
+
+Unlike static UI artifacts that only exist while a browser tab is mounted, a CanvasView canvas persists its shared state, `Database` tables, and server-side Canvas Tools on Cloudflare SQLite and Workers:
+
+- **Operate headlessly across 1 or 50 canvases**: call `get_context({ canvasId })` to inspect `controls` (`state`, `tools`, `tables`), read or mutate shared state with `get_canvas_state` / `set_canvas_state`, query or bulk-update tables with `query_table` / `mutate_table`, and execute backend actions with `call_tool`—even when no browser is open. Any open tab updates live over WebSocket; closed canvases open straight into the new state next visit.
+- **Design workbenches so agents and humans share the same levers**:
+  1. Put mutable domain models in **shared canvas state** (`useCanvasState`, `useSharedMap`, `/shared/...`, declared in `contract.state`) or **`Database` tables**—never trapped in static JSX literals or component-local variables.
+  2. Put external backend writes (save, publish, sync, close) in **`create_tool`** (invoked in UI via `callTool` / `canvas.tools.<name>()` and headlessly via `call_tool`), not inside browser-only `fetchData` `POST` click handlers.
 
 ## How you call CanvasView (Code Mode)
 
-Over MCP, discover schemas and the 4-medium catalog with `search` (`domain`, `query`, or `method`) and run SDK calls inside `execute` (`await canvasview.<method>(input)`). Chain validate -> create -> arrange in one run. Four direct tools run on their own (never inside `execute`): `wait_for_message`, `wait_for_reply`, `upload_attachment`, and `download_attachment`. `open_canvas_card` renders a live card in MCP App hosts.
+Over MCP, discover schemas and the 4-medium catalog with `search` (`domain`, `query`, or `method`) and run SDK calls inside `execute` (`await canvasview.<method>(input)`). Chain validate -> create -> arrange in one run. Five direct tools run on their own (never inside `execute`): `wait_for_message`, `wait_for_reply`, `upload_attachment`, `download_attachment`, and `screenshot_canvas`. `open_canvas_card` renders a live card in MCP App hosts.
 
 ## Two-tier authoring across four mediums
 

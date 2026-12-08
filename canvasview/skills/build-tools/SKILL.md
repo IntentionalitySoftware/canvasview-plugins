@@ -1,19 +1,18 @@
 ---
 name: build-tools
-description: Give a CanvasView canvas tools, server-side code the canvas runs for its components. Use when a component needs a backend that looks something up in an approved data source, keeps its own data between calls, or polls or streams into shared state. Covers function uploads, declared npm packages and connections, generated wrappers, final executable checks, calling tools, and lower-level runtime tools.
+description: Give a CanvasView canvas server-side tools shared by both the human UI (callTool / canvas.tools.<name>) and headless agents over MCP (call_tool, with zero browser open). Use for backend saves/syncs/writes to approved data sources, reshaped lookups, persistent tool storage, and polls or WebSocket streams into shared state.
 ---
 
 # Build tools
 
-A tool is code the canvas runs on the server. A component calls it by name; the sandbox still has
-no network. Write components as the build-component skill describes.
+A tool is server-side code attached to a canvas. Both **components in the browser** (`callTool` in declarative `ui`, `canvas.tools.<name>(input)` in TSX) and **agents over MCP** (`canvasview.call_tool({ id, name, input })`, even with zero browsers open) invoke the exact same function, while the component sandbox keeps zero network access. Write components as the build-component skill describes.
 
 | You need | Use |
 | --- | --- |
 | Input you computed before creating the canvas | `data` |
-| One viewer reads or writes an approved service as it is | `useData` with a data source (build-app) |
-| A value people change and everyone sees | `useSharedState` |
-| Server code: reshape or combine a source's answers, keep data between calls, one upstream call for everyone, a feed into shared state, or something your agent runs too (`call_tool`) | A tool |
+| Live `GET` read from an approved service when a viewer opens the page (or a human-click-only request) | `useData` / `fetchData` with a data source (build-app) |
+| Editable domain state shared across viewers and headless agents (`get_canvas_state` / `set_canvas_state`) | `useSharedState` / `useCanvasState` / `useSharedMap` |
+| Durable backend write (save, publish, sync, close), reshaped lookup, persistent tool storage, or poll/stream feed callable from UI **and** headlessly via `call_tool` | A tool (`create_tool`) |
 
 ## Upload a function
 

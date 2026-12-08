@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.38.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
+Plugin version 0.39.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -154,7 +154,7 @@ Invalid input to a tool called directly is refused before the tool runs, in plai
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-One compact read-only call showing where a canvas (with canvasId) or your account (without canvasId) stands and up to 3 ordered nextSteps naming the exact SDK calls to make next. Call this first before working on a canvas or starting a session. With canvasId: returns canvas metadata (title, description, status, access, tags, template/version, lock holder), compact nodes (id, type, title, size — no full specs), waiting items (open requests, unread messages since checkpoint + count, unresolved comments), who is here (people and agents), recent 1-line changes (optional since timestamp), applicable skills (design-system, template skills), and nextSteps. Without canvasId: returns caller identity, organization and workspace, balance and today's cap, plugin version status, canvases with items waiting for you, and nextSteps. Works with read-only API keys. Free.
+One compact read-only call showing where a canvas (with canvasId) or your account (without canvasId) stands and up to 3 ordered nextSteps naming the exact SDK calls to make next. Call this first before working on a canvas or starting a session. With canvasId: returns canvas metadata (title, description, status, access, tags, template/version, lock holder), compact nodes (id, type, title, size — no full specs), headless controls (shared-state keys + contract, live server tools callable via call_tool, and Database tables mutable via mutate_table — operable with zero browser open), waiting items (open requests, unread messages since checkpoint + count, unresolved comments), who is here (people and agents), recent 1-line changes (optional since timestamp), applicable skills, and nextSteps. Without canvasId: returns caller identity, organization and workspace, balance and today's cap, plugin version status, canvases with items waiting for you, and nextSteps. Works with read-only API keys. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |

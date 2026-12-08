@@ -7,6 +7,13 @@ description: Build a multi-node app on a CanvasView canvas (combining Tier 1 dec
 
 An app combines multiple nodes on one canvas—preferring Tier 1 declarative `ui` nodes alongside Tier 2 TSX components where custom logic is needed. Upgrade an existing declarative node to TSX in-place via agent-only `eject_node` if requirements outgrow declarative specs. For external agent actions, see messages.
 
+## Dual-headed architecture (UI + headless MCP parity)
+
+Every multi-node app or studio you build on CanvasView is **both** a live human interface and a headless server tool (`get_context({ canvasId }).controls`):
+
+- **Keep mutable working state in server-backed state or tables**: store editable domain models in `useCanvasState` / `useSharedMap` / `/shared/...` (declared in `contract.state`) or `Database` tables (`create_table` / `mutate_table`). Agents can then batch-read and mutate the app via `get_canvas_state` / `set_canvas_state` / `mutate_table` with zero browsers open, and any open browser updates live.
+- **Put durable backend writes in `create_tool`, not React `onClick` `fetchData`**: a `fetchData(..., { method: "POST" })` handler inside a component only runs when a human clicks in an open browser (`validate_canvas` warns with `component_browser_only_write`). Wrapping save, publish, sync, or close writes in `create_tool` (see build-tools) lets UI buttons (`callTool` / `canvas.tools.<name>()`) and headless MCP agents (`call_tool`) execute the exact same server-side transaction.
+
 ## Several nodes, one contract
 
 Use a `contract` when multiple declarative `ui` or TSX nodes coordinate over shared state (`stateWrite` / `/shared/...` in declarative `ui`; `useCanvasState` / `useComponentState` in TSX):
@@ -40,16 +47,17 @@ Both **declarative `ui` nodes** (`fetchData` catalog action) and **Tier 2 TSX no
 1. Check `list_data_sources`. If the source is missing, call `request_data_source` with the whole proposal (methods, `pathPrefix`, `secretHeaders` names, `stream: true` for a WebSocket feed), give the person its `approveUrl`, and keep building what does not need it. When a Lead answers, a `notice` item of kind "data_source.answered" arrives in your feed (`wait_for_message` returns it; `notice.data.status` is `approved` or `dismissed`), so you need not ask the person whether it is done. `list_data_sources` shows the same answer in `answeredRequests` for 30 days.
 2. Declare `"dataSources": ["orders"]` on the canvas spec (missing declarations fail with `unknown_data_source`).
 3. Canvases with `dataSources` default to sign-in access (set `access.mode: "link"` only if the user explicitly wants an open link).
-4. **Reads vs. writes**: anyone who can open the canvas can trigger `GET` reads; `POST`/`PUT`/`PATCH`/`DELETE` writes require an invited participant+ or workspace/org member (`invite_required` or `forbidden` for link-only/viewers) and are logged in `get_action_log`.
+4. **Reads vs. writes**: anyone who can open the canvas can trigger `GET` reads (`useData` / `fetchData`); `POST`/`PUT`/`PATCH`/`DELETE` writes require an invited participant+ or workspace/org member (`invite_required` or `forbidden` for link-only/viewers) and are logged in `get_action_log`. **Prefer `create_tool` (build-tools) for writes** so both UI buttons (`canvas.tools.<name>()` / `callTool`) and headless agents (`call_tool`, zero browser open) share one server-side path; reserve `fetchData` writes strictly for interactions that intentionally require a live human click.
 5. **Limits**: paths must stay under the source's base URL/prefix (256 KB sent, 1 MB received, JSON/text, 10 s timeout, no redirects, 60 req/min per viewer, 600/canvas). Refusals return `data_source_not_declared`, `invalid_data_path`, `invite_required`, or `rate_limit`.
 
 ```tsx
-import { DataTable, fetchData, useData } from "@canvasview/kit";
+import { canvas, DataTable, useData } from "@canvasview/kit";
 
 export default function Orders() {
   const { data, error, refresh } = useData<{ rows: Record<string, string>[] }>("orders", { path: "/open", query: { limit: 50 } });
   if (error) return <p role="alert">Could not load orders ({error.code}).</p>;
-  const close = () => void fetchData("orders", { path: "/close", method: "POST", body: { all: true } }).then(refresh);
+  // Backed by create_tool({ name: "close_orders", connections: { orders: "orders" }, ... }) so call_tool works headlessly too:
+  const close = () => void canvas.tools.close_orders({ all: true }).then(refresh);
   return <div><DataTable rows={data?.rows ?? []} /><button type="button" onClick={close}>Close all</button></div>;
 }
 ```
