@@ -2,7 +2,7 @@
 
 # CanvasView kit reference
 
-Plugin version 0.36.1. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), `@canvasview/kit` building blocks and hooks for Tier 2 TSX components, and how canvases are laid out.
+Plugin version 0.37.0. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), `@canvasview/kit` building blocks and hooks for Tier 2 TSX components, and how canvases are laid out.
 
 ## Components
 
@@ -14,7 +14,7 @@ Tier 1 declarative authoring (default): a declarative node renders a json-render
 
 ## Declarative catalog
 
-Full component and action prop schemas are returned by `get_kit_reference` (`declarativeCatalog`) and `search({ domain: "kit", query: "..." })`.
+Inspect specific component, action, or hook prop schemas in ~1–3 KB with `read_kit({ names: [...] })` or `search({ domain: "kit", query: "..." })`; `get_kit_reference` returns a compact catalog overview (pass `full: true` only when the entire catalog dump is required).
 
 - `ui` (65 components):
   - `@json-render/shadcn` primitives (36): `Card`, `Stack`, `Grid`, `Separator`, `Tabs`, `Accordion`, `Collapsible`, `Dialog`, `Drawer`, `Carousel`, `Table`, `Heading`, `Text`, `Image`, `Avatar`, `Badge`, `Alert`, `Progress`, `Skeleton`, `Spinner`, `Tooltip`, `Popover`, `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `Slider`, `Button`, `Link`, `DropdownMenu`, `Toggle`, `ToggleGroup`, `ButtonGroup`, `Pagination`

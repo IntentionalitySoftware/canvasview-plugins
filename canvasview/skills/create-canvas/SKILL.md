@@ -43,7 +43,7 @@ CanvasView gives you two complementary ways to build nodes—mix them freely on 
 - **Tier 2 TSX (`kind: "component"`)**: Reach for TSX whenever you want bespoke visual craft or custom interaction—editorial cards, rich comparison grids, interactive client portals (`PinGate`), custom calculators, shaders, npm `packages`, `uses: ["members"|"files"|"access"]`, or `SchemaForm` / `RouteLink` / `ToolUnavailable` (TSX-only; in declarative `ui` use shadcn inputs + `draftAnswer` / `validateForm`). See build-component.
 - **Size each node for its content**: Set `size: { width }` intentionally (range 160–1600) rather than leaving wide content squeezed into a narrow box—suggested checkpoints: ~360–440 for focused notes or decision cards, ~560–720 for charts, comparisons, or calculators, and ~760–1120 for rich tables, boards, dashboards, or portals.
 
-Give every node a reader-facing `title` (1–120 chars). Full catalog props are in [kit.md](../../reference/kit.md) (also returned by `get_kit_reference`); tool inputs are in [tools.md](../../reference/tools.md).
+Give every node a reader-facing `title` (1–120 chars). Inspect specific block, action, or hook props in ~1–3 KB with `read_kit` (`{ names: ["Database", "Chart"] }`), or read only the nodes you are editing with `get_canvas` (`{ id, nodes: ["..."] }`). Full catalog props are in [kit.md](../../reference/kit.md) (also returned by `get_kit_reference`); tool inputs are in [tools.md](../../reference/tools.md).
 
 ## 4. Wire answers correctly
 

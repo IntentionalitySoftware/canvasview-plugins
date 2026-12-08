@@ -60,7 +60,7 @@ While one person uses a custom TSX node, others see it locked until idle (~20 s)
 
 ## Use the kit and Tailwind
 
-Compose `@canvasview/kit` blocks (`Note`, `DataTable`, `Chart`, `Decision`, etc. — same `@canvasview/kit` props documented in [kit.md](../../reference/kit.md)) alongside full Tailwind class names (no dynamic strings). Call `get_skill` `{ name: "design-system" }` first and use `bg-background`, `bg-surface`, `text-foreground`, `text-muted`, `border-border`, `bg-accent`, `text-accent-foreground`, `bg-brand-1`..`6`, `font-sans`, `font-heading`, `dark:`, and template role classes (`bg-block`, `text-block`, `text-block-muted`, `text-block-heading`).
+Compose `@canvasview/kit` blocks (`Note`, `DataTable`, `Chart`, `Decision`, etc. — inspect individual exports or hooks via `read_kit`, or read [kit.md](../../reference/kit.md)) alongside full Tailwind class names (no dynamic strings). Call `get_skill` `{ name: "design-system" }` first and use `bg-background`, `bg-surface`, `text-foreground`, `text-muted`, `border-border`, `bg-accent`, `text-accent-foreground`, `bg-brand-1`..`6`, `font-sans`, `font-heading`, `dark:`, and template role classes (`bg-block`, `text-block`, `text-block-muted`, `text-block-heading`).
 
 ```tsx
 import { useDraft, useComponentState, usePrivateState } from "@canvasview/kit";

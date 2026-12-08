@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.36.1. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.37.0. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -262,7 +262,7 @@ Plugin version 0.36.1. A failed MCP tool call returns `isError: true` with JSON 
 | `unauthorized` | 401 | Sign in to CanvasView. / Send a CanvasView API key as a bearer token. / Sign in to connect CanvasView. / Use an active CanvasView API key. / Use a preview CanvasView API key. / This attachment link has expired or is invalid. Call download_attachment or reserve_attachment for a fresh link. |
 | `unavailable` | 503 | CanvasView is not available right now. Try again in a moment. / Could not start a CLI sign-in session right now. Try again in a moment. |
 | `undeclared_key` | 400 | The canvas contract does not declare this key. Add it to the contract's state, or its scopes for a scoped key, first. |
-| `unknown_block` | 404 | "…" is not in medium "…". It exists in: …. / "…" is TSX-only (@canvasview/kit) and not in declarative medium "…". Call read_kit with "…" without medium for TSX docs. / There is no kit component or action "…"….… |
+| `unknown_block` | 404 | "…" is not in medium "…". It exists in: …. / "…" is TSX-only (@canvasview/kit) and not in declarative medium "…". Call read_kit({ name: "…" }) without medium for TSX docs. / There is no kit component, action, or hook "…"….… / "…" is TSX-only (@canvasview/kit) and not in declarative medium "…". Call read_kit with "…" without medium for TSX docs. / There is no kit component or action "…"….… |
 | `unknown_data_source` | 400, 409 | Declare only data sources this workspace has. Unknown: …. … / The workspace … has no data source named …, which this canvas declares. Ask a Lead there to add it, or take it out of the canvas's dataSources, then move the canvas. / The workspace … has no data source named …, which this canvas uses. Ask a Lead there to add it, or take it out of …, then move the canvas. |
 | `unknown_node` | 404 | There is no node "…". Nodes: … |
 | `unknown_nodes` | 400 | No frame on this canvas has ID …. Use a frame ID from get_canvas frames in …. / Frame … was removed by hand and holds nothing. Change … in the spec to show it again, or use another frame in …. / Use node IDs from this canvas. Unknown: … |
