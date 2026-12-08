@@ -1,7 +1,7 @@
 {
   "name": "canvasview",
   "displayName": "CanvasView",
-  "version": "0.36.0",
+  "version": "0.36.1",
   "description": "CanvasView is the multiplayer UI layer for AI agents. Over MCP, Claude Code, Codex, and other agents build live interactive apps—dashboards, tables, documents, PDFs, forms, and custom React tools—that your team and guests open by link, edit together, and approve, with every change and decision returned straight to your agent.",
   "author": { "name": "Intentionality Software", "url": "https://canvasview.dev" },
   "homepage": "https://docs.canvasview.dev/",
