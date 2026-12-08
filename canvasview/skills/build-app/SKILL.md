@@ -68,4 +68,4 @@ Placed files (`place_file` or user drop) render in declarative `ui` via `Image`,
 ```
 
 - Exact versions only (up to 12; no `^`, `latest`, URLs, or git specs); must exist on npm, be >3 days old, not deprecated, and free of malware advisories (`validate_canvas` checks `nodes[i].packages.<name>` for free).
-- Include peer dependencies; never declare `react` or `react-dom` (React 19 is provided). Max 3 MB bundled per component; runs in the sandbox with no network.
+- Include peer dependencies; never declare `react` or `react-dom` (React 19 is provided). Max 8 MB bundled per component; runs in the sandbox with no network.

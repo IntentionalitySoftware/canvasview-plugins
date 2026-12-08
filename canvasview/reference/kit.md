@@ -2,7 +2,7 @@
 
 # CanvasView kit reference
 
-Plugin version 0.37.0. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), `@canvasview/kit` building blocks and hooks for Tier 2 TSX components, and how canvases are laid out.
+Plugin version 0.38.0. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), `@canvasview/kit` building blocks and hooks for Tier 2 TSX components, and how canvases are laid out.
 
 ## Components
 
@@ -82,6 +82,7 @@ Any node may carry design: { emphasis?, surface?, density? }, roles that say wha
 - `useBoardSelection`: Call useBoardSelection() in a component whose node declares uses: ["board"] to read { selectedIds, available } for the viewer's currently selected board items (nodes, frames, instances, annotations, arrows — stripped of internal graph prefixes). Selection updates are strictly opt-in and only sent while mounted.
 - `useTableQuery`: Call useTableQuery(tableId, query?) to subscribe live to a bounded query on a Canvas Database (created with create_table or import_table_file). query accepts { search?, filters?, sorts?, groupBy?, aggregates?, offset?, limit? } (limit up to 500). Returns { data, rows, summary, totalRows, matchedRows, loading, refresh }, re-running automatically whenever rows in that table change on the canvas.
 - `useD3Container`: Call useD3Container({ fallbackWidth?, height? }) when building bespoke D3 visualizations in a Tier 2 TSX component (for standard coordinate charts use Chart; for Sankey, Treemap, Sunburst or Force graphs use Viz). Returns { ref, width, height, palette } with automatic ResizeObserver tracking and the organization's 8 CSS series variables (--cv-series-0 to --cv-series-7).
+- `usePointChange`: Call usePointChange(({ clientX, clientY, element }) => hit | null) in a Tier 2 TSX component rendering a 2D <canvas>, CAD SVG, or 3D Three.js / WebGL viewport so Point & Change resolves semantic spatial targets instead of a generic <canvas> DOM path. Return { label, targetId?, targetKind?, worldPoint?: [x, y] | [x, y, z], cameraPosition?: [x, y, z], cameraTarget?: [x, y, z], bounds?: { left, top, width, height } } for a spatial hit (bounds outlines the projected screen box on hover), or null to fall back to standard DOM element picking.
 - `useInstance`: Call useInstance() in a component that something opened (see opens) to get { id, type, key, parent, node }: key is the value it was opened by, as a string, such as the email's id; parent is { kind: "node" | "instance", id } for what opened it; node is the core node it descends from. It returns null in a component that is a node of the canvas itself. The input it was opened with is its data prop.
 
 ## Functions

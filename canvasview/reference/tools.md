@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.37.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
+Plugin version 0.38.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -1348,7 +1348,7 @@ Read any attachment (image, PDF, document, data) from a message or placed canvas
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Capture a rendered visual self-review screenshot of a canvas (or one focused node) plus DOM, layout, and runtime diagnostics (TSX errors, declarative error boundaries, overlapping nodes, overflow, clipped/zero-height nodes, and measured vs declared sizes). Options: viewport "desktop" (1280x800, default) or "mobile" (390x844, Components view), theme "light" (default) or "dark", format "jpeg" (default over MCP) or "png" (default over REST), nodeId to focus one content node, and 1-based page for a declarative pdf node. Over MCP this is a direct tool: call it as its own tool, never on canvasview inside execute; returns a native image block plus JSON metadata and diagnostics. Cached up to 5 shots/canvas (6/min per canvas, 30/min per org). Editor access required. Free.
+Capture a rendered screenshot of a canvas, frame, cropped board region, or single node plus DOM/layout/runtime diagnostics (errors, overlaps, overflow, clipped/zero-height nodes, and measured sizes). Over MCP this is a direct tool (never call inside execute); returns image + JSON diagnostics. Cached 5/canvas (6/min canvas, 30/min org). Editor access required. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -1357,7 +1357,13 @@ Capture a rendered visual self-review screenshot of a canvas (or one focused nod
 | `theme` | "light" \| "dark" | no | |
 | `format` | "png" \| "jpeg" | no | |
 | `nodeId` | string (1 to 64 characters) | no | |
+| `frameId` | string (1 to 64 characters) | no | |
+| `bounds` | { x, y, width, height } | no | |
 | `page` | integer (1 to 200) | no | |
+
+Nested fields:
+
+- `bounds`: `x`: number (-1000000 to 1000000); `y`: number (-1000000 to 1000000); `width`: number (greater than 0); `height`: number (greater than 0)
 
 ## create_tool
 
