@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.39.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
+Plugin version 0.40.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -1642,7 +1642,7 @@ Inspect 1 to 20 declarative components (ui, 3d, pdf, graphic), UI actions, @canv
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Read a compact overview of the 4-medium declarative catalog (ui: 65 components + 14 actions, 3d: 45, pdf: 14, graphic: 9), deliverables (.pdf, .svg, .png, 3D PNG), @canvasview/kit exports and core hooks, and the target workspace's active design tokens and agent rules (defaults to your home workspace). For full prop schemas and examples of specific blocks, actions, or hooks, call read_kit({ names }) instead; pass section for full topic guides or full: true only when the entire raw catalog dump is explicitly required. Read get_skill for how-to guides. Free.
+Read a compact overview of the 4-medium declarative catalog (ui: 67 components + 14 actions + $computed, 3d: 45, pdf: 14, graphic: 9), deliverables (.pdf, .svg, .png, 3D PNG), @canvasview/kit exports and core hooks, and the target workspace's active design tokens and agent rules (defaults to your home workspace). For full prop schemas and examples of specific blocks, actions, or hooks, call read_kit({ names }) instead; pass section for full topic guides or full: true only when the entire raw catalog dump is explicitly required. Read get_skill for how-to guides. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
