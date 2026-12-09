@@ -59,14 +59,14 @@ without affecting other nodes, layout, or shared state, call `restore_canvas_ver
 `tag` (plus optional `nodes` and `baseVersion`): it writes non-destructively as `v(N+1)` for free ($0 and
 zero included update units consumed).
 
-## Money and limits
+## Plans, usage, and limits
 
-Creating a canvas costs $0.05. Each canvas includes 10 updates; after that each update costs $0.05.
-`get_balance` returns the balance in micro-USD (1,000,000 is $1).
+Creating and updating canvases over MCP costs $0.00 within your plan's active canvas limit; `get_balance` returns any extra-credit balance in micro-USD (1,000,000 is $1).
 
 | Code | Meaning | What to do |
 | --- | --- | --- |
-| `insufficient_credits` | The account cannot pay for this call | Tell the person; they can refill at https://app.canvasview.dev/settings/billing. Do not retry until they say so |
+| `plan_upgrade_required` | The feature or quota requires Small Team or Business | Tell the person; an Admin can upgrade at https://app.canvasview.dev/settings/billing. Do not retry until they say so |
+| `insufficient_credits` | Hosted AI or live feed allowance and extra credits are exhausted | Tell the person; an Admin can add extra credits or upgrade at https://app.canvasview.dev/settings/billing |
 | `spend_cap` | The daily spending cap for the account or this API key is reached | Tell the person; they can raise the daily cap on the same page, or wait for the next day |
 | `payment_disputed` | A payment is under dispute | Stop. The person should contact support@canvasview.dev |
 | `rate_limit` | Too many calls | Wait one second, then retry once. Slow down rather than retrying in a loop |

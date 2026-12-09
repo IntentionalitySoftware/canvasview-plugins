@@ -21,7 +21,6 @@ claude --plugin-dir ./canvasview-plugin.zip
 
 The plugin connects to `https://app.canvasview.dev/mcp` with no key. The first time Claude Code
 uses it, run `/mcp`, choose the CanvasView server and sign in to CanvasView in your browser.
-New CanvasView accounts start with $5 in credit.
 To disconnect, use "Clear authentication" in `/mcp`, or disconnect the client in CanvasView.
 
 The connection has a home workspace, where Claude acts unless a tool names another `workspace` you
@@ -118,4 +117,4 @@ and source files. A key can have its own spending cap.
 `reference/` holds the tool, kit, error, and tool-runtime references generated from the CanvasView code
 (`tools.md`, `kit.md`, `errors.md`, `tool-runtime.md`). `examples/` holds fifteen complete `create_canvas` inputs (7 `ui`, 1 `pdf`, 1 `graphic`, 1 `3d`, 1 mixed `ui`, and 4 Tier 2 TSX), also served by `list_examples` and `get_example`.
 
-Creating a canvas costs credits; validating, reading, arranging, data-only patches, shared state, deliverable downloads, and the unified 5-medium library are free.
+Validating, reading, arranging, data-only patches, shared state, deliverable downloads, and the unified 5-medium library are always free.

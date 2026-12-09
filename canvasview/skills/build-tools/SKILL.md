@@ -97,6 +97,10 @@ The stored `tool.js` is the executable tested by the gate.
 Calls and repository pulls use that executable without rebuilding packages.
 Use `create_tool` again to rebuild changed function source or declarations.
 
+### Bundle tools inside workspace templates
+
+When saving a reusable template via `save_template`, place the same `create_tool` definitions (without `id`, `name`, or `dryRun`) under `recipe.tools: { <name>: { description, source, inputSchema, outputSchema, connections?, writes?, cases, ... } }`, or pass `sourceCanvasId` with `captureTools: true` to lift live `create_tool` functions from an existing canvas (zero live customer storage is copied). `save_template` proves every bundled tool against its recorded `cases` before saving, and `create_canvas { template, content }` seeds them onto Version 1 automatically.
+
 Function source is limited to 256 KB. The final executable, including packages, must fit the tool's 256 KB limit.
 Packages must meet the component package policy: exact versions, release age, denylist, and registry checks.
 Dynamic imports, `require()`, local imports, Node built-ins, and runtime package downloads are unsupported.
