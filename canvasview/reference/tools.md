@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.42.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
+Plugin version 0.43.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -1369,7 +1369,7 @@ Nested fields:
 
 Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=true`, `idempotentHint=true`, `openWorldHint=true`.
 
-Upload or replace a canvas tool as a JavaScript function: source exports default async function(input, context). CanvasView wraps it, bundles declared exact-version npm packages, and tests the final executable before publishing. Supply description, inputSchema, outputSchema and cases. connections maps local aliases to approved sources already in this canvas's dataSources; context.connections.<alias>.fetch(path, init) calls one, including a WebSocket upgrade. context.state.set(localKey, value) writes tools.<name>.<localKey>; declare local keys or prefixes in writes. context.storage provides get, put and delete for this tool's persistent data. kind is call (default), poll (requires intervalSeconds), or stream. Cases use connection aliases in sources; expected state uses full tools.<name>.<key> keys. dryRun tests without changing the live tool or repository. Returns the gate's cases and preparation metadata. Missing packages, connections, invalid schemas or failed cases prevent publication. No DurableObject import or internal bindings are needed. Existing components call the result with canvas.tools.<name>(input). Editor access required.
+Upload or replace a canvas tool as a JavaScript function: source exports default async function(input, context). CanvasView wraps it, bundles declared exact-version npm packages, and tests the final executable before publishing. Supply description, inputSchema, outputSchema and cases. connections maps local aliases to approved sources already in this canvas's dataSources; context.connections.<alias>.fetch(path, init) calls one, including a WebSocket upgrade. Set modal: true to enable built-in platform Modal Sandbox & GPU compute on context.modal (context.modal.sandbox(payload), context.modal.spawnJob(kind, payload), context.modal.pollJob(jobId), or context.modal.fetch(path, init); record cases with source: "modal" and no dataSources approval). context.state.set(localKey, value) writes tools.<name>.<localKey>; declare local keys or prefixes in writes. context.storage provides get, put and delete for this tool's persistent data. kind is call (default), poll (requires intervalSeconds), or stream. Cases use connection aliases (or "modal") in sources; expected state uses full tools.<name>.<key> keys. dryRun tests without changing the live tool or repository. Returns the gate's cases and preparation metadata. Missing packages, connections, invalid schemas or failed cases prevent publication. No DurableObject import or internal bindings are needed. Existing components call the result with canvas.tools.<name>(input). Editor access required.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -1380,6 +1380,7 @@ Upload or replace a canvas tool as a JavaScript function: source exports default
 | `outputSchema` | { type: "object", properties, required? } | yes | |
 | `packages` | record of string (at most 256 characters) | no | Default {}. |
 | `connections` | record of string matching `^[a-z][a-z0-9-]{1,63}$` | no | Default {}. |
+| `modal` | boolean | no | Default false. |
 | `writes` | array of string (1 to 80 characters) (at most 20 items) | no | Default []. |
 | `kind` | "call" \| "poll" \| "stream" | no | Default "call". |
 | `intervalSeconds` | integer (5 to 86400) | no | |
