@@ -81,13 +81,15 @@ export default async function(input, context) {
 - Open the socket with `context.connections.market.fetch(path, { headers: { Upgrade: "websocket" } })`.
 - Accept `response.webSocket`, attach message handlers, and return the initial output promptly.
 
-### Built-in platform Modal compute (`modal: true`)
+### Built-in platform Modal compute (`run_sandbox`, `start_media_job`, and `modal: true`)
 
-Set `modal: true` on `create_tool` to run ephemeral Python/Node/FFmpeg sandboxes or L4 GPU jobs through CanvasView's built-in Modal gateway without configuring or approving a workspace `dataSources` entry:
+Hosted Modal compute may consume organization credits. Chat-only MCP clients without local shell/filesystem use these tools directly to run containers, render videos, and place media onto the canvas; coding agents with local compute may run locally or choose hosted compute when GPUs, zero-disk file placement, or UI-callable canvas buttons fit better:
 
-- `await context.modal.sandbox({ preset, gpu?, expected_sec?, budget_micro_usd?, network_mode?, command, files?, output_files? })` runs an isolated sandbox synchronously (`POST /sandbox`, `<9s`).
-- `await context.modal.spawnJob("sandbox" | "render" | "audio", payload)` and `await context.modal.pollJob(jobId)` submit and poll longer GPU renders (`POST /jobs/<kind>`, `GET /jobs/<id>`) without hitting the 10-second tool HTTP timeout.
-- CanvasView stamps `X-CanvasView-Org` and `X-CanvasView-Canvas` (enforcing a `50,000` micro-USD default execution cap, `250,000` micro-USD circuit breaker, `1` active instance per canvas, and `canvasview.dev`-only sandbox egress) and keeps Modal credentials outside the tool isolate. Record gate cases with `source: "modal"`.
+- **One-off agent runs (zero wrapper tool needed)**: call `run_sandbox` for fast `<12s` Python/Node/FFmpeg runs, or `start_media_job` (`kind: "render" | "audio" | "sandbox"`) + `poll_media_job` for 1080p30 L4 GPU HyperFrames renders and `-16 LUFS` sidechain-ducked Whisper audio mixes. `run_sandbox` and `poll_media_job` automatically transfer rendered `.mp4`, `.webp`, `.png`, and `.mp3` outputs onto the canvas as `placedFiles` ready for `Video`, `Audio`, `Image`, and `FileCard` blocks.
+- **UI-callable canvas tools (`modal: true` on `create_tool`)**:
+  - `await context.modal.sandbox({ preset, gpu?, expected_sec?, budget_micro_usd?, network_mode?, command, files?, output_files? })` runs an isolated sandbox synchronously (`POST /sandbox`, `<9s`).
+  - `await context.modal.spawnJob("sandbox" | "render" | "audio", payload)` and `await context.modal.pollJob(jobId)` submit and poll longer GPU renders (`POST /jobs/<kind>`, `GET /jobs/<id>`) without hitting the 10-second tool HTTP timeout.
+  - CanvasView stamps `X-CanvasView-Org` and `X-CanvasView-Canvas` (enforcing a `50,000` micro-USD default execution cap, `250,000` micro-USD circuit breaker, `1` active instance per canvas, and `canvasview.dev`-only sandbox egress) and keeps Modal credentials outside the tool isolate. Record gate cases with `source: "modal"`.
 
 ### Preparation and checks
 

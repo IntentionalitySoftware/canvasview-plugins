@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.43.0. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.44.0. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -106,12 +106,13 @@ Plugin version 0.43.0. A failed MCP tool call returns `isError: true` with JSON 
 | `import_unreachable` | 502 | We could not reach that site. |
 | `instance_limit` | 409 | A canvas holds at most … instances, and a parent …. Remove some first: instance.removeClosed removes a parent's closed ones. |
 | `instance_not_found` | 404 | There is no instance "…". Read the canvas for the instances there are. / This canvas has no such instance. |
-| `insufficient_credits` | 402 | The account needs more credits before starting this request. |
+| `insufficient_credits` | 402 | The account needs more credits before starting this request. / Hosted Modal compute requires an active Small Team, Business, or Enterprise plan with available compute credits. |
 | `insufficient_scope` | 403 | Read-only API keys cannot reserve or spend credits. / This API key is read-only (scope: read) and cannot perform mutating or paid actions. |
 | `internal_error` | 500 | Something went wrong on our side. Retry the request. / Eject is unavailable here. / Restore is unavailable here. / Messaging did not return the request. / Retry with the original idempotency key. / Something went wrong on our side. Read the canvas again with get_canvas and retry. |
 | `invalid_access_code` | 401 | That access code is not right. Check it and try again. |
 | `invalid_annotation` | 400 | No frame on this canvas has ID …. Use a frame ID from get_canvas frames. / Frame … was removed by hand and holds nothing. Use another frame. / An annotation with that ID already exists with a different type. / Arrow endpoint references a target not on this canvas. |
 | `invalid_answer` | 400 |  |
+| `invalid_audio_file` | 400 | Node …: … |
 | `invalid_color` | 400 | Give a color as a hex, #rrggbb or #rgb, such as #1d4ed8. null clears it. |
 | `invalid_columns` | 400 | Define at least one column for the table. |
 | `invalid_comment` | 400 | Write some text. |
@@ -152,6 +153,7 @@ Plugin version 0.43.0. A failed MCP tool call returns `isError: true` with JSON 
 | `invalid_tool_input` | 400 | The input does not fit …'s input schema. … |
 | `invalid_value` | 400 | Use JSON values: null, booleans, numbers, strings, arrays, or objects. |
 | `invalid_version_snapshot` | 422 | Could not rehydrate version from repository: … |
+| `invalid_video_file` | 400 | Node …: … |
 | `invalid_yjs_update` | 400 | Malformed Yjs update payload. |
 | `invite_required` | 403 | Ask the owner to invite you. Only people they invited and members of the organization can do this. / Ask the owner to invite you. A link lets you view the canvas; the people the owner named read and write in its conversation. |
 | `key_limit` | 409 | Revoke an unused key before creating another. / A canvas holds at most … state keys, scoped keys included. |
@@ -166,6 +168,8 @@ Plugin version 0.43.0. A failed MCP tool call returns `isError: true` with JSON 
 | `messaging_unavailable` | 503 | Messaging could not be reached. Try again. / Messages are unavailable for a moment. Try again. |
 | `method_not_allowed` | 405, 404 | Use POST to save a node from a canvas. / Use GET to search …s. / Use POST to copy a component. / Use GET to list template versions. / Use POST to restore a template version. / Use GET or POST to prepare a template. / Use PATCH to update a …'s brief. / Use GET, PUT or DELETE for a …. / Use PATCH or DELETE for a tag. / Use the method documented for this endpoint. / Stripe sends POST. / Clerk sends POST. |
 | `method_not_found` | 404 | No CanvasView SDK method is named ….… |
+| `modal_request_failed` | 502 | Hosted Modal compute did not answer in time or could not be reached. / Hosted Modal compute answered with HTTP … and a non-JSON body. |
+| `modal_unavailable` | 503 | Hosted Modal compute is not configured on this deployment. |
 | `no_answer_expected` | 409 | This canvas has no answer form and does not take answers. |
 | `no_billing_customer` | 400 | Choose a plan first before opening the Stripe billing portal. |
 | `no_hold` | 409 | There is no hold for this run. |
