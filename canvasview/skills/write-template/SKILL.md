@@ -9,8 +9,8 @@ A template is a **recipe**. You describe the canvas once across any mix of decla
 
 ## Design for the canvas, not a page
 
-A canvas is a space. Give each job its own block, shape each to what it holds, and let layout carry meaning—do not pack a whole website into one tall component.
-- Put compared metrics in one strip; place evidence beside each decision; track follow-ups below.
+A canvas is a widescreen desktop space by default (landscape ~16:9, wider than tall) so people scan the board without vertical scrolling. Give each job its own block, shape each to what it holds, and let layout carry meaning—do not pack a whole website into one tall vertical column.
+- Prefer placing companion context, decisions, or deliverables beside wide primary workbenches rather than stacking tall vertical bands, and adapt freely whenever a workflow calls for another shape.
 - Repeat a block (`repeat`) when item counts vary from run to run.
 
 ## Use a template
@@ -67,7 +67,7 @@ Save via `save_template { recipe, note?, sourceCanvasId?, captureTools?, notifyA
       "design": { "emphasis": "supporting" }
     }
   },
-  "layout": { "width": 1600, "gap": 32, "row": [{ "width": 400, "stack": ["tasks"] }, { "stack": ["numbers", { "grid": "decision", "columns": 2 }] }] },
+  "layout": { "width": 1920, "gap": 32, "row": [{ "width": 400, "stack": ["tasks"] }, { "stack": ["numbers", { "grid": "decision", "columns": 2 }] }] },
   "example": { "content": { "decision": [{ "id": "sample", "title": "Choose the plan", "options": ["A", "B"] }] } }
 }
 ```

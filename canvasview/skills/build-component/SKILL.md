@@ -121,7 +121,7 @@ See [contract-app.json](../../examples/contract-app.json) and [files-chart.json]
 ## Routes, sizing, and visual self-check
 
 - **Multi-page TSX**: declare `routes: [{ path: "/", title: "Overview" }, { path: "/details", title: "Details" }]` and render with `useRoute()` + `RouteLink` (each person's page link shares per component; `/c/<canvas>/<node>/<path>` opens full-window).
-- **Sizing**: Always set `size: { width }` (160–1600) to match what the component displays—suggested checkpoints: ~380–460 for focused cards, ~560–720 for calculators or split views, and ~760–1120 for comparison grids, dashboards, or portals. Height grows naturally up to 1200 without inner scrolling; read `size.width` responsively.
+- **Sizing & widescreen default**: Always set `size: { width }` (160–1600) to match what the component displays—suggested checkpoints: ~380–460 for focused cards, ~560–720 for calculators or split views, and ~760–1120 for comparison grids, dashboards, or portals. Height grows naturally up to 1200 without inner scrolling; read `size.width` responsively. Across multi-node canvases, favor a widescreen desktop spread (~16:9, placing companion panels beside wide components rather than in a tall vertical scroll stack) unless the task calls for another layout.
 - **Visual self-check**: after creating a custom TSX node or making major layout/UI changes, call the direct tool `screenshot_canvas` with `{ id, nodeId }` (and optionally `viewport: "mobile"` or `theme: "dark"`) to inspect rendered output and catch iframe runtime/heartbeat errors, zero-height renders, clipping, or awkward density. Skip screenshots on minor data-only patches.
 
 ## Save to the unified 5-medium library

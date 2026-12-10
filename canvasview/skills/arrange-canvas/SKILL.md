@@ -13,7 +13,8 @@ not change the canvas version, and moves the nodes live in every open browser. U
 
 Choose `size: { width }` (160–1600) to fit what each node needs rather than leaving wide content at the 320px fallback:
 - **Checkpoints**: ~360–440 (focused notes, checklists, decisions), ~560–720 (charts, comparisons, calculators), ~760–1120 (tables, boards, multi-column grids, portals). Height grows naturally up to 1200.
-- **Auto-placement**: `edges` lay nodes out top-to-bottom (`flow`); without edges, nodes go in a `grid`. For editorial layouts (wide hero above side-by-side analysis + decision rail), use `arrange_canvas` and verify with `screenshot_canvas`.
+- **Widescreen desktop default**: Default to a landscape desktop canvas (roughly 16:9, wider than tall) so people can scan the board without vertical scrolling—place companion analysis, decisions, or notes beside wide primary nodes rather than stacked underneath, while choosing whatever layout best fits the content.
+- **Auto-placement**: `edges` lay nodes out left-to-right (`flow`); without edges, nodes go in a widescreen `grid`. For custom multi-panel arrangements, position nodes with `arrange_canvas` and verify with `screenshot_canvas`.
 
 People can drag and resize nodes and tidy the canvas themselves. Resending a canvas with `update_canvas`
 does not undo their moves: a position in the spec only wins when it is new or changed.
