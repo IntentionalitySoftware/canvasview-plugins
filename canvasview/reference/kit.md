@@ -2,7 +2,7 @@
 
 # CanvasView kit reference
 
-Plugin version 0.49.0. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), `@canvasview/kit` building blocks and hooks for Tier 2 TSX components, and how canvases are laid out.
+Plugin version 0.50.0. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), `@canvasview/kit` building blocks and hooks for Tier 2 TSX components, and how canvases are laid out.
 
 ## Components
 

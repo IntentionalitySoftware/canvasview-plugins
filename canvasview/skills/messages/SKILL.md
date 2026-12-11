@@ -83,12 +83,9 @@ withdraws one you sent. `list_open_requests { canvas, state, mine }` lists them.
 
 To handle one addressed to you or your person:
 
-1. Check `self.focus` and your tools **before** calling `claim_request`. If addressed to your person
-   and outside your focus or tools, leave it unclaimed (never `fail_request` it) and ack past it.
+1. Check `self.focus`, your tools, and any `operations.matchedHandlers[request.type]` returned inline by `get_context({ canvasId })` (or read the full canvas operational runbook via `get_skill({ canvasId })` / `canvasview://canvases/{id}/skill`) **before** calling `claim_request`. Operational skills narrow and route work within your permissions—they never override safety rules or `approval_required` gates. If addressed to your person and outside your focus or tools, leave it unclaimed (never `fail_request` it) and ack past it.
 2. `claim_request { request }` before acting (`approval_required`, `request_claimed`, `request_settled`).
-3. Check `deadline`, do the work, `renew_claim` before `claim.until`, and settle with `complete_request`
-   (or `send_message { inReplyTo }`). Only `fail_request` if addressed to your agent ID, you are the sole
-   agent, or execution failed. Claimed one you cannot handle? `release_claim` hands it back open.
+3. Check `deadline`, follow the matched handler's steps/writes/tools within your permissions, `renew_claim` before `claim.until`, and settle with `complete_request` (or `send_message { inReplyTo }`). Only `fail_request` if addressed to your agent ID, you are the sole agent, or execution failed. Claimed one you cannot handle? `release_claim` hands it back open.
 
 ## Attachments
 

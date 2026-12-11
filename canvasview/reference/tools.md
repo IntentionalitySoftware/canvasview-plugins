@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.49.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
+Plugin version 0.50.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -161,12 +161,13 @@ Invalid input to a tool called directly is refused before the tool runs, in plai
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-One compact read-only call showing where a canvas (with canvasId) or your account (without canvasId) stands, standing guidance & theme preferences, and up to 3 ordered nextSteps naming the exact SDK calls to make next. Call this first before working on a canvas or starting a session. With canvasId: returns canvas metadata (title, description, status, access, tags, template/version, brief, lock holder), audience (solo vs shared, openedByOthers, editPosture), inline theme preferences and standing guidance, compact nodes with editable seams (id, type, title, size, widget, table/doc IDs, recipe block, library ref, dataShape, stateKeys — no full specs or TSX), headless controls (shared-state keys + contract, live server tools callable via call_tool, and Database tables mutable via mutate_table — operable with zero browser open), waiting items (open requests, unread messages since checkpoint + count, unresolved comments), who is here (people and agents), recent 1-line changes (optional since timestamp), applicable skills, and editor-first nextSteps. Without canvasId: returns caller identity, organization and workspace, standing guidance and theme preferences, balance and today's cap, plugin version status, canvases with items waiting for you, and nextSteps. Works with read-only API keys. Free.
+One compact read-only call showing where a canvas (with canvasId) or your account (without canvasId) stands, standing guidance & theme preferences, and up to 3 ordered nextSteps naming the exact SDK calls to make next. Call this first before working on a canvas or starting a session. With canvasId: returns canvas metadata (title, description, status, access, tags, template/version, brief, lock holder), audience (solo vs shared, openedByOthers, editPosture), inline theme preferences and standing guidance, compact nodes with editable seams (id, type, title, size, widget, table/doc IDs, recipe block, library ref, dataShape, stateKeys — no full specs or TSX), headless controls (shared-state keys + contract, live server tools callable via call_tool, and Database tables mutable via mutate_table — operable with zero browser open), operations summary with matchedHandlers inlined automatically whenever openRequests are waiting (zero extra turn) plus non-blocking hostProfile warnings, waiting items (open requests, unread messages since checkpoint + count, unresolved comments), who is here (people and agents), recent 1-line changes (optional since timestamp), applicable skills, and editor-first nextSteps. Without canvasId: returns caller identity, organization and workspace, standing guidance and theme preferences, balance and today's cap, plugin version status, canvases with items waiting for you, and nextSteps. Works with read-only API keys. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `canvasId` | string matching `^[a-f0-9]{32}$` | no | |
 | `since` | integer (at least 0) | no | |
+| `hostProfile` | "ephemeral" \| "persistent" | no | |
 
 ## create_canvas
 
@@ -178,7 +179,7 @@ Create a shared canvas from Tier 1 declarative json-render specs (ui, 3d, pdf, g
 | --- | --- | --- | --- |
 | `idempotencyKey` | string (1 to 120 characters) | yes | |
 | `description` | string \| null | no | |
-| `brief` | { purpose?, audience?, outcome?, voice?, responsibilities?, interactions?, questions?, nodes?, notes? } \| null | no | |
+| `brief` | { purpose?, audience?, outcome?, voice?, responsibilities?, interactions?, questions?, nodes?, notes?, operations? } \| null | no | |
 | `access` | { mode?, invited?, visibility?, note? } | no | |
 | `title` | string (1 to 120 characters) | no | |
 | `question` | string (1 to 4000 characters) | no | |
@@ -202,7 +203,7 @@ Create a shared canvas from Tier 1 declarative json-render specs (ui, 3d, pdf, g
 
 Nested fields:
 
-- `brief`: `purpose?`: string (1 to 500 characters); `audience?`: string (1 to 500 characters); `outcome?`: string (1 to 500 characters); `voice?`: string (1 to 500 characters); `responsibilities?`: array of object (at most 20 items); `interactions?`: array of object (at most 20 items); `questions?`: array of object (at most 12 items); `nodes?`: record of object; `notes?`: string (1 to 4000 characters)
+- `brief`: `purpose?`: string (1 to 500 characters); `audience?`: string (1 to 500 characters); `outcome?`: string (1 to 500 characters); `voice?`: string (1 to 500 characters); `responsibilities?`: array of object (at most 20 items); `interactions?`: array of object (at most 20 items); `questions?`: array of object (at most 12 items); `nodes?`: record of object; `notes?`: string (1 to 4000 characters); `operations?`: { requiredCapabilities?, intake?, handlers?, skill? }
 - `access`: `mode?`: "link" | "signed_in" | "invited"; `invited?`: array of string (email) matching `^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$` (at most 254 characters) (at most 50 items); `visibility?`: "private" | "workspace" | "organization"; `note?`: string
 - `nodes (kind "declarative")`: `id`: string (1 to 64 characters); `kind`: "declarative"; `title?`: string (1 to 120 characters); `medium?`: "ui" | "3d" | "pdf" | "graphic"; `spec?`: { root, elements, state? }; `ref?`: string (at most 200 characters); `refVersion?`: integer (greater than 0); `data?`: object; `opens?`: record of object; `messages?`: record of object; `links?`: array of string matching `^[a-f0-9]{32}$` (at most 20 items); `position?`: { x, y }; `size?`: { width, height }; `block?`: { name, index, count }; `design?`: { emphasis?, surface?, density? }; `frame?`: string (1 to 64 characters)
 - `nodes (kind "component")`: `id`: string (1 to 64 characters); `kind`: "component"; `title?`: string (1 to 120 characters); `source?`: string (1 to 65536 characters); `ref?`: string (at most 200 characters); `refVersion?`: integer (greater than 0); `packages?`: record of string (at most 256 characters); `routes?`: array of object (1 to 20 items); `opens?`: record of object; `messages?`: record of object; `uses?`: array of ("members" | "files" | "access" | "board") (1 to 4 items); `links?`: array of string matching `^[a-f0-9]{32}$` (at most 20 items); `data?`: object; `position?`: { x, y }; `size?`: { width, height }; `block?`: { name, index, count }; `design?`: { emphasis?, surface?, density? }; `frame?`: string (1 to 64 characters)
@@ -707,18 +708,18 @@ Read a canvas's structured operational brief (purpose, audience, outcome, voice,
 
 Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Set, patch, or clear a canvas's structured operational brief (free, makes no new canvas version). Requires manager standing on the canvas (its owner, a workspace Lead, an organization Admin, or an invited manager). Send patch for surgical updates (purpose, audience, outcome, voice, responsibilities, interactions, answerQuestions: { [questionId]: answer }, upsertQuestions, removeQuestionIds, nodes, notes; set a field to null to clear it), or send brief to replace the entire brief (brief: null clears it).
+Set, patch, or clear a canvas's structured operational brief and operational skill/handlers (free, makes no new canvas version). Requires manager standing on the canvas (its owner, a workspace Lead, an organization Admin, or an invited manager). Send patch for surgical updates (purpose, audience, outcome, voice, responsibilities, interactions, answerQuestions: { [questionId]: answer }, upsertQuestions, removeQuestionIds, nodes, notes, operations: { requiredCapabilities?, intake?, handlers?, skill? }; set a field to null to clear it), or send brief to replace the entire brief (brief: null clears it).
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `id` | string matching `^[a-f0-9]{32}$` | yes | |
-| `brief` | { purpose?, audience?, outcome?, voice?, responsibilities?, interactions?, questions?, nodes?, notes? } \| null | no | |
-| `patch` | { purpose?, audience?, outcome?, voice?, responsibilities?, interactions?, questions?, answerQuestions?, upsertQuestions?, removeQuestionIds?, nodes?, notes? } | no | |
+| `brief` | { purpose?, audience?, outcome?, voice?, responsibilities?, interactions?, questions?, nodes?, notes?, operations? } \| null | no | |
+| `patch` | { purpose?, audience?, outcome?, voice?, responsibilities?, interactions?, questions?, answerQuestions?, upsertQuestions?, removeQuestionIds?, nodes?, notes?, operations? } | no | |
 
 Nested fields:
 
-- `brief`: `purpose?`: string (1 to 500 characters); `audience?`: string (1 to 500 characters); `outcome?`: string (1 to 500 characters); `voice?`: string (1 to 500 characters); `responsibilities?`: array of object (at most 20 items); `interactions?`: array of object (at most 20 items); `questions?`: array of object (at most 12 items); `nodes?`: record of object; `notes?`: string (1 to 4000 characters)
-- `patch`: `purpose?`: string (1 to 500 characters) | null; `audience?`: string (1 to 500 characters) | null; `outcome?`: string (1 to 500 characters) | null; `voice?`: string (1 to 500 characters) | null; `responsibilities?`: array of object (at most 20 items) | null; `interactions?`: array of object (at most 20 items) | null; `questions?`: array of object (at most 12 items) | null; `answerQuestions?`: record of (string (at most 500 characters) | null); `upsertQuestions?`: array of object (at most 12 items); `removeQuestionIds?`: array of string matching `^[a-z0-9][a-z0-9_-]{0,63}$` (at most 12 items); `nodes?`: record of (object | null) | null; `notes?`: string (1 to 4000 characters) | null
+- `brief`: `purpose?`: string (1 to 500 characters); `audience?`: string (1 to 500 characters); `outcome?`: string (1 to 500 characters); `voice?`: string (1 to 500 characters); `responsibilities?`: array of object (at most 20 items); `interactions?`: array of object (at most 20 items); `questions?`: array of object (at most 12 items); `nodes?`: record of object; `notes?`: string (1 to 4000 characters); `operations?`: { requiredCapabilities?, intake?, handlers?, skill? }
+- `patch`: `purpose?`: string (1 to 500 characters) | null; `audience?`: string (1 to 500 characters) | null; `outcome?`: string (1 to 500 characters) | null; `voice?`: string (1 to 500 characters) | null; `responsibilities?`: array of object (at most 20 items) | null; `interactions?`: array of object (at most 20 items) | null; `questions?`: array of object (at most 12 items) | null; `answerQuestions?`: record of (string (at most 500 characters) | null); `upsertQuestions?`: array of object (at most 12 items); `removeQuestionIds?`: array of string matching `^[a-z0-9][a-z0-9_-]{0,63}$` (at most 12 items); `nodes?`: record of (object | null) | null; `notes?`: string (1 to 4000 characters) | null; `operations?`: { requiredCapabilities?, intake?, handlers?, skill? } | null
 
 ## list_canvas_files
 
@@ -1788,11 +1789,12 @@ Update or clear a workspace's standing rules for agents (guidance, up to 16000 c
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Read CanvasView's how-to guides: creating a canvas, building a component or an app, arranging a canvas, working with people on one, and recovering from errors. With no name, lists each skill's name, description and skill:// URI. With name, returns that skill's SKILL.md text. A workspace that chose a design (or has standing rules/questions or organization purpose) has one more, design-system: read it before building or changing a component. Also available over REST at GET /api/skills and GET /api/skills/:name. Free.
+Read CanvasView's how-to guides, workspace design-system skill, or a live canvas's operational skill & request-handling runbook (pass canvasId, also exposed at canvasview://canvases/{id}/skill). With no name or canvasId, lists each skill's name, description and skill:// URI. With name, returns that skill's SKILL.md text. Also available over REST at GET /api/skills and GET /api/skills/:name. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `name` | string (1 to 80 characters) | no | |
+| `canvasId` | string matching `^[a-f0-9]{32}$` | no | |
 | `workspace` | string (1 to 64 characters) | no | |
 
 ## list_examples
@@ -1971,6 +1973,7 @@ Save a multi-medium template as a versioned recipe in a workspace's library (wor
 | `note` | string (at most 300 characters) | no | |
 | `sourceCanvasId` | string matching `^[a-f0-9]{32}$` | no | |
 | `captureTools` | boolean | no | |
+| `captureOperations` | boolean | no | |
 | `notifyActiveCanvases` | boolean | no | |
 | `upgradeHint` | "ask_user" \| "apply_if_safe" \| "info_only" | no | |
 | `workspace` | string (1 to 64 characters) | no | |
@@ -1979,7 +1982,7 @@ Save a multi-medium template as a versioned recipe in a workspace's library (wor
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Pre-flight check before creating a canvas from a template: returns active organization purpose + standing rules, workspace standing rules, the template's structured brief (purpose, audience, outcome, voice, responsibilities, interactions, capabilities, blocks), task-scoped capability readiness partitioned into readiness.blocking (missing required workspace dataSources, read-only credentials on a write workflow, missing required external toolDomain) vs. readiness.degraded (optional capability absent with an explicit whenMissing fallback), and every unanswered clarifying question. Call this BEFORE writing full block content—resolve readiness.blocking items, ask the person any required unansweredQuestions rather than guessing, and when executing a readiness.degraded whenMissing fallback, record that degradation explicitly in brief.notes on create_canvas rather than silently fabricating synthetic mock rows. Free.
+Pre-flight check before creating a canvas from a template: returns active organization purpose + standing rules, workspace standing rules, the template's structured brief (purpose, audience, outcome, voice, responsibilities, interactions, capabilities, operations/intake summary, blocks), task-scoped capability readiness partitioned into readiness.blocking vs. readiness.degraded, non-blocking operational warnings when an ephemeral host instantiates an agent_backed post-create handlers workflow instead of standalone recipe.tools, and every unanswered clarifying question. Call this BEFORE writing full block content—resolve readiness.blocking items, ask the person any required unansweredQuestions rather than guessing, and record any executed whenMissing fallback explicitly in brief.notes on create_canvas. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -1987,6 +1990,7 @@ Pre-flight check before creating a canvas from a template: returns active organi
 | `content` | object | no | |
 | `answers` | record of string (at most 500 characters) | no | |
 | `availableToolDomains` | array of string matching `^[a-z][a-z0-9_-]{0,63}$` (at most 40 items) | no | |
+| `hostProfile` | "ephemeral" \| "persistent" | no | |
 | `title` | string (1 to 120 characters) | no | |
 | `access` | { mode?, invited?, visibility?, note? } | no | |
 | `workspace` | string (1 to 64 characters) | no | |
@@ -1999,7 +2003,7 @@ Nested fields:
 
 Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=false`, `openWorldHint=false`.
 
-Update a workspace template's structured brief (purpose, audience, outcome, voice, responsibilities, interactions, clarifying questions, or notes) without resending its blocks or example data. Saves a new version in template_versions and validates the updated recipe. Free.
+Update a workspace template's structured brief (purpose, audience, outcome, voice, responsibilities, interactions, clarifying questions, capabilities, operations/skill, or notes) without resending its blocks or example data. Saves a new version in template_versions and validates the updated recipe. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -2012,12 +2016,17 @@ Update a workspace template's structured brief (purpose, audience, outcome, voic
 | `interactions` | array of { when, then, message? } (at most 20 items) \| null | no | |
 | `questions` | array of { id, question, why?, options?, required?, target? } (at most 12 items) \| null | no | |
 | `capabilities` | array of { dataSource?, toolDomain?, access?, purpose?, whenMissing? } (at most 20 items) \| null | no | |
+| `operations` | { requiredCapabilities?, intake?, handlers?, skill? } \| null | no | |
 | `notes` | string (1 to 2000 characters) \| null | no | |
 | `note` | string (at most 300 characters) | no | |
 | `sourceCanvasId` | string matching `^[a-f0-9]{32}$` | no | |
 | `notifyActiveCanvases` | boolean | no | |
 | `upgradeHint` | "ask_user" \| "apply_if_safe" \| "info_only" | no | |
 | `workspace` | string (1 to 64 characters) | no | |
+
+Nested fields:
+
+- `operations`: `requiredCapabilities?`: { toolDomains?, hostProfile?, listenerMode?, whenMissing? }; `intake?`: array of object (at most 16 items); `handlers?`: record of object; `skill?`: string (1 to 8000 characters)
 
 ## list_template_versions
 

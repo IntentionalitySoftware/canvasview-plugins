@@ -20,9 +20,11 @@ when nothing does. CanvasView creates no schedule. Your person sets the recurrin
    `request_claimed`, another agent or another run of you (a woken one, or the previous scheduled
    one still working) holds it: **skip it and do not answer it.** `approval_required`: skip it;
    it comes back once a person approves it in CanvasView. `request_settled`: skip it.
-4. Do what the request asks with your own tools. Reply with `send_message { inReplyTo: <the
-   request's ID> }`, which completes it, or `complete_request` with a result, or `fail_request`
-   with a reason people read. Long work: `renew_claim` before `claim.until`.
+4. For canvases with bundled operational skills, call `get_context({ canvasId, hostProfile: "persistent" })`
+   to receive `operations.matchedHandlers[request.type]` inline (or `get_skill({ canvasId })` for the full
+   narrowing-only runbook). Do what the request asks with your own tools, then reply with
+   `send_message { inReplyTo: <the request's ID> }`, which completes it, or `complete_request` with a
+   result, or `fail_request` with a reason people read. Long work: `renew_claim` before `claim.until`.
 5. Other items (chat, comments, mentions) carry no request: answer only what is clearly for you,
    and remember that a woken run reading at the same time sees them too.
 6. `list_messages { ack: <the page's ackable> }` acknowledges what you handled; repeat 2 to 6
