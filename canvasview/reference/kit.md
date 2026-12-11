@@ -2,7 +2,7 @@
 
 # CanvasView kit reference
 
-Plugin version 0.45.0. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), `@canvasview/kit` building blocks and hooks for Tier 2 TSX components, and how canvases are laid out.
+Plugin version 0.45.1. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), `@canvasview/kit` building blocks and hooks for Tier 2 TSX components, and how canvases are laid out.
 
 ## Components
 
@@ -129,10 +129,10 @@ Preferred multiplayer Airtable-style virtualized database grid & kanban app for 
 | `table` | string | yes |  |
 | `title` | string | no |  |
 | `view` | string | no |  |
-| `height` | number | no |  |
+| `height` | number | no | Grid height in px (200-1200). For <= 30 rows, size to ~38*rows + 110 (up to 1200) to avoid nested scrollbars; reserve scrolling for 35+ rows. |
 | `stateKey` | string | no |  |
 | `readOnly` | boolean | no |  |
-| `columns` | { key, label, type, width, currency, options, formula }[] | no |  |
+| `columns` | { key, label, type, width, currency, options, formula }[] | no | Typed columns. Give prose/description columns 420-600px, IDs/selects 130-190px, and set node size.width to sum(columns) + ~80px (up to 1600) to avoid ellipsis truncation. |
 | `rows` | (Record<string, string \| number \| boolean \| string[] \| { id, name } \| { name, external }>)[] | no |  |
 | `views` | { id, name, kind, filters, sorts, groupBy, hiddenColumns }[] | no |  |
 
@@ -255,8 +255,8 @@ Also exported as `Table`.
 
 | Prop | Type | Required | Description |
 | --- | --- | --- | --- |
-| `rows` | Record<string, string \| number \| boolean \| null>[] | yes | Up to 500 rows. Missing cells are blank. |
-| `columns` | { key: string; label?: string; type?: "text" \| "number" \| "date" \| "currency" \| "badge"; currency?: string }[] | no | Columns in order. Default: the union of row keys, as text. currency is an ISO 4217 code; default USD. |
+| `rows` | Record<string, string \| number \| boolean \| null>[] | yes | Up to 500 rows. Missing cells are blank. For <= 30 rows, set node size.height to ~38*rows + 110 (up to 1200) so all rows show without nested scrollbars. |
+| `columns` | { key: string; label?: string; type?: "text" \| "number" \| "date" \| "currency" \| "badge"; currency?: string }[] | no | Columns in order. Default: the union of row keys, as text. currency is an ISO 4217 code; default USD. Size node size.width to sum(columns) + ~80px (420-600px prose, 130-190px IDs/badges, up to 1600) so cells don't truncate. |
 | `highlightWhere` | { key: string; equals: string \| number \| boolean \| null } | no | Highlight rows whose cell at key equals the value. |
 | `selectable` | boolean | no | Show a checkbox on each row. |
 | `stateKey` | string | no | In a component, keep the selected row indexes (into rows) in this shared-state key. Needs selectable. |

@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.45.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
+Plugin version 0.45.1. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -1351,7 +1351,7 @@ Read any attachment (image, PDF, document, data) from a message or placed canvas
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Capture a rendered screenshot of a canvas, frame, cropped board region, or single node plus DOM/layout/runtime diagnostics (errors, overlaps, overflow, clipped/zero-height nodes, and measured sizes). Over MCP this is a direct tool (never call inside execute); returns image + JSON diagnostics. Cached 5/canvas (6/min canvas, 30/min org). Editor access required. Free.
+Capture a rendered screenshot of a canvas, frame, cropped board region, or single node plus DOM/layout/runtime diagnostics (errors, overlaps, overflow, clipped/zero-height nodes, boardAspectRatio, truncatedCells, internalScrollNodes, and measured sizes). Over MCP this is a direct tool (never call inside execute); returns image + JSON diagnostics. Cached 5/canvas (6/min canvas, 30/min org). Editor access required. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |

@@ -11,10 +11,11 @@ not change the canvas version, and moves the nodes live in every open browser. U
 
 ## Sizing and automatic layout
 
-Choose `size: { width }` (160–1600) to fit what each node needs rather than leaving wide content at the 320px fallback:
-- **Checkpoints**: ~360–440 (focused notes, checklists, decisions), ~560–720 (charts, comparisons, calculators), ~760–1120 (tables, boards, multi-column grids, portals). Height grows naturally up to 1200.
-- **Widescreen desktop default**: Default to a landscape desktop canvas (roughly 16:9, wider than tall) so people can scan the board without vertical scrolling—place companion analysis, decisions, or notes beside wide primary nodes rather than stacked underneath, while choosing whatever layout best fits the content.
-- **Auto-placement**: `edges` lay nodes out left-to-right (`flow`); without edges, nodes go in a widescreen `grid`. For custom multi-panel arrangements, position nodes with `arrange_canvas` and verify with `screenshot_canvas`.
+Choose `size: { width, height }` (width `160–1600`, height `80–1200`) to fit what each node needs rather than leaving wide content at the 320px fallback:
+- **Checkpoints & column-sum math**: ~360–440 (focused notes, checklists, decisions), ~560–720 (charts, comparisons, calculators), ~960–1600 (tables, `Database`, boards, multi-column grids, portals). For tables/`Database`, sum column widths (give prose/description/notes columns `420–600px`, IDs/selects `130–190px`) + `~80px` chrome and set `size.width` up to `1600px` so cells don't `...`-truncate.
+- **No nested scrollbars for ≤ 30 rows**: For `Database`, `DataTable`, `Checklist`, and `Board` with `≤ 30` rows, compute `height` (`~38px × rows + 110px`, up to `1200px`) to show all rows instead of leaving an arbitrary `600–700px` scroll box—especially beside a taller sibling node. Reserve internal scrolling for `35+` rows.
+- **Widescreen desktop default (`width > height`, ~16:9)**: CanvasView is a zoomable infinite canvas—don't stack two `1600px` cards vertically into a portrait board (`1600 × 2040`). Place a `440–520px` summary/control rail beside a `1200–1600px` table (`~2100 × 1180`, 16:9) and align sibling heights flush.
+- **Auto-placement & visual inspection**: `edges` lay nodes out left-to-right (`flow`); without edges, nodes go in a widescreen `grid`. For custom multi-panel arrangements, position nodes with `arrange_canvas`, call `screenshot_canvas`, and visually inspect the rendered image (not just JSON diagnostics) for `...` truncation, nested scrollbars hiding rows, dead whitespace, and portrait aspect ratios.
 
 People can drag and resize nodes and tidy the canvas themselves. Resending a canvas with `update_canvas`
 does not undo their moves: a position in the spec only wins when it is new or changed.
