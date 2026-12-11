@@ -22,14 +22,14 @@ does not undo their moves: a position in the spec only wins when it is new or ch
 
 ## `arrange_canvas` operations
 
-Pass the canvas `id` and any of these. They apply in this order: `sizes`, `layout`, `positions`,
+Pass the canvas `id` and any of these. They apply in this order: `sizes`, `scales`, `layout`, `positions`,
 `align`, `distribute`. `nodes` limits `layout`, `align` and `distribute` to those node IDs, and
 `spacing` sets the gap (default 40).
 
 - `layout`: `flow`, `grid`, `row` or `column`.
 - `positions`: `{ "<node id>": { "x": 0, "y": 0 } }`, the top-left corner of each node.
-- `sizes`: `{ "<node id>": { "width": 640, "height": 360 } }`. Fixes the size: taller content
-  scrolls inside it. Use it only when someone asks for a node of a set size; people can also drag a node's corner.
+- `sizes`: `{ "<node id>": { "width": 640, "height": 360 } }`. Fixes the size (taller content scrolls).
+- `scales`: `{ "<node id>": 0.4 }` (`0.2–1.0`, content nodes). Shrinks footprint to `size * scale`; zooms cleanly to 1:1.
 - `align`: `left`, `right`, `top`, `bottom`, `center-horizontal` (one shared center x) or
   `center-vertical` (one shared center y).
 - `distribute`: `horizontal` or `vertical`, with gaps of `spacing` or shared evenly.
