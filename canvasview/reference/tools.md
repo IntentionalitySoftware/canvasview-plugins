@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.51.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
+Plugin version 0.52.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -128,6 +128,7 @@ Invalid input to a tool called directly is refused before the tool runs, in plai
 - [`list_workspaces`](#list_workspaces) (read-only)
 - [`read_kit`](#read_kit) (read-only)
 - [`get_kit_reference`](#get_kit_reference) (read-only)
+- [`get_design_system`](#get_design_system) (read-only)
 - [`get_guidance`](#get_guidance) (read-only)
 - [`set_organization_guidance`](#set_organization_guidance) (write, idempotent)
 - [`set_workspace_guidance`](#set_workspace_guidance) (write, idempotent)
@@ -1751,6 +1752,16 @@ Read a compact overview of the 4-medium declarative catalog (ui: 69 components +
 | `medium` | "ui" \| "3d" \| "pdf" \| "graphic" | no | |
 | `section` | "overview" \| "declarative" \| "tsx" \| "hooks" \| "state" \| "dataSources" \| "layout" | no | |
 | `full` | boolean | no | |
+
+## get_design_system
+
+Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
+
+Read the target workspace's structured visual design tokens (accent, accentDark, accentForeground, accentForegroundDark, colors, colorsDark, font, headingFont, radius, density, logoLight, logoDark, pdfDefaults, graphicDefaults, threeDefaults), neutral flag, workspace identity, and workspace design guidance (workspace, else your home workspace). Also available over REST at GET /api/design-system. For organization purpose and standing intake questions, call get_guidance. Free.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `workspace` | string (1 to 64 characters) | no | |
 
 ## get_guidance
 
