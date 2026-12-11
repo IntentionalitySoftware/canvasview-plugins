@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.47.0. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.47.1. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -147,7 +147,7 @@ Plugin version 0.47.0. A failed MCP tool call returns `isError: true` with JSON 
 | `invalid_session` | 401 | Unlock the portal before opening a linked canvas. / This access session does not belong to this portal. / This access session is no longer active. / This access session has expired. |
 | `invalid_setup_session` | 400 | This card setup session does not match your organization. |
 | `invalid_signature` | 400 | The webhook signature did not verify. |
-| `invalid_size` | 400 | Give a size of 160 to 1600 wide and 80 to 1200 tall, or null to fit its content again. |
+| `invalid_size` | 400 | Give a size of 160 to 3200 wide and 80 to 2400 tall, or null to fit its content again. |
 | `invalid_source_path` | 400 | The path is not allowed. … |
 | `invalid_stripe_signature` | 400 | Send a signed Stripe event. |
 | `invalid_subscription_session` | 400 | This subscription checkout session does not match your organization. |
