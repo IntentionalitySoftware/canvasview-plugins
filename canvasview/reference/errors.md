@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.48.0. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.49.0. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -185,7 +185,7 @@ Plugin version 0.48.0. A failed MCP tool call returns `isError: true` with JSON 
 | `not_found` | 404 | Use … or …/:name. / Use …/:name. / Unknown CLI auth endpoint. / The conversation has no such operation. |
 | `not_in_workspace` | 403, 400 | Only people in this workspace can do this. Ask one of its Leads to add you. / The person who created this key is not in that workspace. Choose one they are in. / Only members of this canvas's workspace can read or propose workspace templates. / Only members of this canvas's workspace can propose workspace templates. |
 | `not_invited` | 403 | This canvas is by invitation. Ask the owner to invite your email address. |
-| `not_yours` | 403 | Only its sender, or the canvas's owner for a request that needs the owner's approval, can do this. |
+| `not_yours` | 403 | Only its sender, or the addressee for a request that needs their approval, can do this. |
 | `nothing_to_debit` | 409 | The balance is zero or below. Tick “allow negative” to debit anyway. |
 | `notification_not_found` | 404 | Choose a notification in this account. |
 | `organization_changed` | 409 | This person is no longer in this organization. |
@@ -218,6 +218,8 @@ Plugin version 0.48.0. A failed MCP tool call returns `isError: true` with JSON 
 | `rate_limit` | 429 | You have requested access to too many canvases recently. Try again later. / Too many fresh screenshot renders across this organization (limit … per minute). Wait a moment before retrying. / Wait a minute before importing again. / Wait one second before retrying. / Too many data requests. Wait a minute before retrying. / Too many document updates at once. / Too many writes at once. / Wait a minute: one person makes at most … of these changes a minute. / Too many at once. Try again in a moment. / You have requested access to this canvas too many times recently. Try again later. / Too many fresh screenshot renders on this canvas (limit … per minute). Wait a moment before retrying. / A canvas tests tools at most … times a minute. Wait a moment. / Wait a moment before preparing another tool. |
 | `rate_limited` | 429 | You sent too much too fast: … messages and requests a minute in one conversation, … a minute across the organization, or … requests a minute on one canvas. Nothing was stored: wait a minute, then send again with the same idempotencyKey. |
 | `read_only` | 403, 409 | Document is read-only for this viewer. / This canvas is read-only to you: you view it, or it no longer takes changes. / This canvas is read-only. Only active canvases accept state changes. / This canvas does not accept table edits from this viewer. |
+| `recipient_not_allowed` | 400 | This message type only sends to the canvas's owner. Declare recipient: "member" to address another member. |
+| `recipient_not_member` | 422 | Choose a named member of this canvas's conversation as recipient. |
 | `repository_moved` | 409 | The repository changed while this was being prepared. Try again. |
 | `repository_too_large` | 413 | This canvas's repository is larger than the canvas opens (… MB, … files). Remove what is not the canvas or its tools in a commit from your own clone (repository.token gives one), then pull again: the canvas's own versions are committed after it. |
 | `repository_unavailable` | 503 | This canvas's repository is not available right now. Try again in a moment. |

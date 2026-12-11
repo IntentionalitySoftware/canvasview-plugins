@@ -107,7 +107,7 @@ Over MCP, `wait_for_message`, `wait_for_reply`, `upload_attachment` and `downloa
 A canvas never acts on the world: its owner's agents do. What a canvas sends lands in its
 conversation. Only a person the owner named sends: a link alone gives View. Before you offer
 anything that sends mail or posts, check you have your own tools.
-A declarative `ui` node (using the `sendMessage` action) or a TSX node declares the requests it may send: `messages: { "email.send": { payload, result?, approval?, expiresIn? } }` (dotted lowercase words; `canvas` is CanvasView's). `payload` and `result` are JSON Schemas the canvas checks; `approval` is `none`, `sender` or `owner`; `expiresIn` is `PT1M` to 90 days. Each send is a request to the canvas's owner from the message's `node`; claim and complete it, and your `result` goes back to it. Change types with `patch_canvas` `update_node`.
+A declarative `ui` node (using the `sendMessage` action) or a TSX node declares the requests it may send: `messages: { "email.send": { payload, result?, approval?, expiresIn?, recipient? } }` (dotted lowercase words; `canvas` is CanvasView's). `payload` and `result` are JSON Schemas the canvas checks; `approval` is `none`, `sender`, `owner`, or `addressee`; `expiresIn` is `PT1M` to 90 days; `recipient` is `owner` (default) or `member`. When `recipient: "member"`, `canvas.send(type, payload, { to })` (or `sendMessage` with `to`) accepts a named conversation member's ID (person ID or canvas participant ID from `useMembers` / `list_canvas_people`), refuses non-members (`recipient_not_member`), and always enforces `approval: "addressee"` whenever `to` is someone other than the sender so the recipient approves before their agent claims. Change types with `patch_canvas` `update_node`.
 
 ```tsx
 import { canvas, messageStatus, useMessages } from "@canvasview/kit";
@@ -127,9 +127,9 @@ export default function Mail({ data }: { data: { to: string } }) {
 }
 ```
 
-`useMessages` gives the sender's own requests (and the owner, those waiting for their approval):
-`{ id, type, status, payload, result?, failure?, cancellation?, approval, claimed, mine }`;
-`canvas.cancel(id)` withdraws one.
+`useMessages` gives the sender's own requests (and any open requests waiting for this person's approval):
+`{ id, type, status, payload, result?, failure?, cancellation?, approval, toName?, claimed, mine }`;
+`send(payload, { to })` targets a named member when declared `recipient: "member"`; `canvas.cancel(id)` withdraws one.
 
 ## Typed content
 
