@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.54.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
+Plugin version 0.55.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -125,6 +125,12 @@ Invalid input to a tool called directly is refused before the tool runs, in plai
 - [`run_sandbox`](#run_sandbox) (write, open-world)
 - [`start_media_job`](#start_media_job) (write, open-world)
 - [`poll_media_job`](#poll_media_job) (write, open-world)
+- [`create_workflow`](#create_workflow) (write, idempotent)
+- [`list_workflows`](#list_workflows) (read-only)
+- [`run_workflow`](#run_workflow) (write)
+- [`send_workflow_event`](#send_workflow_event) (write)
+- [`get_workflow_runs`](#get_workflow_runs) (read-only)
+- [`cancel_workflow_run`](#cancel_workflow_run) (write, destructive, idempotent)
 - [`list_workspaces`](#list_workspaces) (read-only)
 - [`read_kit`](#read_kit) (read-only)
 - [`get_kit_reference`](#get_kit_reference) (read-only)
@@ -1718,6 +1724,81 @@ Check a hosted Modal job started by start_media_job. Returns { ok, job_id, statu
 | `id` | string matching `^[a-f0-9]{32}$` | yes | |
 | `jobId` | string (4 to 120 characters) | yes | |
 | `placeOutputs` | boolean | no | |
+
+## create_workflow
+
+Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
+
+Create or update a durable per-canvas workflow backed by Cloudflare Dynamic Workflows. Each save increments the workflow's revision while preserving older revisions so sleeping runs resume on the exact code revision they started with. Workflow code runs airgapped (no direct fetch) with a scoped `canvas` RPC binding (`callTool`, `startMediaJob`, `pollMediaJob`, `getState`, `setState`, `queryTable`, `mutateTable`, `notify`). Export `export default async function (event, step, canvas) { ... }`. Editor access required.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | string matching `^[a-f0-9]{32}$` | yes | |
+| `name` | string matching `^[a-z][a-z0-9_-]{0,63}$` | yes | |
+| `description` | string (1 to 500 characters) | yes | |
+| `source` | string (1 to 65536 characters) | yes | |
+
+## list_workflows
+
+Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
+
+List durable workflows defined on a canvas with their descriptions, current revisions, and timestamps. Set includeSource: true to inspect source code.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | string matching `^[a-f0-9]{32}$` | yes | |
+| `includeSource` | boolean | no | |
+| `limit` | integer (1 to 20) | no | |
+
+## run_workflow
+
+Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=false`, `openWorldHint=false`.
+
+Start a durable run of a named workflow on a canvas, pinning its current revision in routing metadata so sleeping steps resume on the exact code revision started. Returns { runId, workflowName, revision, status, startedAt, updatedAt }. Participant access required.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | string matching `^[a-f0-9]{32}$` | yes | |
+| `name` | string matching `^[a-z][a-z0-9_-]{0,63}$` | yes | |
+| `input` | object | no | |
+
+## send_workflow_event
+
+Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=false`, `openWorldHint=false`.
+
+Deliver a named event and JSON payload to a sleeping workflow run waiting on step.waitForEvent(name, { type: event }). Participant access required.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | string matching `^[a-f0-9]{32}$` | yes | |
+| `runId` | string (4 to 128 characters) | yes | |
+| `event` | string (1 to 120 characters) | yes | |
+| `payload` | any | no | |
+
+## get_workflow_runs
+
+Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
+
+List recent durable workflow runs on a canvas with status (running, waiting, completed, failed, canceled), pinned revision, input, output, and error.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | string matching `^[a-f0-9]{32}$` | yes | |
+| `workflowName` | string matching `^[a-z][a-z0-9_-]{0,63}$` | no | |
+| `runId` | string (4 to 128 characters) | no | |
+| `status` | "running" \| "waiting" \| "completed" \| "failed" \| "canceled" | no | |
+| `limit` | integer (1 to 50) | no | |
+
+## cancel_workflow_run
+
+Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=true`, `idempotentHint=true`, `openWorldHint=false`.
+
+Terminate an active or sleeping workflow run on a canvas and mark it canceled. Editor access required.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | string matching `^[a-f0-9]{32}$` | yes | |
+| `runId` | string (4 to 128 characters) | yes | |
 
 ## list_workspaces
 
