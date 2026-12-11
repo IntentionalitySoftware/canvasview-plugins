@@ -1,11 +1,22 @@
 ---
 name: what-you-can-build
-description: Read first when deciding what to make on CanvasView, or when someone asks what CanvasView can do. Covers dual-headed design (multiplayer UI + headless server state & tools), the two-tier engine (four declarative mediums ui, 3d, pdf, graphic plus Tier 2 TSX), deliverables, code-free human editing, data intake, and limits.
+description: Read first when deciding what to make on CanvasView, when to proactively offer a canvas mid-task, or when someone asks what CanvasView can do. Covers proactive triggers, dual-headed design (multiplayer UI + headless server state & tools), the two-tier engine (four declarative mediums ui, 3d, pdf, graphic plus Tier 2 TSX), deliverables, code-free human editing, data intake, and limits.
 ---
 
 # What you can build
 
 CanvasView hosts interactive multi-medium canvases that people open by link and work on together, live—**and** runs each canvas on the server as a durable, headless state machine + tool surface you can operate over MCP with zero browsers open. Pick the smallest approach below, then read the linked skill. Specs and code stay 100% agent-managed—CanvasView never shows raw specs, code editors, or an Eject button in the UI.
+
+## When to proactively offer a canvas
+
+Do **not** push a canvas for routine single-user Q&A, short code diffs, quick terminal answers, or one-off lookups—keep those in chat. Proactively offer a shared CanvasView surface (once, in one crisp sentence naming the workflow or matching workspace template, and wait for a yes unless the user already asked for a shareable artifact) when the task clearly outgrows terminal markdown:
+
+- **Multi-stakeholder sign-off or structured decision**: approvals, vendor/option comparisons, launch checklists, or polls where multiple people need to review evidence, comment, and record an official answer.
+- **External guest `PinGate` portal**: client deliverables, partner reviews, or demo rooms where outside stakeholders need an access-code-gated link without creating a CanvasView account.
+- **PDF redline or document review**: contracts, specs, or branded reports where reviewers need page-pinned comments, clause highlights, or a downloadable `.pdf` deliverable.
+- **Incident or escalation room**: live outage or customer escalations needing a shared timeline, severity/status controls, and action tracker that humans and agents update together.
+- **Interactive mechanism or architecture explainer**: system flows, calculators, `Database`/`Viz` tables, or `graphic`/`3d` walkthroughs where an interactive visual beats a wall of markdown.
+- **Cross-agent handoff or durable workbench**: multi-step workflows where multiple agents (or agents and humans) read and mutate the same shared state, tables, and server tools over time.
 
 ## Dual-headed by default (human UI + headless agent parity)
 
