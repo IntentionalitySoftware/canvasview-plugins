@@ -47,7 +47,7 @@ Tier 1 declarative `json-render` specs cover most work with zero iframe, automat
 
 ## After it is live
 
-- `patch_canvas` edits specs surgically (`specPatch` or node ops); `update_node` with `data` alone refreshes UI, 3D, PDF, and Graphic live without touching `spec` and costs no update; `set_canvas_state` updates browsers immediately; `arrange_canvas` moves/sizes nodes.
+- **Edit content first ($0), structure only when needed**: call `get_context({ canvasId })` to inspect `audience` (`solo` vs `shared`), inline `preferences`, and each node's editable seams (`widget`, `table`, `doc`, `dataShape`, `stateKeys`). Read one node's payload and `baseVersion` with `get_node_data`, then send `patch_canvas` `update_node` with `data` alone (free, no spec reload), `mutate_table`, `edit_doc`, or `set_canvas_state`; call `get_canvas` only when changing UI structure, layout, or component code. `arrange_canvas` moves/sizes nodes.
 - Every canvas has a Git repository recording each version (`<node>.ui.json` for declarative specs, `get_repository`, `list_canvas_changes`).
 - Unified 5-medium Workspace Library (`UI`, `PDF`, `Graphic`, `3D`, Custom App): search with `search_components`, save via `save_component` or `save_from_canvas`.
 
