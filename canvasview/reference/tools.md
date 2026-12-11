@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.55.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
+Plugin version 0.56.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -1390,7 +1390,7 @@ Read any attachment (image, PDF, document, data) from a message or placed canvas
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Capture a rendered screenshot of a canvas, frame, cropped board region, or single node plus DOM/layout/runtime diagnostics (errors, overlaps, overflow, clipped/zero-height nodes, boardAspectRatio, truncatedCells, internalScrollNodes, and measured sizes). Over MCP this is a direct tool (never call inside execute); returns image + JSON diagnostics. Cached 5/canvas (6/min canvas, 30/min org). Editor access required. Free.
+Capture a rendered screenshot of a canvas, frame, board bounds, viewport clip (2x–4x crop), or node plus DOM/layout/runtime diagnostics and optional window.__cvAudit output. Over MCP this is a direct tool (never inside execute); returns image + JSON. Cached 5/canvas (6/min canvas, 30/min org). Editor access required. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -1401,11 +1401,13 @@ Capture a rendered screenshot of a canvas, frame, cropped board region, or singl
 | `nodeId` | string (1 to 64 characters) | no | |
 | `frameId` | string (1 to 64 characters) | no | |
 | `bounds` | { x, y, width, height } | no | |
+| `clip` | { x, y, width, height, scale? } | no | |
 | `page` | integer (1 to 200) | no | |
 
 Nested fields:
 
 - `bounds`: `x`: number (-1000000 to 1000000); `y`: number (-1000000 to 1000000); `width`: number (greater than 0); `height`: number (greater than 0)
+- `clip`: `x`: number (0 to 10000); `y`: number (0 to 10000); `width`: number (greater than 0); `height`: number (greater than 0); `scale?`: number (1 to 4)
 
 ## create_tool
 
@@ -1882,11 +1884,13 @@ Update or clear a workspace's standing rules for agents (guidance, up to 16000 c
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Read CanvasView's how-to guides, workspace design-system skill, or a live canvas's operational skill & request-handling runbook (pass canvasId, also exposed at canvasview://canvases/{id}/skill). With no name or canvasId, lists each skill's name, description and skill:// URI. With name, returns that skill's SKILL.md text. Also available over REST at GET /api/skills and GET /api/skills/:name. Free.
+Read CanvasView's core how-to skills, on-demand multi-file Playbook Catalog entries (pass file for sub-docs like references/layout-and-critique.md or section for a heading/locator), workspace design-system skill, or a live canvas's operational skill & runbook (pass canvasId). With no name or canvasId, lists core skills. Also available over REST at GET /api/skills, GET /api/skills/:name, and GET /api/skills/:name/files/:file. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `name` | string (1 to 80 characters) | no | |
+| `file` | string (1 to 120 characters) | no | |
+| `section` | string (1 to 240 characters) | no | |
 | `canvasId` | string matching `^[a-f0-9]{32}$` | no | |
 | `workspace` | string (1 to 64 characters) | no | |
 

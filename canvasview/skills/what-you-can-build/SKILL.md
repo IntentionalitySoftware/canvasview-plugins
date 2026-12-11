@@ -29,7 +29,7 @@ Unlike static UI artifacts that only exist while a browser tab is mounted, a Can
 
 ## How you call CanvasView (Code Mode)
 
-Over MCP, discover schemas and the 4-medium catalog with `search` (`domain`, `query`, or `method`) and run SDK calls inside `execute` (`await canvasview.<method>(input)`). Chain validate -> create -> arrange in one run. Five direct tools run on their own (never inside `execute`): `wait_for_message`, `wait_for_reply`, `upload_attachment`, `download_attachment`, and `screenshot_canvas`. `open_canvas_card` renders a live card in MCP App hosts.
+Over MCP, discover schemas and the 4-medium catalog with `search` (`domain`, `query`, or `method`) and run SDK calls inside `execute` (`await canvasview.<method>(input)`). Before inventing a bespoke domain workflow or visualization from scratch, query `search({ domain: "skills", query })` to check the on-demand Playbook Catalog (multi-file guides and recipe-backed workflows readable via `get_skill({ name, file?, section? })`). Chain validate -> create -> arrange in one run. Five direct tools run on their own (never inside `execute`): `wait_for_message`, `wait_for_reply`, `upload_attachment`, `download_attachment`, and `screenshot_canvas`. `open_canvas_card` renders a live card in MCP App hosts.
 
 ## Two-tier authoring across four mediums
 
