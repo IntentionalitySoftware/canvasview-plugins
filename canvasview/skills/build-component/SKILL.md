@@ -126,7 +126,7 @@ See [contract-app.json](../../examples/contract-app.json) and [files-chart.json]
 
 ## Save to the unified 5-medium library
 
-Save reusable TSX components via `save_component` (`name` 2–64 lowercase/digits/hyphens, searchable `description` naming expected `data`/state/answers, `exampleData` <= 16 KB) or promote an existing canvas node with `save_from_canvas`. Reuse with `{ kind: "component", ref: "<name>", data }` or copy across workspaces via `copy_component`.
+Save reusable TSX components via `save_component` (`name` 2–64 lowercase/digits/hyphens, searchable `description`, optional Draft-7 `dataSchema` <= 16 KB, `cases` 1–10 named `{ name, data }` payloads <= 64 KB, `exampleData` <= 16 KB, `packages`, `routes`, and `note`) or promote an existing canvas node with `save_from_canvas` (automatically capturing `packages` and `routes`). Every save increments a monotonic `version`; reuse the latest with `{ kind: "component", ref: "<name>", data }` (or pin `{ ref: "<name>", refVersion: N }`), inspect or restore history with `list_component_versions` / `restore_component_version`, or copy across workspaces via `copy_component`.
 
 ## Common mistakes
 

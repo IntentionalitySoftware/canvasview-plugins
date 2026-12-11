@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.46.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
+Plugin version 0.47.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -133,9 +133,11 @@ Invalid input to a tool called directly is refused before the tool runs, in plai
 - [`get_skill`](#get_skill) (read-only)
 - [`list_examples`](#list_examples) (read-only)
 - [`get_example`](#get_example) (read-only)
-- [`save_component`](#save_component) (write, idempotent)
-- [`save_from_canvas`](#save_from_canvas) (write, idempotent)
+- [`save_component`](#save_component) (write)
+- [`save_from_canvas`](#save_from_canvas) (write)
 - [`update_component_brief`](#update_component_brief) (write, idempotent)
+- [`list_component_versions`](#list_component_versions) (read-only)
+- [`restore_component_version`](#restore_component_version) (write)
 - [`search_components`](#search_components) (read-only)
 - [`get_component`](#get_component) (read-only)
 - [`delete_component`](#delete_component) (write, destructive, idempotent)
@@ -179,7 +181,7 @@ Create a shared canvas from Tier 1 declarative json-render specs (ui, 3d, pdf, g
 | `access` | { mode?, invited?, visibility?, note? } | no | |
 | `title` | string (1 to 120 characters) | no | |
 | `question` | string (1 to 4000 characters) | no | |
-| `nodes` | array of ({ id, kind: "declarative", title?, medium?, spec?, ref?, data?, opens?, messages?, links?, position?, size?, block?, design?, frame? } \| { id, kind: "component", title?, source?, ref?, packages?, routes?, opens?, messages?, uses?, links?, data?, position?, size?, block?, design?, frame? } \| { id, kind: "frame", title, position?, size?, frame? }) (1 to 100 items) | no | |
+| `nodes` | array of ({ id, kind: "declarative", title?, medium?, spec?, ref?, refVersion?, data?, opens?, messages?, links?, position?, size?, block?, design?, frame? } \| { id, kind: "component", title?, source?, ref?, refVersion?, packages?, routes?, opens?, messages?, uses?, links?, data?, position?, size?, block?, design?, frame? } \| { id, kind: "frame", title, position?, size?, frame? }) (1 to 100 items) | no | |
 | `edges` | array of { from, to, label? } (at most 200 items) | no | |
 | `answerSchema` | { type: "object", properties, required?, additionalProperties?: false } | no | |
 | `expiresInHours` | integer (1 to 2160) \| null | no | |
@@ -201,8 +203,8 @@ Nested fields:
 
 - `brief`: `purpose?`: string (1 to 500 characters); `audience?`: string (1 to 500 characters); `outcome?`: string (1 to 500 characters); `voice?`: string (1 to 500 characters); `responsibilities?`: array of object (at most 20 items); `interactions?`: array of object (at most 20 items); `questions?`: array of object (at most 12 items); `nodes?`: record of object; `notes?`: string (1 to 4000 characters)
 - `access`: `mode?`: "link" | "signed_in" | "invited"; `invited?`: array of string (email) matching `^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$` (at most 254 characters) (at most 50 items); `visibility?`: "private" | "workspace" | "organization"; `note?`: string
-- `nodes (kind "declarative")`: `id`: string (1 to 64 characters); `kind`: "declarative"; `title?`: string (1 to 120 characters); `medium?`: "ui" | "3d" | "pdf" | "graphic"; `spec?`: { root, elements, state? }; `ref?`: string (at most 200 characters); `data?`: object; `opens?`: record of object; `messages?`: record of object; `links?`: array of string matching `^[a-f0-9]{32}$` (at most 20 items); `position?`: { x, y }; `size?`: { width, height }; `block?`: { name, index, count }; `design?`: { emphasis?, surface?, density? }; `frame?`: string (1 to 64 characters)
-- `nodes (kind "component")`: `id`: string (1 to 64 characters); `kind`: "component"; `title?`: string (1 to 120 characters); `source?`: string (1 to 65536 characters); `ref?`: string (at most 200 characters); `packages?`: record of string (at most 256 characters); `routes?`: array of object (1 to 20 items); `opens?`: record of object; `messages?`: record of object; `uses?`: array of ("members" | "files" | "access" | "board") (1 to 4 items); `links?`: array of string matching `^[a-f0-9]{32}$` (at most 20 items); `data?`: object; `position?`: { x, y }; `size?`: { width, height }; `block?`: { name, index, count }; `design?`: { emphasis?, surface?, density? }; `frame?`: string (1 to 64 characters)
+- `nodes (kind "declarative")`: `id`: string (1 to 64 characters); `kind`: "declarative"; `title?`: string (1 to 120 characters); `medium?`: "ui" | "3d" | "pdf" | "graphic"; `spec?`: { root, elements, state? }; `ref?`: string (at most 200 characters); `refVersion?`: integer (greater than 0); `data?`: object; `opens?`: record of object; `messages?`: record of object; `links?`: array of string matching `^[a-f0-9]{32}$` (at most 20 items); `position?`: { x, y }; `size?`: { width, height }; `block?`: { name, index, count }; `design?`: { emphasis?, surface?, density? }; `frame?`: string (1 to 64 characters)
+- `nodes (kind "component")`: `id`: string (1 to 64 characters); `kind`: "component"; `title?`: string (1 to 120 characters); `source?`: string (1 to 65536 characters); `ref?`: string (at most 200 characters); `refVersion?`: integer (greater than 0); `packages?`: record of string (at most 256 characters); `routes?`: array of object (1 to 20 items); `opens?`: record of object; `messages?`: record of object; `uses?`: array of ("members" | "files" | "access" | "board") (1 to 4 items); `links?`: array of string matching `^[a-f0-9]{32}$` (at most 20 items); `data?`: object; `position?`: { x, y }; `size?`: { width, height }; `block?`: { name, index, count }; `design?`: { emphasis?, surface?, density? }; `frame?`: string (1 to 64 characters)
 - `nodes (kind "frame")`: `id`: string (1 to 64 characters); `kind`: "frame"; `title`: string (1 to 120 characters); `position?`: { x, y }; `size?`: { width, height }; `frame?`: string (1 to 64 characters)
 - `edges`: `from`: string; `to`: string; `label?`: string (at most 120 characters)
 - `answerSchema`: `type`: "object"; `properties`: record of object; `required?`: array of string (at most 30 items); `additionalProperties?`: false
@@ -263,14 +265,14 @@ Change part of a canvas without resending it: use it for small changes and data 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `baseVersion` | integer (greater than 0) | yes | |
-| `operations` | array of ({ op: "add_node", node, after? } \| { op: "update_node", id, data?, source?, ref?, packages?, routes?, opens?, messages?, uses?, links?, size?, frame?, title?, medium?, spec?, specPatch?, design? } \| { op: "remove_node", id } \| { from, to, label?, op: "add_edge" } \| { op: "remove_edge", from, to } \| { op: "set", title?, description?, question?, answerSchema?, stayOpen?, contract?, dataSources?, plan?, landingNode? } \| { op: "set_state", values }) (1 to 50 items) | yes | |
+| `operations` | array of ({ op: "add_node", node, after? } \| { op: "update_node", id, data?, source?, ref?, refVersion?, packages?, routes?, opens?, messages?, uses?, links?, size?, frame?, title?, medium?, spec?, specPatch?, design? } \| { op: "remove_node", id } \| { from, to, label?, op: "add_edge" } \| { op: "remove_edge", from, to } \| { op: "set", title?, description?, question?, answerSchema?, stayOpen?, contract?, dataSources?, plan?, landingNode? } \| { op: "set_state", values }) (1 to 50 items) | yes | |
 | `checkpoint` | string (1 to 64 characters) | no | |
 | `id` | string matching `^[a-f0-9]{32}$` | yes | |
 
 Nested fields:
 
-- `operations (op "add_node")`: `op`: "add_node"; `node`: { id, kind: "declarative", title?, medium?, spec?, ref?, data?, opens?, messages?, links?, position?, size?, block?, design?, frame? } | { id, kind: "component", title?, source?, ref?, packages?, routes?, opens?, messages?, uses?, links?, data?, position?, size?, block?, design?, frame? } | { id, kind: "frame", title, position?, size?, frame? }; `after?`: string (1 to 64 characters)
-- `operations (op "update_node")`: `op`: "update_node"; `id`: string (1 to 64 characters); `data?`: object; `source?`: string (1 to 65536 characters); `ref?`: string (at most 200 characters); `packages?`: record of string (at most 256 characters) | null; `routes?`: array of object (1 to 20 items) | null; `opens?`: record of object | null; `messages?`: record of object | null; `uses?`: array of ("members" | "files" | "access" | "board") (1 to 4 items) | null; `links?`: array of string matching `^[a-f0-9]{32}$` (at most 20 items) | null; `size?`: { width, height }; `frame?`: string (1 to 64 characters) | null; `title?`: string (1 to 120 characters) | null; `medium?`: "ui" | "3d" | "pdf" | "graphic"; `spec?`: { root, elements, state? }; `specPatch?`: array of object (1 to 100 items); `design?`: { emphasis?, surface?, density? } | null
+- `operations (op "add_node")`: `op`: "add_node"; `node`: { id, kind: "declarative", title?, medium?, spec?, ref?, refVersion?, data?, opens?, messages?, links?, position?, size?, block?, design?, frame? } | { id, kind: "component", title?, source?, ref?, refVersion?, packages?, routes?, opens?, messages?, uses?, links?, data?, position?, size?, block?, design?, frame? } | { id, kind: "frame", title, position?, size?, frame? }; `after?`: string (1 to 64 characters)
+- `operations (op "update_node")`: `op`: "update_node"; `id`: string (1 to 64 characters); `data?`: object; `source?`: string (1 to 65536 characters); `ref?`: string (at most 200 characters); `refVersion?`: integer (greater than 0); `packages?`: record of string (at most 256 characters) | null; `routes?`: array of object (1 to 20 items) | null; `opens?`: record of object | null; `messages?`: record of object | null; `uses?`: array of ("members" | "files" | "access" | "board") (1 to 4 items) | null; `links?`: array of string matching `^[a-f0-9]{32}$` (at most 20 items) | null; `size?`: { width, height }; `frame?`: string (1 to 64 characters) | null; `title?`: string (1 to 120 characters) | null; `medium?`: "ui" | "3d" | "pdf" | "graphic"; `spec?`: { root, elements, state? }; `specPatch?`: array of object (1 to 100 items); `design?`: { emphasis?, surface?, density? } | null
 - `operations (op "remove_node")`: `op`: "remove_node"; `id`: string (1 to 64 characters)
 - `operations (op "add_edge")`: `from`: string; `to`: string; `label?`: string (at most 120 characters); `op`: "add_edge"
 - `operations (op "remove_edge")`: `op`: "remove_edge"; `from`: string; `to`: string
@@ -1797,9 +1799,9 @@ Read one example by name: its description and complete create_canvas input. Repl
 
 ## save_component
 
-Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
+Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=false`, `openWorldHint=false`.
 
-Save a reusable multi-medium library item (declarative UI, 3D, PDF, or Graphic spec, or a TSX component) to a workspace's library (workspace, else your home workspace). A name is unique in its workspace: saving an existing name there replaces it, and another workspace's item of that name is its own. For a TSX component, send source and reuse it with { kind: "component", ref: name, data }. For a declarative item, send medium ("ui", "3d", "pdf", or "graphic") and spec, and reuse it with { kind: "declarative", medium, ref: name, data }. When the organization has chosen a design, TSX source may carry warnings for hardcoded colors or fonts. Free.
+Save a versioned multi-medium library item (declarative UI, 3D, PDF, or Graphic spec, or a TSX component) to a workspace's library (workspace, else your home workspace). Every save increments the monotonic version and appends to component_versions so earlier versions can be inspected, pinned via refVersion, or restored. For a TSX component, send source (plus optional packages and routes) and reuse it with { kind: "component", ref: name, data }. For a declarative item, send medium ("ui", "3d", "pdf", or "graphic") and spec, and reuse it with { kind: "declarative", medium, ref: name, data }. Optionally include usage, dataSchema (Draft-7 JSON Schema <= 16 KB, validated on save, placement, and later node data updates), cases (1..10 named { name, data } payloads <= 64 KB), note, and sourceCanvasId. Returns version, suggestions, and activeCanvasesOnOlderVersions when active canvases reference an older version. When the organization has chosen a design, TSX source may carry warnings for hardcoded colors or fonts. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -1811,18 +1813,26 @@ Save a reusable multi-medium library item (declarative UI, 3D, PDF, or Graphic s
 | `spec` | { root, elements, state? } | no | |
 | `exampleData` | object | no | |
 | `usage` | { whenToUse?, avoidWhen?, dataNotes?, interactions? } \| null | no | |
+| `dataSchema` | object | no | |
+| `cases` | array of { name, data } (1 to 10 items) | no | |
+| `packages` | record of string (at most 256 characters) | no | |
+| `routes` | array of { path, title } (1 to 20 items) | no | |
+| `note` | string (at most 300 characters) | no | |
+| `sourceCanvasId` | string matching `^[a-f0-9]{32}$` | no | |
 | `workspace` | string (1 to 64 characters) | no | |
 
 Nested fields:
 
 - `spec`: `root`: string (1 to 120 characters); `elements`: record of object; `state?`: object
 - `usage`: `whenToUse?`: string (1 to 1000 characters); `avoidWhen?`: string (1 to 1000 characters); `dataNotes?`: string (1 to 1000 characters); `interactions?`: string (1 to 1000 characters)
+- `cases`: `name`: string (1 to 80 characters); `data`: object
+- `routes`: `path`: string matching `^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*)?$` (at most 120 characters); `title`: string (1 to 60 characters)
 
 ## save_from_canvas
 
-Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
+Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=false`, `openWorldHint=false`.
 
-Save an existing node (declarative UI/3D/PDF/Graphic or TSX component) from a canvas directly into a workspace's library (that canvas's workspace, else workspace if given) for reuse by ref across canvases and templates. Automatically lifts structured usage notes from the node's canvas brief and contract role unless you pass explicit usage. Refuses frame nodes. Returns the saved library item summary with kind, medium, and usage. Free.
+Save an existing node (declarative UI/3D/PDF/Graphic or TSX component, automatically capturing TSX packages and routes) from a canvas directly into a workspace's library (that canvas's workspace, else workspace if given) as a new monotonic version for reuse by ref across canvases and templates. Automatically lifts structured usage notes from the node's canvas brief and contract role unless you pass explicit usage. Optionally pass exampleData, dataSchema, cases, and note. Refuses frame nodes. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -1832,11 +1842,15 @@ Save an existing node (declarative UI/3D/PDF/Graphic or TSX component) from a ca
 | `description` | string (1 to 500 characters) | yes | |
 | `exampleData` | object | no | |
 | `usage` | { whenToUse?, avoidWhen?, dataNotes?, interactions? } \| null | no | |
+| `dataSchema` | object | no | |
+| `cases` | array of { name, data } (1 to 10 items) | no | |
+| `note` | string (at most 300 characters) | no | |
 | `workspace` | string (1 to 64 characters) | no | |
 
 Nested fields:
 
 - `usage`: `whenToUse?`: string (1 to 1000 characters); `avoidWhen?`: string (1 to 1000 characters); `dataNotes?`: string (1 to 1000 characters); `interactions?`: string (1 to 1000 characters)
+- `cases`: `name`: string (1 to 80 characters); `data`: object
 
 ## update_component_brief
 
@@ -1855,11 +1869,36 @@ Nested fields:
 
 - `usage`: `whenToUse?`: string (1 to 1000 characters); `avoidWhen?`: string (1 to 1000 characters); `dataNotes?`: string (1 to 1000 characters); `interactions?`: string (1 to 1000 characters)
 
+## list_component_versions
+
+Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
+
+List the saved version history of a workspace library item (workspace, else your home workspace), newest first, with version, medium, contract indicators, author, timestamp, sourceCanvasId, note, currentVersion, and activeCanvasesOnOlderVersions. Free.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `name` | string matching `^[a-z][a-z0-9-]{1,63}$` | yes | |
+| `limit` | integer (1 to 100) | no | |
+| `workspace` | string (1 to 64 characters) | no | |
+
+## restore_component_version
+
+Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=false`, `openWorldHint=false`.
+
+Non-destructively restore an earlier saved version of a workspace library item by publishing its spec/source, contract, and packages/routes as the next monotonic version. Existing canvases stay pinned to their stored refVersion until upgraded. Free.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `name` | string matching `^[a-z][a-z0-9-]{1,63}$` | yes | |
+| `version` | integer (greater than 0) | yes | |
+| `note` | string (at most 300 characters) | no | |
+| `workspace` | string (1 to 64 characters) | no | |
+
 ## search_components
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Search a workspace's saved multi-medium library items (workspace, else your home workspace) by name and description, optionally filtered by medium ("ui", "3d", "pdf", "graphic", or "Custom App"), most used first. An empty query lists the most used. Returns workspace and components: name, description, kind, medium, example data, use count, updated time, mine (true when your key's person saved it), and copiedFrom { workspace, name, at } for a copy from another workspace. Free.
+Search a workspace's saved multi-medium library items (workspace, else your home workspace) by name and description, optionally filtered by medium ("ui", "3d", "pdf", "graphic", or "Custom App"), most used first. An empty query lists the most used. Returns workspace and components: name, version, description, kind, medium, example data, contract summary (hasDataSchema, caseCount, packages, routes), use count, updated time, mine (true when your key's person saved it), and copiedFrom { workspace, name, at } for a copy from another workspace. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -1872,12 +1911,13 @@ Search a workspace's saved multi-medium library items (workspace, else your home
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Read a saved library item of a workspace (workspace, else your home workspace) with its full TSX source (when kind is "component") or medium + declarative spec (when kind is "declarative"), to reuse or fork it. Free.
+Read a saved library item of a workspace (workspace, else your home workspace) at its latest version (or a specific historical version when version is passed) with its full TSX source (when kind is "component") or medium + declarative spec (when kind is "declarative"), plus dataSchema, cases, packages, routes, and requiredUses when present. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `name` | string matching `^[a-z][a-z0-9-]{1,63}$` | yes | |
 | `workspace` | string (1 to 64 characters) | no | |
+| `version` | integer (greater than 0) | no | |
 
 ## delete_component
 
