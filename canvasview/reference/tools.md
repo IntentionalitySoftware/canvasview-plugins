@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.47.1. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
+Plugin version 0.48.0. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -39,6 +39,7 @@ Invalid input to a tool called directly is refused before the tool runs, in plai
 - [`set_canvas_embed`](#set_canvas_embed) (write, idempotent)
 - [`find_canvas_by_key`](#find_canvas_by_key) (read-only)
 - [`list_canvases`](#list_canvases) (read-only)
+- [`search_canvases`](#search_canvases) (read-only)
 - [`update_tag`](#update_tag) (write)
 - [`delete_tag`](#delete_tag) (write, destructive, idempotent)
 - [`close_canvas`](#close_canvas) (write, destructive, idempotent)
@@ -532,6 +533,21 @@ List recent canvases of one workspace's listing that you can see (workspace, an 
 | `ownedOnly` | boolean | no | |
 | `limit` | integer (1 to 100) | no | Default 25. |
 | `offset` | integer (0 to 10000) | no | |
+
+## search_canvases
+
+Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
+
+Full-text search across visible canvases by title, previous titles, description, operational brief (purpose, outcome, notes), and tags. Scopes to workspace (ID or slug from list_workspaces; defaults to your home workspace; Admins may pass "all" to search across every workspace). Filter by tag (case-insensitive) and status ("active", "answered", "closed", or "expired"), and paginate with limit (1 to 50, default 20) and cursor (pass nextCursor when hasMore is true). Returns compact summaries { workspace, canvases: [{ id, title, description, workspaceId, status, tags, updatedAt, matchSnippet? }], total, hasMore, nextCursor? }. Free.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `workspace` | string (1 to 64 characters) | no | |
+| `query` | string (at most 200 characters) | no | |
+| `tag` | string (at most 120 characters) | no | |
+| `status` | "active" \| "answered" \| "closed" \| "expired" | no | |
+| `limit` | integer (1 to 50) | no | Default 20. |
+| `cursor` | string (at most 120 characters) | no | |
 
 ## update_tag
 

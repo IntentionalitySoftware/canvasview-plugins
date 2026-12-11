@@ -4,7 +4,7 @@
       "type": "http",
       "url": "https://app.canvasview.dev/mcp",
       "headers": {
-        "X-CanvasView-Plugin": "0.47.1"
+        "X-CanvasView-Plugin": "0.48.0"
       }
     }
   }
