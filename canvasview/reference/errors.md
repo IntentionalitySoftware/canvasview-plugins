@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.58.0. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.58.1. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -109,7 +109,7 @@ Plugin version 0.58.0. A failed MCP tool call returns `isError: true` with JSON 
 | `import_unreachable` | 502 | We could not reach that site. |
 | `instance_limit` | 409 | A canvas holds at most … instances, and a parent …. Remove some first: instance.removeClosed removes a parent's closed ones. |
 | `instance_not_found` | 404 | There is no instance "…". Read the canvas for the instances there are. / This canvas has no such instance. |
-| `insufficient_credits` | 402 | The account needs more credits before starting this request. / Hosted Modal compute requires an active Small Team, Business, or Enterprise plan with available compute credits. |
+| `insufficient_credits` | 402 | The account needs more credits before starting this request. / Hosted Modal compute requires an active Business or Enterprise plan with available compute credits. |
 | `insufficient_scope` | 403 | Read-only API keys cannot reserve or spend credits. / This API key is read-only (scope: read) and cannot perform mutating or paid actions. |
 | `internal_error` | 500 | Something went wrong on our side. Retry the request. / Eject is unavailable here. / Restore is unavailable here. / Messaging did not return the request. / Canvas operation … is not available. / Retry with the original idempotency key. / Something went wrong on our side. Read the canvas again with get_canvas and retry. |
 | `invalid_access_code` | 401 | That access code is not right. Check it and try again. |
