@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.57.1. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
+Plugin version 0.57.2. `https://app.canvasview.dev/mcp` uses Code Mode with eight model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -53,6 +53,7 @@ Invalid input to a tool called directly is refused before the tool runs, in plai
 - [`query_board`](#query_board) (read-only)
 - [`get_canvas_brief`](#get_canvas_brief) (read-only)
 - [`set_canvas_brief`](#set_canvas_brief) (write, idempotent)
+- [`audit_canvas`](#audit_canvas) (read-only)
 - [`list_canvas_files`](#list_canvas_files) (read-only)
 - [`place_file`](#place_file) (write, idempotent)
 - [`place_file_from_signed_url`](#place_file_from_signed_url) (write, open-world)
@@ -728,6 +729,17 @@ Nested fields:
 
 - `brief`: `purpose?`: string (1 to 500 characters); `audience?`: string (1 to 500 characters); `outcome?`: string (1 to 500 characters); `voice?`: string (1 to 500 characters); `responsibilities?`: array of object (at most 20 items); `interactions?`: array of object (at most 20 items); `questions?`: array of object (at most 12 items); `nodes?`: record of object; `notes?`: string (1 to 4000 characters); `operations?`: { requiredCapabilities?, intake?, handlers?, skill? }
 - `patch`: `purpose?`: string (1 to 500 characters) | null; `audience?`: string (1 to 500 characters) | null; `outcome?`: string (1 to 500 characters) | null; `voice?`: string (1 to 500 characters) | null; `responsibilities?`: array of object (at most 20 items) | null; `interactions?`: array of object (at most 20 items) | null; `questions?`: array of object (at most 12 items) | null; `answerQuestions?`: record of (string (at most 500 characters) | null); `upsertQuestions?`: array of object (at most 12 items); `removeQuestionIds?`: array of string matching `^[a-z0-9][a-z0-9_-]{0,63}$` (at most 12 items); `nodes?`: record of (object | null) | null; `notes?`: string (1 to 4000 characters) | null; `operations?`: { requiredCapabilities?, intake?, handlers?, skill? } | null
+
+## audit_canvas
+
+Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
+
+Run or read CanvasView's background QA, design, visibility, and data-connection security audit for a canvas (Clef 2 + vision findings, open-link sensitivity warnings, and shadow layout suggestions). Free.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | string matching `^[a-f0-9]{32}$` | yes | |
+| `force` | boolean | no | |
 
 ## list_canvas_files
 

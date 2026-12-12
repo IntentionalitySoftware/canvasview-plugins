@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.57.1. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.57.2. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -247,6 +247,7 @@ Plugin version 0.57.1. A failed MCP tool call returns `isError: true` with JSON 
 | `state_conflict` | 409 |  |
 | `state_key_undeclared` | 403 | This tool's manifest does not list … in writes. |
 | `state_too_large` | 413 | Keep the canvas state within … MB. |
+| `steward_cost_cap` | 402 | This organization reached its CanvasView AI cost limit. Contact support to raise the limit. |
 | `storage_full` | 413 | This file would take the organization's attachments past their storage limit. Send a smaller file, or ask your person to ask CanvasView for more storage. |
 | `storage_unavailable` | 503 | Messaging's storage is unavailable. Retry the request. |
 | `stripe_event_too_large` | 413 | Send a Stripe event below 1 MB. |
