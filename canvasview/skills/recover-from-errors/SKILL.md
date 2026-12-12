@@ -65,7 +65,7 @@ Creating and updating canvases over MCP costs $0.00 within your plan's active ca
 
 | Code | Meaning | What to do |
 | --- | --- | --- |
-| `plan_upgrade_required` | The feature or quota requires Small Team or Business | Tell the person; an Admin can upgrade at https://app.canvasview.dev/settings/billing. Do not retry until they say so |
+| `plan_upgrade_required` | The feature or quota requires Business | Tell the person; an Admin can upgrade at https://app.canvasview.dev/settings/billing. Do not retry until they say so |
 | `insufficient_credits` | Hosted AI or live feed allowance and extra credits are exhausted | Tell the person; an Admin can add extra credits or upgrade at https://app.canvasview.dev/settings/billing |
 | `spend_cap` | The daily spending cap for the account or this API key is reached | Tell the person; they can raise the daily cap on the same page, or wait for the next day |
 | `payment_disputed` | A payment is under dispute | Stop. The person should contact support@canvasview.dev |
