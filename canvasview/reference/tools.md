@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.58.2. `https://app.canvasview.dev/mcp` uses Code Mode with nine model-visible MCP tools:
+Plugin version 0.59.0. `https://app.canvasview.dev/mcp` uses Code Mode with nine model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -159,6 +159,8 @@ Invalid input to a tool called directly is refused before the tool runs, in plai
 - [`restore_template_version`](#restore_template_version) (write)
 - [`search_templates`](#search_templates) (read-only)
 - [`get_template`](#get_template) (read-only)
+- [`export_template_seedspec`](#export_template_seedspec) (read-only)
+- [`import_template_seedspec`](#import_template_seedspec) (write)
 - [`delete_template`](#delete_template) (write, destructive, idempotent)
 - [`list_data_sources`](#list_data_sources) (read-only)
 - [`request_data_source`](#request_data_source) (write, idempotent, open-world)
@@ -2187,6 +2189,33 @@ Read a multi-medium template of a workspace (workspace, else your home workspace
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `name` | string matching `^[a-z][a-z0-9-]{1,63}$` | yes | |
+| `workspace` | string (1 to 64 characters) | no | |
+
+## export_template_seedspec
+
+Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
+
+Export a workspace or CanvasView template as a portable SeedSpec 0.5.0 SPEC.md file (bundling referenced workspace library components) for sharing or remixing across workspaces. Returns specMd, digest, protocol, and bundledComponents. Free.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `name` | string matching `^[a-z][a-z0-9-]{1,63}$` | yes | |
+| `workspace` | string (1 to 64 characters) | no | |
+
+## import_template_seedspec
+
+Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=false`, `openWorldHint=false`.
+
+Import or remix a portable SeedSpec 0.5.0 SPEC.md template into a workspace. Pass dryRun: true first to inspect required connectors, tool domains, bundled tools, packages, and name collisions before saving. Pass name to rename on import, overwrite: true to save a new version over an existing template, and overwriteComponents: true to update existing bundled library components. Free.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `specMd` | string (1 to 1500000 characters) | yes | |
+| `name` | string matching `^[a-z][a-z0-9-]{1,63}$` | no | |
+| `dryRun` | boolean | no | |
+| `overwrite` | boolean | no | |
+| `overwriteComponents` | boolean | no | |
+| `note` | string (at most 300 characters) | no | |
 | `workspace` | string (1 to 64 characters) | no | |
 
 ## delete_template

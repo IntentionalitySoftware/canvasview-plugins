@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.58.2. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.59.0. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -145,6 +145,7 @@ Plugin version 0.58.2. A failed MCP tool call returns `isError: true` with JSON 
 | `invalid_prompt` | 400 | Write what you want the canvas's agent to do. |
 | `invalid_recipe` | 400 | Fix the recipe. … |
 | `invalid_search` | 400 | Use a search query of 1 to 256 characters with at least one word. |
+| `invalid_seedspec` | 400 |  |
 | `invalid_session` | 401 | Unlock the portal before opening a linked canvas. / This access session does not belong to this portal. / This access session is no longer active. / This access session has expired. |
 | `invalid_setup_session` | 400 | This card setup session does not match your organization. |
 | `invalid_signature` | 400 | The webhook signature did not verify. |
@@ -169,7 +170,7 @@ Plugin version 0.58.2. A failed MCP tool call returns `isError: true` with JSON 
 | `mention_not_member` | 422 | Mention only members of the conversation, by their person or agent ID. |
 | `message_not_found` | 404 | Use a message ID from read_messages or list_messages, in a canvas's conversation you can read. / This canvas has no such request. |
 | `messaging_unavailable` | 503 | Messaging could not be reached. Try again. / Messages are unavailable for a moment. Try again. |
-| `method_not_allowed` | 405, 404 | Use POST to save a node from a canvas. / Use GET to search …s. / Use POST to copy a component. / Use GET to list … versions. / Use POST to restore a … version. / Use GET or POST to prepare a template. / Use PATCH to update a …'s brief. / Use GET, PUT or DELETE for a …. / Use PATCH or DELETE for a tag. / Use the method documented for this endpoint. / Stripe sends POST. / Clerk sends POST. |
+| `method_not_allowed` | 405, 404 | Use POST to save a node from a canvas. / Use POST to import a template SeedSpec. / Use GET to search …s. / Use POST to copy a component. / Use GET to list … versions. / Use POST to restore a … version. / Use GET or POST to prepare a template. / Use PATCH to update a …'s brief. / Use GET to export a template SeedSpec. / Use GET, PUT or DELETE for a …. / Use PATCH or DELETE for a tag. / Use the method documented for this endpoint. / Stripe sends POST. / Clerk sends POST. |
 | `method_not_found` | 404 | No CanvasView SDK method is named ….… |
 | `modal_request_failed` | 502 | Hosted Modal compute did not answer in time or could not be reached. / Hosted Modal compute answered with HTTP … and a non-JSON body. |
 | `modal_unavailable` | 503 | Hosted Modal compute is not configured on this deployment. |
@@ -261,6 +262,7 @@ Plugin version 0.58.2. A failed MCP tool call returns `isError: true` with JSON 
 | `tag_limit` | 409 | A canvas can have at most … tags. Remove one before adding another. / A canvas can have at most … tags. This template and create call together exceed the limit. / This workspace can have at most … tags. Delete an unused tag before adding another. |
 | `tag_not_found` | 404 | No tag named "…" exists in this workspace. |
 | `tags_alone` | 400 | Send id and tags alone to change a canvas's tags, and make other changes in a separate call. Remove …. |
+| `template_exists` | 409 | A template named … already exists in this workspace. Pass overwrite: true to save a new version, or choose a different name. |
 | `template_limit` | 409 | This workspace holds … templates. Delete one with delete_template before saving another. |
 | `template_not_found` | 404, 400 | No template is named …. Use search_templates to find one. |
 | `template_provided` | 403 | CanvasView provides …, so it cannot be changed or deleted. Save a template of your own under this name to use yours in this workspace in its place. |
