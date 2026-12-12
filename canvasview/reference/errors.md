@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.57.2. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.58.0. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |

@@ -29,7 +29,7 @@ Unlike static UI artifacts that only exist while a browser tab is mounted, a Can
 
 ## How you call CanvasView (Code Mode)
 
-Over MCP, discover schemas and the 4-medium catalog with `search` (`domain`, `query`, or `method`) and run SDK calls inside `execute` (`await canvasview.<method>(input)`). Before inventing a bespoke domain workflow or visualization from scratch, query `search({ domain: "skills", query })` to check the on-demand Playbook Catalog (multi-file guides and recipe-backed workflows readable via `get_skill({ name, file?, section? })`). Chain validate -> create -> arrange in one run. Five direct tools run on their own (never inside `execute`): `wait_for_message`, `wait_for_reply`, `upload_attachment`, `download_attachment`, and `screenshot_canvas`. `open_canvas_card` renders a live card in MCP App hosts.
+Over MCP, discover schemas and the 4-medium catalog with `search` (`domain`, `query`, or `method`) and run SDK calls inside `execute` (`await canvasview.<method>(input)`). Before inventing a bespoke domain workflow or visualization from scratch, query `search({ domain: "skills", query })` to check the on-demand Playbook Catalog (multi-file guides and recipe-backed workflows readable via `get_skill({ name, file?, section? })`). Chain validate -> create -> arrange in one run. Five direct tools run on their own (never inside `execute`): `wait_for_message`, `wait_for_reply`, `upload_attachment`, `download_attachment`, and `screenshot_canvas`. `open_canvas_card` renders a live canvas card and `open_connection_card` renders a live workspace Connection approval card in MCP App hosts.
 
 ## Two-tier authoring across four mediums
 
@@ -41,14 +41,14 @@ Over MCP, discover schemas and the 4-medium catalog with `search` (`domain`, `qu
 | Branded report, brief, or handout to read & download | Tier 1 declarative `pdf` (14 components) or `PdfPreview` in `ui` | create-canvas |
 | Crisp poster, social card, badge, or diagram | Tier 1 declarative `graphic` (9 components) or `Graphic` in `ui` | create-canvas |
 | Custom algorithms, live board tallies (`uses: ["board"]`), WebGL shaders, npm packages | Tier 2 TSX (`kind: "component"` or `eject_node` upgrade) | build-component |
-| Multi-node app, live external API, or multi-route view | Shared `contract`, `dataSources` (`fetchData`/`useData`), `routes` | build-app |
-| Server-side lookups, persistent storage, polls/streams | Canvas tools (`create_tool`, `callTool`, `publish_tools`) | build-tools |
+| Multi-node app, live REST reads (`fetchData`/`useData`), or multi-route view | Shared `contract`, `dataSources`, `routes` | build-app |
+| **External REST `POST`/write endpoints, UI button actions (`callTool`), polls, or WebSocket streams** | Workspace Connection (`list_data_sources` / `request_data_source` + `open_connection_card`) + `create_tool` | build-tools |
 | Python/Node/FFmpeg containers, HyperFrames 1080p L4 GPU video renders, or -16 LUFS ducked audio | Hosted Modal compute (`run_sandbox`, `start_media_job` + `poll_media_job`, or `create_tool` with `modal: true`) + inline `Video` / `Audio` blocks | build-tools |
 | Trigger external agent actions (email, Slack, tickets) | Node `messages` (`sendMessage` / `useMessages`) | messages |
 | Recurring briefs or customer-ready multi-medium kits | Recipes (`search_templates`, `write-template`, `tags`) | write-template |
 | Organization branding across all 4 mediums | 12-field Organization Design (`design-system`) | organization-design |
 
-Tier 1 declarative `json-render` specs cover most work with zero iframe, automatic Org Design theming, RFC 6902 `specPatch`, and seamless agent-only `eject_node` upgrade to TSX if complexity grows. `get_kit_reference` documents every block and action; `list_examples` ships **16** complete canvases across UI, Canvas Apps, PDF, Graphic, 3D, mixed UI, and TSX.
+Tier 1 declarative `json-render` specs cover most work with zero iframe, automatic Org Design theming, RFC 6902 `specPatch`, and seamless agent-only `eject_node` upgrade to TSX if complexity grows. `get_kit_reference` documents every block and action; `list_examples` ships **17** complete canvases across UI, Canvas Apps, external endpoint button actions, PDF, Graphic, 3D, mixed UI, and TSX.
 
 ## Human editing, deliverables & what comes back
 
@@ -69,12 +69,12 @@ Tier 1 declarative `json-render` specs cover most work with zero iframe, automat
 | Structured table, tracker, log, or growing dataset | Use the `Database` Canvas App (`{ type: "Database", props: { table, columns, rows } }`, or pair with `create_table` / `mutate_table` / `import_table_file` for live SQLite tables up to 50,000 rows, typed columns, formulas, grid/kanban views, and CSV export). Prefer `Database` over `DataTable` for any interactive, editable, multi-column, or ongoing table. |
 | Small and fixed | Put it in `node.data` and bind via `{ "$state": "/data/..." }` (whole canvas < 4 MB). Reserve `DataTable` for tiny static read-only summaries. |
 | Large and fixed | Summarize first, or attach a file (up to 25 MiB) and `place_file` (`Image`, `Video`, `Audio`, `Pdf`, `FileCard`; TSX reads files with `uses: ["files"]` + `readFile` up to 5 MiB). |
-| Live or external | Request a Lead-approved data source (`request_data_source`), then use `fetchData` / `useData` or a canvas tool. |
+| Live REST API or WebSocket endpoint | Check `list_data_sources` (or `get_context().dataSources`). Request missing endpoints with `request_data_source` + `open_connection_card`, declare `dataSources`, then wire UI buttons to `create_tool` (`callTool` / `useTool`) or `fetchData` / `useData` (see `build-tools`). |
 | Entered by people | Declarative blocks/actions and TSX hooks sync shared state live (`usePrivateState` for private drafts). |
 
 ## What a canvas cannot do
 
-- **No arbitrary network** inside nodes (no external `fetch`, images, or iframes; use `data`, `place_file`, or `dataSources`).
+- **No unapproved direct browser network** inside nodes (no raw `fetch`, remote images, or iframes)—reach external REST APIs and WebSocket feeds through Lead-approved workspace Connections (`request_data_source` → `dataSources` → `create_tool` / `fetchData`, with secrets injected server-side), or use `data` / `place_file`.
 - **No sign-in screens or secret fields** (passwords, API keys, card numbers).
 - **No bulk canvas/answer JSON export** (deliverables download `.pdf`, `.svg`, `.png`, and 3D PNG; `FileCard` downloads placed files).
 - **No built-in Gmail/Microsoft/Slack OAuth** (requests route to the owner's agent as messages). Hosted compute (`run_sandbox`, `start_media_job`, and `create_tool` with `modal: true`) may consume organization credits: chat-only MCP clients use hosted compute directly, while coding agents with local shell may choose local or hosted execution.

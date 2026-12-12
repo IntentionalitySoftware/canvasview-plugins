@@ -1,0 +1,191 @@
+{
+  "description": "A declarative UI button wired via callTool to a server-side canvas tool that POSTs data to an approved workspace REST endpoint, with shared-state status.",
+  "input": {
+    "idempotencyKey": "example-endpoint-action-replace-me",
+    "title": "Dispatch order to fulfillment API",
+    "description": "Review the order summary and click Send to Fulfillment to dispatch it through the approved fulfillment endpoint.",
+    "dataSources": [
+      "fulfillment"
+    ],
+    "nodes": [
+      {
+        "id": "order-summary",
+        "kind": "declarative",
+        "medium": "ui",
+        "title": "Order summary",
+        "size": {
+          "width": 520,
+          "height": 340
+        },
+        "spec": {
+          "root": "main",
+          "elements": {
+            "main": {
+              "type": "RecordDetail",
+              "props": {
+                "fields": {
+                  "$state": "/data/fields"
+                }
+              },
+              "children": []
+            }
+          }
+        },
+        "data": {
+          "fields": [
+            {
+              "label": "Order",
+              "value": "#ORD-4821"
+            },
+            {
+              "label": "Customer",
+              "value": "Northwind Supply"
+            },
+            {
+              "label": "Destination",
+              "value": "Austin, TX"
+            },
+            {
+              "label": "Items",
+              "value": "24 units · Priority ground"
+            },
+            {
+              "label": "Endpoint",
+              "value": "fulfillment (POST /v1/dispatches via dispatch_order tool)"
+            }
+          ]
+        }
+      },
+      {
+        "id": "dispatch-action",
+        "kind": "declarative",
+        "medium": "ui",
+        "title": "Send to endpoint",
+        "size": {
+          "width": 460,
+          "height": 340
+        },
+        "spec": {
+          "root": "card",
+          "state": {
+            "note": "",
+            "status": "idle",
+            "error": "",
+            "result": null
+          },
+          "elements": {
+            "card": {
+              "type": "Card",
+              "props": {
+                "title": "Dispatch via server tool",
+                "description": "Attach the dispatch_order tool with create_tool after creating this canvas."
+              },
+              "children": [
+                "stack"
+              ]
+            },
+            "stack": {
+              "type": "Stack",
+              "props": {
+                "direction": "vertical",
+                "gap": "md"
+              },
+              "children": [
+                "noteInput",
+                "sendButton",
+                "okText",
+                "errText"
+              ]
+            },
+            "noteInput": {
+              "type": "Input",
+              "props": {
+                "label": "Warehouse note",
+                "name": "note",
+                "value": {
+                  "$bindState": "/note"
+                },
+                "placeholder": "Dock instructions"
+              },
+              "children": []
+            },
+            "sendButton": {
+              "type": "Button",
+              "props": {
+                "label": {
+                  "$state": "/data/buttonLabel"
+                },
+                "variant": "primary"
+              },
+              "children": [],
+              "on": {
+                "press": {
+                  "action": "callTool",
+                  "params": {
+                    "name": "dispatch_order",
+                    "input": {
+                      "orderId": {
+                        "$state": "/data/orderId"
+                      },
+                      "note": {
+                        "$state": "/note"
+                      }
+                    },
+                    "resultPath": "/result"
+                  },
+                  "onSuccess": {
+                    "set": {
+                      "/status": "sent",
+                      "/error": ""
+                    }
+                  },
+                  "onError": {
+                    "set": {
+                      "/status": "error",
+                      "/error": "$error.message"
+                    }
+                  }
+                }
+              }
+            },
+            "okText": {
+              "type": "Text",
+              "props": {
+                "text": "Dispatched to fulfillment endpoint."
+              },
+              "children": [],
+              "visible": {
+                "$state": "/status",
+                "eq": "sent"
+              }
+            },
+            "errText": {
+              "type": "Text",
+              "props": {
+                "text": {
+                  "$state": "/error"
+                }
+              },
+              "children": [],
+              "visible": {
+                "$state": "/status",
+                "eq": "error"
+              }
+            }
+          }
+        },
+        "data": {
+          "orderId": "ORD-4821",
+          "buttonLabel": "Send to fulfillment"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "order-summary",
+        "to": "dispatch-action"
+      }
+    ],
+    "expiresInHours": 168
+  }
+}
