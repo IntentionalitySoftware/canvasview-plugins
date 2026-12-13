@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.63.0. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.63.1. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -241,6 +241,7 @@ Plugin version 0.63.0. A failed MCP tool call returns `isError: true` with JSON 
 | `revision_limit` | 409 | This message has been edited … times, the most one message keeps. Send a new message instead. |
 | `row_limit` | 409 | A table holds at most … rows. / Import would exceed the …-row limit (… rows). |
 | `row_not_found` | 404 | Row no longer exists. |
+| `sandbox_packages_not_allowed` | 400 | Platform Modal compute runs only on prebuilt approved images and cannot install packages (…). Remove … and pick …. Nothing was sent. |
 | `schema_mismatch` | 400 | The value does not fit this key's schema in the canvas contract. |
 | `scope_not_found` | 404 | This key's family or instance is not on the canvas: its node is not in the spec, or the instance was removed. |
 | `seedspec_needs_direct_ask` | 409 | Other people's comments for the canvas agent are waiting, so the SeedSpec is not changed in this run. Answer them first, then ask the manager to request the SeedSpec change again. / Other people's comments for the canvas agent are waiting, so SeedSpec modules are not changed in this run. Answer them first, then ask the manager to request the change again. |

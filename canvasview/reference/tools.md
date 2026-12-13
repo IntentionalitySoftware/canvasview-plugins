@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.63.0. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.63.1. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -1735,18 +1735,15 @@ Read who acted in the organization's systems through a canvas, newest first: eac
 
 Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=false`, `openWorldHint=true`.
 
-Run an isolated ephemeral Python, Node 22, FFmpeg, or HyperFrames Linux container on CanvasView's hosted Modal Sandbox compute (<12s synchronous calls; use start_media_job + poll_media_job for longer renders) with zero dataSources setup. Enforces a 50,000 micro-USD default cap, 250,000 micro-USD circuit breaker, 1 active instance per canvas, and canvasview.dev-only egress. When outputFiles are listed, automatically places them onto the canvas as ready-to-mount placedFiles ({ [path]: CanvasFile } for Video, Audio, Image, Pdf, or FileCard). Hosted compute may consume organization credits. Editor access required.
+Run an isolated ephemeral Python, Node 22, FFmpeg, or HyperFrames Linux container (one of the prebuilt approved images in preset; no package installs) on CanvasView's hosted Modal Sandbox compute (<12s synchronous calls; use start_media_job + poll_media_job for longer renders) with zero dataSources setup. Enforces a 50,000 micro-USD default cap, 250,000 micro-USD circuit breaker, 1 active instance per canvas, and canvasview.dev-only egress. When outputFiles are listed, automatically places them onto the canvas as ready-to-mount placedFiles ({ [path]: CanvasFile } for Video, Audio, Image, Pdf, or FileCard). Hosted compute may consume organization credits. Editor access required.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `id` | string matching `^[a-f0-9]{32}$` | yes | |
-| `preset` | "media" \| "node" \| "python" \| "debian" | no | |
+| `preset` | "media" \| "node" \| "python" | no | |
 | `command` | array of string (1 to 16384 characters) (1 to 32 items) | yes | |
 | `files` | record of string (at most 524288 characters) | no | |
 | `outputFiles` | array of string (1 to 255 characters) (at most 16 items) | no | |
-| `apt` | array of string (1 to 80 characters) (at most 25 items) | no | |
-| `pip` | array of string (1 to 120 characters) (at most 25 items) | no | |
-| `npm` | array of string (1 to 120 characters) (at most 25 items) | no | |
 | `gpu` | "T4" \| "L4" \| "A10G" \| "L40S" \| "A100" | no | |
 | `cpuCores` | number (0.25 to 4) | no | |
 | `memoryMib` | integer (256 to 8192) | no | |
@@ -1778,7 +1775,7 @@ Start an asynchronous hosted Modal NVIDIA L4 GPU or Sandbox job scoped to a canv
 | `targetLufs` | number (-24 to -10) | no | |
 | `duckDb` | number (-24 to -2) | no | |
 | `transcribeWords` | boolean | no | |
-| `preset` | "media" \| "node" \| "python" \| "debian" | no | |
+| `preset` | "media" \| "node" \| "python" | no | |
 | `command` | array of string (1 to 16384 characters) (1 to 32 items) | no | |
 | `outputFiles` | array of string (1 to 255 characters) (at most 16 items) | no | |
 | `gpu` | "T4" \| "L4" \| "A10G" \| "L40S" \| "A100" | no | |

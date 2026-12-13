@@ -94,6 +94,7 @@ Hosted Modal compute may consume organization credits. Chat-only MCP clients wit
 
 - **One-off agent runs**: call `run_sandbox` (`<12s` Python/Node/FFmpeg) or `start_media_job` (`kind: "render" | "audio" | "sandbox"`) + `poll_media_job` (1080p30 L4 GPU HyperFrames renders and `-16 LUFS` ducked audio) to auto-place `.mp4`/`.webp`/`.png`/`.mp3` files onto the canvas as `placedFiles`.
 - **UI-callable compute tools (`modal: true` on `create_tool`)**: call `context.modal.sandbox(...)` (`<9s`) or `context.modal.spawnJob(...)` + `context.modal.pollJob(jobId)` with no `dataSources` approval (record gate cases with `source: "modal"`).
+- **Approved images only**: a sandbox runs on one prebuilt image chosen with `preset`: `"media"` (default; Python 3.11, Node 22, FFmpeg, HyperFrames, numpy, scipy, soundfile, faster-whisper), `"node"` (Node 22), or `"python"` (Python 3.12). Packages cannot be installed: a request with `apt`, `pip`, or `npm` is refused (`sandbox_packages_not_allowed`), so write code against what the image already has.
 
 ## Preparation, templates & lower-level runtime
 
