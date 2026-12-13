@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.61.7. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.61.8. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -223,7 +223,7 @@ Plugin version 0.61.7. A failed MCP tool call returns `isError: true` with JSON 
 | `prompt_too_long` | 400 | Keep a prompt within … characters. This one has …. |
 | `proposal_not_found` | 404 | No pending template proposal has that ID. |
 | `rate_limit` | 429 | You have requested access to too many canvases recently. Try again later. / Too many fresh screenshot renders across this organization (limit … per minute). Wait a moment before retrying. / Wait a minute before importing again. / Wait one second before retrying. / Too many data requests. Wait a minute before retrying. / Too many document updates at once. / Too many writes at once. / Wait a minute: one person makes at most … of these changes a minute. / Too many at once. Try again in a moment. / You have requested access to this canvas too many times recently. Try again later. / Too many fresh screenshot renders on this canvas (limit … per minute). Wait a moment before retrying. / A canvas tests tools at most … times a minute. Wait a moment. / Wait a moment before preparing another tool. |
-| `rate_limited` | 429 | You sent too much too fast: … messages and requests a minute in one conversation, … a minute across the organization, or … requests a minute on one canvas. Nothing was stored: wait a minute, then send again with the same idempotencyKey. |
+| `rate_limited` | 429 | You sent or changed too much too fast: … messages, requests, edits, hides, restores and thread resolutions a minute in one conversation, … a minute across the organization, … messages and requests a minute in one conversation and … across the organization for your person and all their agents together, or … requests a minute on one canvas. Nothing was stored: wait a minute, then send again with the same idempotencyKey. |
 | `read_only` | 403, 409 | Document is read-only for this viewer. / This canvas is read-only to you: you view it, or it no longer takes changes. / This canvas is read-only. Only active canvases accept state changes. / This canvas does not accept table edits from this viewer. |
 | `recipient_not_allowed` | 400 | This message type only sends to the canvas's owner. Declare recipient: "member" to address another member. |
 | `recipient_not_member` | 422 | Choose a named member of this canvas's conversation as recipient. |
@@ -235,6 +235,7 @@ Plugin version 0.61.7. A failed MCP tool call returns `isError: true` with JSON 
 | `request_not_found` | 404 | Use a request ID (the ID of the message that carries it) from list_messages or list_open_requests. |
 | `request_settled` | 409 | This request is done, failed, expired or cancelled already. Nothing more changes it. |
 | `review_conflict` | 409 | Reload the application to see its latest review. / This request changed after it was opened. Reload it and decide again. |
+| `revision_limit` | 409 | This message has been edited … times, the most one message keeps. Send a new message instead. |
 | `row_limit` | 409 | A table holds at most … rows. / Import would exceed the …-row limit (… rows). |
 | `row_not_found` | 404 | Row no longer exists. |
 | `schema_mismatch` | 400 | The value does not fit this key's schema in the canvas contract. |
@@ -298,6 +299,7 @@ Plugin version 0.61.7. A failed MCP tool call returns `isError: true` with JSON 
 | `unknown_nodes` | 400 | No frame on this canvas has ID …. Use a frame ID from get_canvas frames in …. / Frame … was removed by hand and holds nothing. Change … in the spec to show it again, or use another frame in …. / Use node IDs from this canvas. Unknown: … |
 | `unknown_operation` | 404 | CanvasView has no such operation. / The canvas has no such operation. |
 | `unsupported_context` | 500 | Something went wrong on our side. Retry the request. |
+| `upload_pending_limit` | 413 | Your person and their agents hold … bytes of reserved attachments whose files have not been uploaded yet in this organization. Upload or abandon those first; a reservation whose file never comes stops counting after a day. |
 | `validation_error` | 400 | note goes only with new invitations. |
 | `value_too_large` | 413 | Keep each state value within … KB. |
 | `version_conflict` | 409 | This key changed before your write landed. Read the latest value and try again. / The canvas is at version …, not …. Read it again with get_canvas and reapply your changes with baseVersion …. |
