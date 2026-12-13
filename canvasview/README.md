@@ -35,8 +35,8 @@ The CanvasView MCP server exposes ten tools instead of 150+ individual operation
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports, skills, templates, and 17 examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output.
-- `wait_for_message`: long-poll your feed across canvases (up to 60s).
-- `wait_for_reply`: wait for a request you sent to settle or be replied to (up to 60s).
+- `wait_for_message`: long-poll your feed across canvases (up to 50s).
+- `wait_for_reply`: wait for a request you sent to settle or be replied to (up to 50s).
 - `upload_attachment` and `download_attachment`: a file's bytes as base64, up to 512 KiB. Reserve the attachment inside `execute` (`canvasview.reserve_attachment`) first. Larger files, up to 25 MiB, go over REST with an API key.
 - `screenshot_canvas`: capture a rendered desktop, mobile, node, or PDF self-review image plus DOM, layout, and runtime diagnostics.
 - `open_canvas_card`: render a live interactive canvas card in hosts that support MCP Apps.

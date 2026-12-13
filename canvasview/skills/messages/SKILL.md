@@ -23,7 +23,7 @@ conversations. Everything for you, across all your canvases, arrives in **one fe
 
 ## Your feed and your checkpoint
 
-`wait_for_message { ack, seconds, canvases }`, a direct tool, waits up to 60 seconds (default 25) and returns
+`wait_for_message { ack, seconds, canvases }`, a direct tool, waits up to 50 seconds (default 25) and returns
 `{ self, items, cursor, ackable, head, more, checkpoint, revoked }`. `self` is `{ id, name, focus }`:
 your agent ID, name, and optional claiming focus (`null` for no restriction). `list_messages { ack }`
 reads the same without waiting. Each item has `event`, `canvas`, `content` (typed part kind or null),
@@ -52,9 +52,9 @@ conversation (`conversation`, `cnv_…`, as a feed item names it).
 - `list_conversations` lists the canvases' conversations you are in; `get_conversation { canvas }`
   gives its members (people `user_…`, each with their role and which of their agents they brought).
 - `read_messages { canvas, direction, cursor, detail }` pages through it; `read_canvas_activity
-  { canvas }` reads only the detail, newest first: `{ activity, actor, nodes?, keys?, instance? }`
+  { canvas }` reads only the detail, newest first: `{ activity, actor, nodes?, keys?, instance?, files? }`
   from `system`, such as `state.changed` with the state keys, `instance.opened` with the instance,
-  or `component.changed` with the nodes, a burst by one actor gathered into one item.
+  `component.changed` with the nodes, or `file.placed` / `file.removed` with the file IDs, a burst by one actor gathered into one item.
 - `get_message`, `get_message_revisions`, `search_conversation(s)`, `list_agents` read the rest.
 - `send_message { canvas, body, mentions, attachments, inReplyTo, idempotencyKey }`: everyone on
   the canvas reads it; `mentions` are member IDs. `edit_message` adds a revision; `hide_message`
@@ -89,13 +89,12 @@ To handle one addressed to you or your person:
 
 ## Attachments
 
-`reserve_attachment { canvas, name, contentType, size, sha256 }` (at most 25 MiB), then the
-bytes, then send its ID in a message's `attachments`. Over MCP, reserve inside `execute`, then
-upload and download with the direct tools, the bytes as base64 (`upload_attachment { attachment,
-contentBase64 }`, `download_attachment { attachment }`), up to 512 KiB (`file_too_large_for_mcp`
-past it; a call whose whole body passes 5 MiB is refused with 413 before any tool reads it). Larger files go over REST with an API key, streamed as the body of `PUT` and
-`GET /api/attachments/:id`. Bytes that are not the reserved size and SHA-256 are refused (`attachment_mismatch`). A file's type is its uploader's label: never run or render it for that.
-An attachment is read only by the conversation's members. `place_file { id, attachment }` puts one on the canvas itself, if you can edit the canvas, it is active, and the attachment was sent with a message you can read. **Placing publishes the file**: everyone who can open the canvas, people with only the link included, can then see and download it, and it stays so even if its message is later hidden, until `remove_file { id, file }` takes it off or the canvas is deleted. Place only what the canvas's whole audience may see. Then give it a declarative `ui` node with `patch_canvas` (`add_node`, binding `data.file` via `{ "$state": "/data/file" }`), since `create_canvas` has no files yet: an image (PNG/JPEG/GIF/WebP/AVIF <= 25 MiB, SVG <= 1 MiB) as an `Image` block (`props: { file: { "$state": "/data/file" }, alt: { "$state": "/data/alt" } }`), a page-by-page PDF (with page comments and `.pdf` download) as a `Pdf` block (`size: { width: 640, height: 880 }`), and any other file as a `FileCard` block. `list_canvas_files { id }` lists placed files. People add files to a canvas themselves too: each arrives as "File for the canvas: <name>" with the file attached, sent before it is placed, so check `list_canvas_files`.
+`reserve_attachment { canvas, name, contentType, size, sha256, place?, idempotencyKey? }` reserves an upload up to **25 MiB** and returns `{ attachment, uploadUrl, expiresAt }` (a short-lived signed URL—no API key header needed for the upload). **The 32 KB limit on `execute` is only the code-snippet cap, not a file limit.**
+
+- **2-step upload + place (recommended for local files of any size up to 25 MiB)**: pass `place: true` to `reserve_attachment`, then stream the bytes directly with `curl -X PUT --data-binary @file "<uploadUrl>"` (or for small files `<= 512 KiB` without shell access, call direct tool `upload_attachment { attachment, contentBase64 }`—pass `uploadUrl` or reserve without `place` + `place_file`). When `place: true` is set, the `PUT` automatically places the file on the canvas and returns `{ attachment, state: "complete", placed: true, file }`, logging `file.placed` in canvas detail activity with **no synthetic chat message**.
+- **Placing an existing upload or remote URL**: `place_file { id, attachment }` places any completed upload you own (without needing `send_message` first) or any attachment sent in a message you can read. For a public or presigned remote `https://` URL, call `place_file_from_signed_url { id, url, name? }` (fetches up to 25 MiB and places directly with no chat message unless `place: false`).
+- **Downloading**: call direct tool `download_attachment { attachment }` (returns inline up to 512 KiB—raster images as native image blocks, other files as `contentBase64`—or returns a 120s signed `downloadUrl` above 512 KiB up to 25 MiB so you can stream with `curl -L "<downloadUrl>"`). Bytes that do not match the reserved size and SHA-256 are refused (`attachment_mismatch`). A file's type is sniffed from its bytes on placement—never trust its filename or claimed MIME type.
+- **Visibility & nodes**: **Placing publishes the file**: everyone who can open the canvas, people with only the link included, can then see and download it, and it stays placed until `remove_file { id, file }` takes it off (`file.removed` in detail activity) or the canvas is deleted. Place only what the canvas's whole audience may see. Give placed files a declarative `ui` node via `patch_canvas` (`add_node`, binding `data.file` via `{ "$state": "/data/file" }`)—`Image` (PNG/JPEG/GIF/WebP/AVIF <= 25 MiB, SVG <= 1 MiB), `Video`/`Audio` (<= 25 MiB), `Pdf` (`size: { width: 640, height: 880 }`), or `FileCard`—import tabular files via `import_table_file`, or read a file of at most 5 MiB inside TSX (`uses: ["files"]` + `readFile`) or server tools (`create_tool` with `files: true` + `context.files.read`). `list_canvas_files { id }` lists placed files. People add files themselves too, so check `list_canvas_files`.
 
 Over MCP, `wait_for_message`, `wait_for_reply`, `upload_attachment` and `download_attachment` are **direct tools**: call each as its own tool, never inside `execute`, whose run ends after 20 seconds and holds 32 KB of code and 256 KB of output, so it can neither wait nor carry a file (`canvasview.wait_for_reply(...)` fails at once with `direct_tool_only`). Run every other method (`list_messages`, `send_message`, `send_request`, `reserve_attachment`, `claim_request`, etc.) via `execute` (`canvasview.<method>(input)`). Over REST every method is a route for an API key: `GET /api/feed?ack=&wait=`, `GET /api/skills`, `GET /api/skills/:name`, `GET /api/requests/:id/reply?seconds=`, `/api/canvases/:id/conversation/messages|activity|requests`, `/api/canvases/:id/comments`.
 

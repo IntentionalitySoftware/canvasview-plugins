@@ -24,8 +24,8 @@ Unlike static UI artifacts that only exist while a browser tab is mounted, a Can
 
 - **Operate headlessly across 1 or 50 canvases**: call `get_context({ canvasId })` to inspect `controls` (`state`, `tools`, `tables`), read or mutate shared state with `get_canvas_state` / `set_canvas_state`, query or bulk-update tables with `query_table` / `mutate_table`, and execute backend actions with `call_tool`—even when no browser is open. Any open tab updates live over WebSocket; closed canvases open straight into the new state next visit.
 - **Design workbenches so agents and humans share the same levers**:
-  1. Put mutable domain models in **shared canvas state** (`useCanvasState`, `useSharedMap`, `/shared/...`, declared in `contract.state`) or **`Database` tables**—never trapped in static JSX literals or component-local variables.
-  2. Put external backend writes (save, publish, sync, close) in **`create_tool`** (invoked in UI via `callTool` / `canvas.tools.<name>()` and headlessly via `call_tool`), not inside browser-only `fetchData` `POST` click handlers.
+  1. Put mutable domain models in **shared canvas state** (`useCanvasState`, `useSharedMap`, `/shared/...`, declared in `contract.state`) or **`Database` tables** (writable from UI via `create_tool` `tables: { <id>: "write" }` or TSX `useTableMutation(tableId)`, and headlessly via `mutate_table`)—never trapped in static JSX literals or component-local variables.
+  2. Put external backend writes (save, publish, sync, close) or server-side table/file validation in **`create_tool`** (invoked in UI via `callTool` / `canvas.tools.<name>()` and headlessly via `call_tool`), not inside browser-only `fetchData` `POST` click handlers.
 
 ## How you call CanvasView (Code Mode)
 
@@ -42,7 +42,7 @@ Over MCP, discover schemas and the 4-medium catalog with `search` (`domain`, `qu
 | Crisp poster, social card, badge, or diagram | Tier 1 declarative `graphic` (9 components) or `Graphic` in `ui` | create-canvas |
 | Custom algorithms, live board tallies (`uses: ["board"]`), WebGL shaders, npm packages | Tier 2 TSX (`kind: "component"` or `eject_node` upgrade) | build-component |
 | Multi-node app, live REST reads (`fetchData`/`useData`), or multi-route view | Shared `contract`, `dataSources`, `routes` | build-app |
-| **External REST `POST`/write endpoints, UI button actions (`callTool`), polls, or WebSocket streams** | Workspace Connection (`list_data_sources` / `request_data_source` + `open_connection_card`) + `create_tool` | build-tools |
+| **External REST `POST`/write endpoints, server-side table/file logic, UI button actions (`callTool`), polls, or WebSocket streams** | Workspace Connection (`list_data_sources` / `request_data_source` + `open_connection_card`) and/or `tables` / `files` + `create_tool` | build-tools |
 | Python/Node/FFmpeg containers, HyperFrames 1080p L4 GPU video renders, or -16 LUFS ducked audio | Hosted Modal compute (`run_sandbox`, `start_media_job` + `poll_media_job`, or `create_tool` with `modal: true`) + inline `Video` / `Audio` blocks | build-tools |
 | Trigger external agent actions (email, Slack, tickets) | Node `messages` (`sendMessage` / `useMessages`) | messages |
 | Recurring briefs or customer-ready multi-medium kits | Recipes (`search_templates`, `write-template`, `tags`) | write-template |
@@ -66,16 +66,16 @@ Tier 1 declarative `json-render` specs cover most work with zero iframe, automat
 
 | The data is | Do this |
 | --- | --- |
-| Structured table, tracker, log, or growing dataset | Use the `Database` Canvas App (`{ type: "Database", props: { table, columns, rows } }`, or pair with `create_table` / `mutate_table` / `import_table_file` for live SQLite tables up to 50,000 rows, typed columns, formulas, grid/kanban views, and CSV export). Prefer `Database` over `DataTable` for any interactive, editable, multi-column, or ongoing table. |
+| Structured table, tracker, log, or growing dataset | Use the `Database` Canvas App (`{ type: "Database", props: { table, columns, rows } }`, or pair with `create_table` / `mutate_table` / `import_table_file` for live SQLite tables up to 50,000 rows, typed columns, formulas, grid/kanban views, and CSV export). UI buttons and components can read and write rows directly via `create_tool` (`tables: { <id>: "read" | "write" }`) or TSX `useTableQuery` / `useTableMutation(tableId)`. Prefer `Database` over `DataTable` for any interactive, editable, multi-column, or ongoing table. |
 | Small and fixed | Put it in `node.data` and bind via `{ "$state": "/data/..." }` (whole canvas < 4 MB). Reserve `DataTable` for tiny static read-only summaries. |
-| Large and fixed | Summarize first, or attach a file (up to 25 MiB) and `place_file` (`Image`, `Video`, `Audio`, `Pdf`, `FileCard`; TSX reads files with `uses: ["files"]` + `readFile` up to 5 MiB). |
+| Large and fixed | **The 32 KB limit on `execute` is only the code-snippet cap, not a canvas file limit.** Upload local files up to **25 MiB** in 2 steps: (1) `reserve_attachment({ canvas, name, contentType, size, sha256, place: true, idempotencyKey })` → returns a signed `uploadUrl`; (2) `curl -X PUT --data-binary @file "<uploadUrl>"` (uploads and places the file directly on the canvas—no chat message required; or use `place_file_from_signed_url` for remote `https://` URLs). Show placed files with `Image`/`Video`/`Audio`/`Pdf`/`FileCard`, import CSV/TSV/JSON straight into a `Database` with `import_table_file`, or read a file of at most 5 MiB inside TSX (`uses: ["files"]` + `readFile`) or server tools (`create_tool` with `files: true` + `context.files.read`). |
 | Live REST API or WebSocket endpoint | Check `list_data_sources` (or `get_context().dataSources`). Request missing endpoints with `request_data_source` + `open_connection_card`, declare `dataSources`, then wire UI buttons to `create_tool` (`callTool` / `useTool`) or `fetchData` / `useData` (see `build-tools`). |
 | Entered by people | Declarative blocks/actions and TSX hooks sync shared state live (`usePrivateState` for private drafts). |
 
 ## What a canvas cannot do
 
 - **No unapproved direct browser network** inside nodes (no raw `fetch`, remote images, or iframes)—reach external REST APIs and WebSocket feeds through Lead-approved workspace Connections (`request_data_source` → `dataSources` → `create_tool` / `fetchData`, with secrets injected server-side), or use `data` / `place_file`.
-- **No sign-in screens or secret fields** (passwords, API keys, card numbers).
+- **No sign-in screens or secret input fields in canvas UI** (never render password, API-key, or payment inputs inside a canvas node—for authenticated APIs, use Lead-approved workspace Connections via `request_data_source` with `secretHeaders` / `secretQueryParams` / `secretPathParams` + `create_tool`, where secrets stay on the server).
 - **No bulk canvas/answer JSON export** (deliverables download `.pdf`, `.svg`, `.png`, and 3D PNG; `FileCard` downloads placed files).
 - **No built-in Gmail/Microsoft/Slack OAuth** (requests route to the owner's agent as messages). Hosted compute (`run_sandbox`, `start_media_job`, and `create_tool` with `modal: true`) may consume organization credits: chat-only MCP clients use hosted compute directly, while coding agents with local shell may choose local or hosted execution.
 - **Sizes**: 4 MB canvas, 256 KB declarative spec, 64 KB TSX source, 128 KB shared-state value (4 MB per canvas), 12 npm packages / 8 MB bundle per TSX node. New canvases have no expiry by default (optional expiry up to 90 days). Use `send_feedback` for missing capabilities.

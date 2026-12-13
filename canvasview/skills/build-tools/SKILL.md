@@ -12,7 +12,7 @@ A tool is server-side code attached to a canvas. Both **UI buttons and component
 | Input computed before creating the canvas | `data` |
 | Live `GET` read from an approved REST endpoint on page load | `useData` / `fetchData` with `dataSources` (build-app) |
 | Shared editable state across viewers and headless agents | `useSharedState` / `useCanvasState` / `useSharedMap` |
-| **Button → external REST `POST`/`PUT`/`PATCH`/`DELETE` endpoint**, reshaped lookup, persistent storage, or **poll / WebSocket stream** callable from UI **and** `call_tool` | Workspace Connection (`request_data_source`) + `create_tool` |
+| **Button → external REST `POST`/`PUT`/`PATCH`/`DELETE` endpoint**, server-side validation/writes on `Database` tables or placed files, persistent storage, or **poll / WebSocket stream** callable from UI **and** `call_tool` | Workspace Connection (`request_data_source`) and/or `tables` / `files` + `create_tool` |
 
 ## Wire a button to an external REST endpoint (4 steps)
 
@@ -59,10 +59,18 @@ A tool is server-side code attached to a canvas. Both **UI buttons and component
 
 In Tier 2 TSX, use `const { call, pending, error, available } = useTool("send_lead")` (or `await canvas.tools.send_lead(input)`) and `useSharedState("tools.send_lead.lastSent", null)`.
 
-## Polls, WebSocket streams, packages & storage
+## Polls, WebSocket streams, tables, files, packages & storage
 
 - **`connections.<alias>.fetch(path, init)`**: calls the approved connection through the redacting gateway (credentials injected server-side; up to 20 requests/call, 256 KB body, 10 s timeout, no redirects).
 - **`writes`**: declaring `writes: ["latest"]` writes shared state `tools.<name>.latest` (`{ "$state": "/shared/tools.<name>.latest" }` in `ui`, `useSharedState` in TSX). Expected state in `cases` uses the full `tools.<name>.<key>` name; `sources` in `cases` uses the connection alias.
+- **Canvas `Database` tables (`tables`)**: declare `tables: { "<tableId>": "read" | "write" }` (up to 10 tables) to access `context.tables.<tableId>` inside the tool:
+  - `await context.tables.<id>.query({ search?, filters?, sorts?, groupBy?, aggregates?, offset?, limit? })` (at most 500 rows per page; works with `"read"` or `"write"`).
+  - With `"write"`: `insert(rowOrRows)`, `upsert(rowOrRows)`, `update(rowId, cells)`, `updateWhere(filters, set)`, `remove(rowIdOrIds)`, `removeWhere(filters)`, and atomic `mutate({ insert?, upsert?, updateWhere?, deleteRowIds?, deleteWhere? })`—returns `{ tableId, version, changedRows, totalRows, insertedIds }` and broadcasts live deltas to every open `Database`, `Chart`, and `useTableQuery`.
+  - In proving `cases`, seed in-memory tables with `tables: { <id>: { columns?, rows } }` and assert resulting rows with `expect: { tables: { <id>: [...] } }` (omitting `id` matches cell values without depending on generated row IDs).
+- **Placed canvas files (`files: true`)**: set `files: true` to read files placed on the canvas (up to **5 MiB** per read):
+  - `await context.files.list()` returns placed `{ id, name, type, size, sha256, placedAt }[]`.
+  - `await context.files.read(idOrName, { as?: "text" | "json" | "bytes" })` reads by `att_…` ID or unambiguous exact filename (default `as: "text"`).
+  - In proving `cases`, seed in-memory files with `files: { "wordlist.txt": "apple\nbanana\n" }` (or `{ content, encoding: "utf8" | "base64", id?, name?, type? }`).
 - **Persistent tool storage**: `context.storage.get(key)`, `put(key, value)`, and `delete(key)` persist across versions. `context.trigger` is `"call"`, `"poll"`, or `"stream"`.
 - **npm packages**: declare exact versions in `packages` (e.g. `{ "date-fns": "4.1.0" }`) and use static ESM imports only (no dynamic `import()`, `require()`, local imports, or Node built-ins; 256 KB source and 256 KB bundled executable).
 - **Polling (`kind: "poll"`)**: set `intervalSeconds` (5–86,400); input must be optional. Runs while viewers are present (or `keepLive` is enabled on a funded hold).

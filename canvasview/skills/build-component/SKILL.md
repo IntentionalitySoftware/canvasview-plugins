@@ -21,7 +21,7 @@ A violation fails with `component_compile_failed` (naming node, line, and valid 
 - **Styles are inline only.** No `<link>`, `@import`, webfonts or `url()` to an address: they would be blocked and the component would show unstyled, so saving refuses them. Use Tailwind classes or the `style` prop, the organization's fonts (`font-sans`, `font-heading`), and `data:` images or placed files. `screenshot_canvas` lists any load the frame blocked.
 - **Links do not open** (use `Note` or declarative `ui` for links). **No access** to cookies or the parent window.
 - **Long loops stop**: work exceeding ~750 ms throws; unresponsive frames (>5 s) reset. Precompute heavy work before saving.
-- **No sign-in or secret fields**: never ask for passwords, API keys, card numbers, or mimic CanvasView chrome.
+- **No sign-in screens or secret input fields in canvas UI**: never render inputs that ask viewers for passwords, API keys, or card numbers, or mimic CanvasView chrome. To call authenticated external APIs, use Lead-approved workspace Connections (`request_data_source` with `secretHeaders` / `secretQueryParams` / `secretPathParams` + `create_tool` or `useData` / `fetchData`), where secrets stay on the server.
 
 ## Data, state and answers
 
@@ -41,6 +41,7 @@ A violation fails with `component_compile_failed` (naming node, line, and valid 
 | Read/show/add placed canvas files | `uses: ["files"]`, `useFiles()`, `useFile(id)`, `readFile(id)` |
 | Live board introspection (tallies, frames, notes, stickers, nodes) | `uses: ["board"]`, `useBoard({ kinds?, fields? })`, `useBoardSelection()`, `readFrame`, `stickersOn`, `arrowsFor`, `inFrame`, `byKind` |
 | Live query over a `Database` table | `useTableQuery(tableId, query)` |
+| Write/update/delete rows in a `Database` table | `useTableMutation(tableId)` (`insert`, `upsert`, `update`, `updateWhere`, `remove`, `removeWhere`, `mutate`) |
 | Custom responsive D3 SVG/HTML | `useD3Container(renderFn, deps)` |
 
 - `useComponentState` / `useSharedState` return `[value, setValue, { error, loaded }]` (JSON, synced live). Always pass a functional updater `setValue(prev => next)` when deriving from current state — functional updaters send `expectedVersion` and automatically reapply onto the fresher server value on `version_conflict`, so concurrent writes are never silently dropped.
@@ -121,7 +122,7 @@ See [contract-app.json](../../examples/contract-app.json) and [files-chart.json]
 ## Routes, sizing, and visual self-check
 
 - **Multi-page TSX**: declare `routes: [{ path: "/", title: "Overview" }, { path: "/details", title: "Details" }]` and render with `useRoute()` + `RouteLink` (each person's page link shares per component; `/c/<canvas>/<node>/<path>` opens full-window).
-- **Sizing & widescreen default**: Always set `size: { width }` (160–3200) to match what the component displays—suggested checkpoints: ~380–460 for focused cards, ~560–720 for calculators or split views, and ~760–1120 for comparison grids, dashboards, or portals. Height grows naturally up to 2400 without inner scrolling; read `size.width` responsively. Across multi-node canvases, favor a widescreen desktop spread (~16:9, placing companion panels beside wide components rather than in a tall vertical scroll stack) unless the task calls for another layout.
+- **Sizing & widescreen default**: Always set `size: { width }` (or `{ width, height }`; width `160–3200`, optional `height` `80–2400` defaulting to `240`) to match what the component displays—suggested checkpoints: ~380–460 for focused cards, ~560–720 for calculators or split views, and ~760–1120 for comparison grids, dashboards, or portals. Height grows naturally up to 2400 without inner scrolling (pass explicit `height` on tables, boards, PDFs, or fixed-height visual containers); read `size.width` responsively. Across multi-node canvases, favor a widescreen desktop spread (~16:9, placing companion panels beside wide components rather than in a tall vertical scroll stack) unless the task calls for another layout.
 - **Visual self-check**: after creating a custom TSX node or making major layout/UI changes, call the direct tool `screenshot_canvas` with `{ id, nodeId }` (and optionally `viewport: "mobile"` or `theme: "dark"`) to inspect rendered output and catch iframe runtime/heartbeat errors, zero-height renders, clipping, or awkward density. Skip screenshots on minor data-only patches.
 
 ## Save to the unified 5-medium library
