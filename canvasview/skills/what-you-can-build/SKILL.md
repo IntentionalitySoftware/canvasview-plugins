@@ -9,7 +9,7 @@ CanvasView hosts interactive multi-medium canvases that people open by link and 
 
 ## When to proactively offer a canvas
 
-Do **not** push a canvas for routine single-user Q&A, short code diffs, quick terminal answers, or one-off lookups—keep those in chat. Proactively offer a shared CanvasView surface (once, in one crisp sentence naming the workflow or matching workspace template, and wait for a yes unless the user already asked for a shareable artifact) when the task clearly outgrows terminal markdown:
+Do **not** push a canvas for routine single-user Q&A, short code diffs, quick terminal answers, or one-off lookups—keep those in chat (for a quick 2–5 option blocking decision in MCP App hosts, use `open_decision_card` directly in chat). Proactively offer a shared CanvasView surface (once, in one crisp sentence naming the workflow or matching workspace template, and wait for a yes unless the user already asked for a shareable artifact) when the task clearly outgrows terminal markdown:
 
 - **Multi-stakeholder sign-off or structured decision**: approvals, vendor/option comparisons, launch checklists, or polls where multiple people need to review evidence, comment, and record an official answer.
 - **External guest `PinGate` portal**: client deliverables, partner reviews, or demo rooms where outside stakeholders need an access-code-gated link without creating a CanvasView account.
@@ -29,7 +29,7 @@ Unlike static UI artifacts that only exist while a browser tab is mounted, a Can
 
 ## How you call CanvasView (Code Mode)
 
-Over MCP, discover schemas and the 4-medium catalog with `search` (`domain`, `query`, or `method`) and run SDK calls inside `execute` (`await canvasview.<method>(input)`). Before inventing a bespoke domain workflow or visualization from scratch, query `search({ domain: "skills", query })` to check the on-demand Playbook Catalog (multi-file guides and recipe-backed workflows readable via `get_skill({ name, file?, section? })`). Chain validate -> create -> arrange in one run. Five direct tools run on their own (never inside `execute`): `wait_for_message`, `wait_for_reply`, `upload_attachment`, `download_attachment`, and `screenshot_canvas`. `open_canvas_card` renders a live canvas card and `open_connection_card` renders a live workspace Connection approval card in MCP App hosts.
+Over MCP, discover schemas and the 4-medium catalog with `search` (`domain`, `query`, or `method`) and run SDK calls inside `execute` (`await canvasview.<method>(input)`). Before inventing a bespoke domain workflow or visualization from scratch, query `search({ domain: "skills", query })` to check the on-demand Playbook Catalog (multi-file guides and recipe-backed workflows readable via `get_skill({ name, file?, section? })`). Chain validate -> create -> arrange in one run. Five direct tools run on their own (never inside `execute`): `wait_for_message`, `wait_for_reply`, `upload_attachment`, `download_attachment`, and `screenshot_canvas`. In MCP App hosts, `open_canvas_card` renders a live canvas card, `open_connection_card` renders a live workspace Connection approval card, and `open_decision_card` renders a one-click inline A–E choice card.
 
 ## Two-tier authoring across four mediums
 
