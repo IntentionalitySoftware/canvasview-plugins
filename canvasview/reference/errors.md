@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.61.6. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.61.7. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -39,6 +39,7 @@ Plugin version 0.61.6. A failed MCP tool call returns `isError: true` with JSON 
 | `attachment_not_found` | 404 | Use an attachment ID from reserve_attachment, or from a message you can read. / This canvas's conversation has no such attachment. |
 | `attachment_too_large` | 413 | An attachment is at most 25 MiB. |
 | `attachments_unavailable` | 503 | Attachments are not available. Retry later. |
+| `cannot_eject_app` | 400 | … is a built-in host Canvas App and cannot be ejected to TSX source. Keep … in a declarative UI node and interact with it via structured tools or @canvasview/kit hooks (useTableQuery, useCanvasState) from a companion node. |
 | `canvas_closed` | 409 | This canvas no longer takes files. / This canvas no longer takes comments. / This canvas is closed, has expired or was deleted, so it takes no new message, request or attachment. An expired canvas takes them again once it is extended (extend_canvas); a closed canvas is not reopened, and a deleted one is gone. The message says which it is. / This canvas no longer accepts changes. / This canvas is read-only. Only active canvases can write to a data source. / This canvas expires within a minute, so it sends no more requests. Extend it first. / This canvas no longer accepts requests. / A closed canvas cannot be reopened. |
 | `canvas_expired` | 409 | This canvas has expired. Extend or keep it to reopen it. |
 | `canvas_limit` | 409 | This account has … active canvases, the most allowed. Delete some with delete_canvas or let them expire before creating another. |
@@ -56,6 +57,7 @@ Plugin version 0.61.6. A failed MCP tool call returns `isError: true` with JSON 
 | `component_exists` | 409 | The workspace … already has a saved component named …. Delete or rename it there before copying this one. |
 | `component_limit` | 409 | This library holds … components. Delete one with delete_component before saving another. |
 | `component_not_found` | 404, 400 | No saved component is named …. Use search_components to find one. / No saved component matches …. Use search_components to find one, or send source. / …: supply source, or ref naming a saved component. |
+| `component_schema_invalid` | 400 |  |
 | `component_version_not_found` | 404 | Saved library item … has no version …. / Saved library item … has no version … (node …). |
 | `components_required` | 400 | Send the compiled component for every component node. / Send the compiled component for every declaration in opens that carries source. / Send the compiled component for each component node this patch adds or changes. / Send the compiled component for each declaration in opens this patch adds or changes. |
 | `connection_revoked` | 403 | This MCP client was disconnected in CanvasView. |
@@ -94,7 +96,7 @@ Plugin version 0.61.6. A failed MCP tool call returns `isError: true` with JSON 
 | `example_not_found` | 404 | No example is named …. Use one of …. |
 | `file_limit` | 409 | A canvas holds up to … files. Take one off with remove_file first. |
 | `file_not_found` | 404 | Virtual repository file "…" was not found on this canvas. / This canvas has no such file. list_canvas_files lists the files placed on it. / Placed file "…" was not found on this canvas. Call place_file first. |
-| `file_too_large` | 413 | Tabular file exceeds the 25 MiB import limit. |
+| `file_too_large` | 413 | Tabular file exceeds the 25 MiB import limit. / That file is over 25 MB, the most an attachment can be. |
 | `file_too_large_for_mcp` | 413 | Over MCP a file is at most … KiB. Use the REST route with an API key for larger files. / Over MCP a file is at most … KiB. For larger files up to 25 MiB, PUT to the signed uploadUrl from reserve_attachment (or use PUT/GET /api/attachments/:id with an API key). |
 | `file_unavailable` | 404 | This file's contents are no longer stored, so it cannot be shown or placed. / The placed file's bytes are unavailable. |
 | `forbidden` | 403 | A signed attachment URL can only access that attachment. / A signed attachment URL cannot access canvases. / Choose an organization you belong to. / Only Admins see every workspace at once. / A key's access scope is immutable. Create a new key instead. / Sign in to CanvasView to request access to a canvas. / Sign in to CanvasView to decide access requests. / Only an API key or a connected agent reads agent context. / This is for members of the organization. / Only people who can edit this canvas can change its tags. / Only a signed-in Lead of the canvas's workspace can change its owner. / Sign in to CanvasView to see the Canvases page. / Only a signed-in workspace Lead can import a brand. / Only an API key or a connected agent uses the feed hook. / Only a manager of the … (its owner, a workspace Lead, or an Admin) can manage access codes for it. / This session does not grant access to that canvas. / Only a signed-in Admin can invite people. / Only an API key or a connected agent uses messaging tools. / Only an API key or a connected agent asks who it is. / Only Admins can set a daily spend cap. / Sign in to CanvasView to manage billing. / People set the name they are shown by themselves. / Agents can list notifications. Sign in to CanvasView to mark them read or dismiss them. / This is not available to you. / Only Admins can do this. / Only the person who created this organization can do this. / Sign in to CanvasView to manage credit requests. / Only a signed-in Lead of this workspace can manage data sources. / Only an agent asks for a data source. A Lead creates one in settings. / Only Leads of this workspace can do this. / Only a manager of this canvas (its owner, a workspace Lead, or an organization Admin) can change the canvas SeedSpec. / Only a manager of this canvas (its owner, a workspace Lead, or an organization Admin) can change SeedSpec modules. / Only editors of this canvas can do this. / Data requests come from the people a canvas is shared with. / Only editors can replace an entire document. / People and agents who can edit the canvas place its files. / Only managers of this canvas (its owner, its workspace's Leads and Admins) can make it expire sooner. / A live connection is for a person's page. / People take part on a canvas; agents use the messaging tools. / You can view this canvas, but not take part in it. / Temporary guests cannot connect agents to a conversation. / This is for agents. / Reports come from the people a canvas is shared with. / Sign in to start presentation mode. / This is for people and agents with a role on the canvas. / Only participants and above can read a canvas SeedSpec. / Only participants and above can read canvas context modules. / Only participants and above can read a canvas operational skill. / Only participants and above can export a canvas SeedSpec. / Only the owner of this canvas can reopen it. |
@@ -150,6 +152,7 @@ Plugin version 0.61.6. A failed MCP tool call returns `isError: true` with JSON 
 | `invalid_session` | 401 | Unlock the portal before opening a linked canvas. / This access session does not belong to this portal. / This access session is no longer active. / This access session has expired. |
 | `invalid_setup_session` | 400 | This card setup session does not match your organization. |
 | `invalid_signature` | 400 | The webhook signature did not verify. |
+| `invalid_signed_url` | 400 |  |
 | `invalid_size` | 400 | Give a size of 160 to 3200 wide and 80 to 2400 tall, or null to fit its content again. |
 | `invalid_source_path` | 400 | The path is not allowed. … |
 | `invalid_stripe_signature` | 400 | Send a signed Stripe event. |
@@ -240,6 +243,10 @@ Plugin version 0.61.6. A failed MCP tool call returns `isError: true` with JSON 
 | `seedspec_too_large` | 400 | Keep at most … context modules per canvas. / Module "…" exceeds … KB. / Total context modules exceed … KB. |
 | `sign_in_required` | 401 | Sign in to take part in this canvas: to read and write in its conversation, answer or comment. / Sign in to open this canvas. |
 | `sign_in_unavailable` | 503 | Try again in a moment. |
+| `signed_url_expired` | 410 | This signed link has expired or is no longer valid. Ask for a fresh link and try again. |
+| `signed_url_redirect` | 502 | The signed link answered with a redirect, which CanvasView does not follow. Ask for a direct link to the file. |
+| `signed_url_timeout` | 504 | The signed link did not answer in time. Ask for a fresh link and try again. |
+| `signed_url_unreachable` | 502 | The file could not be fetched from that link. Ask for a fresh link and try again. |
 | `signup_unavailable` | 503 | Sign-up is not configured yet. |
 | `skill_file_not_found` | 404 | Skill "…" has no file "…". Use "SKILL.md". / Playbook "…" has no file "…". Available files: …. / Playbook file "…/…" could not be loaded. |
 | `skill_not_found` | 404 | No skill is named …. Use one of …, or call get_skill with no name to list them. / This workspace has not chosen a design for its canvases, so there is no skill to download. |

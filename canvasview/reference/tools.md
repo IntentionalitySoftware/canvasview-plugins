@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.61.6. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.61.7. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -210,6 +210,7 @@ Create a shared canvas from Tier 1 declarative json-render specs (ui, 3d, pdf, g
 | `template` | string matching `^[a-z][a-z0-9-]{1,63}$` | no | |
 | `content` | object | no | |
 | `components` | record of { source, packages? } | no | |
+| `answers` | record of string (at most 500 characters) | no | |
 | `workspace` | string (1 to 64 characters) | no | |
 | `tags` | array of (string (at least 1 character) \| { name, stacked? }) (at most 10 items) | no | |
 | `checkpoint` | string (1 to 64 characters) | no | |
@@ -334,6 +335,7 @@ Check a create_canvas, update_canvas or patch_canvas input without creating or c
 | `template` | string | no | |
 | `content` | object | no | |
 | `components` | object | no | |
+| `answers` | object | no | |
 | `workspace` | string | no | |
 | `tags` | array of any | no | |
 | `checkpoint` | string | no | |
