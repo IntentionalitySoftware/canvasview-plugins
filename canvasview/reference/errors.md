@@ -2,12 +2,13 @@
 
 # CanvasView error codes
 
-Plugin version 0.61.2. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.61.4. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
 | `access_code_disabled` | 403 | This portal is not accepting an access code right now. |
 | `access_code_locked` | 429 | Too many incorrect access code attempts. Try again in … minute(s). |
+| `access_code_suspended` | 403 | This access code was turned off after too many incorrect attempts. Ask the person who shared it for a new code. |
 | `access_code_used` | 403 | This access code has already been used. |
 | `access_request_not_found` | 404 | Choose an access request for this canvas. |
 | `account_disabled` | 403 | This account is unavailable. |
