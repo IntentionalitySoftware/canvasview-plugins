@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.62.0. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.63.0. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -96,7 +96,7 @@ Plugin version 0.62.0. A failed MCP tool call returns `isError: true` with JSON 
 | `email_required` | 400 | Add a verified email address to your account to request access. / Add a primary email address to your account. |
 | `example_not_found` | 404 | No example is named …. Use one of …. |
 | `file_limit` | 409 | A canvas holds up to … files. Take one off with remove_file first. |
-| `file_not_found` | 404 | Virtual repository file "…" was not found on this canvas. / This canvas has no such file. list_canvas_files lists the files placed on it. / Placed file "…" was not found on this canvas. Call place_file first. / No fixture file "…" was provided in this case's files. |
+| `file_not_found` | 404 | Virtual repository file "…" was not found on this canvas. / Placed file "…" was not found on this canvas. Call place_file first. / This canvas has no such file. list_canvas_files lists the files placed on it. / No fixture file "…" was provided in this case's files. |
 | `file_too_large` | 413 | This file is larger than … MiB, the maximum a tool can read into memory. / Tabular file exceeds the 25 MiB import limit. / That file is over 25 MB, the most an attachment can be. |
 | `file_too_large_for_mcp` | 413 | Over MCP a file is at most … KiB. Use the REST route with an API key for larger files. / Over MCP a file is at most … KiB. For larger files up to 25 MiB, PUT to the signed uploadUrl from reserve_attachment (or use PUT/GET /api/attachments/:id with an API key). |
 | `file_unavailable` | 404 | This file's contents are no longer stored, so it cannot be shown or placed. / The placed file's bytes are unavailable. |
@@ -183,6 +183,7 @@ Plugin version 0.62.0. A failed MCP tool call returns `isError: true` with JSON 
 | `module_not_found` | 404 | No SeedSpec module named "…" exists on this canvas. / No context module named "…" exists on this canvas. / No skill or context module named "…" exists on this canvas. |
 | `no_answer_expected` | 409 | This canvas has no answer form and does not take answers. |
 | `no_billing_customer` | 400 | Choose a plan first before opening the Stripe billing portal. |
+| `no_file_source` | 400 | Table "…" was not imported from a file. Pass fileId to import one. |
 | `no_hold` | 409 | There is no hold for this run. |
 | `no_organization` | 401 | Sign in at app.canvasview.dev first, then connect your agent again. |
 | `node_not_found` | 404 | Version … has no node "…". / No node has ID …. / This canvas has no node with that ID. / This component's node ID holds a line break or a control character, so it cannot send requests. Give the node an ID on one line. / This canvas has no component node with that ID. / There is no node "…" on this canvas. |
@@ -269,6 +270,7 @@ Plugin version 0.62.0. A failed MCP tool call returns `isError: true` with JSON 
 | `stripe_mode_mismatch` | 400 | Stripe event mode does not match this environment. |
 | `stripe_unavailable` | 503 | Stripe billing is unavailable. / Subscription checkout is currently unavailable. / Stripe billing portal is currently unavailable. / Credit refills are currently unavailable. / Card setup is currently unavailable. |
 | `switch_organization` | 403 | This canvas is yours in another organization. Switch to it in CanvasView, then try again. |
+| `table_changed` | 409 | Table "…" changed while this import read its file. Call import_table_file again to import into the table as it is now. |
 | `table_exists` | 409 | Table "…" already exists. Pass replace: true or use alter_table / mutate_table. |
 | `table_limit` | 409 | A canvas holds at most … tables. |
 | `table_not_found` | 404 | Table "…" was not found on this canvas. / Table "…" was not found in this case. |
