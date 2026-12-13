@@ -78,4 +78,4 @@ Tier 1 declarative `json-render` specs cover most work with zero iframe, automat
 - **No sign-in screens or secret fields** (passwords, API keys, card numbers).
 - **No bulk canvas/answer JSON export** (deliverables download `.pdf`, `.svg`, `.png`, and 3D PNG; `FileCard` downloads placed files).
 - **No built-in Gmail/Microsoft/Slack OAuth** (requests route to the owner's agent as messages). Hosted compute (`run_sandbox`, `start_media_job`, and `create_tool` with `modal: true`) may consume organization credits: chat-only MCP clients use hosted compute directly, while coding agents with local shell may choose local or hosted execution.
-- **Sizes**: 4 MB canvas, 256 KB declarative spec, 64 KB TSX source, 128 KB shared-state value (4 MB per canvas), 12 npm packages / 8 MB bundle per TSX node. Expiring canvases default to 7 days (max 90). Use `send_feedback` for missing capabilities.
+- **Sizes**: 4 MB canvas, 256 KB declarative spec, 64 KB TSX source, 128 KB shared-state value (4 MB per canvas), 12 npm packages / 8 MB bundle per TSX node. New canvases have no expiry by default (optional expiry up to 90 days). Use `send_feedback` for missing capabilities.
