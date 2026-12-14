@@ -11,7 +11,7 @@ An app combines multiple nodes on one canvas—preferring Tier 1 declarative `ui
 
 Every multi-node app or studio you build on CanvasView is **both** a live human interface and a headless server tool (`get_context({ canvasId }).controls`):
 
-- **Keep mutable working state in server-backed state or tables**: store editable domain models in `useCanvasState` / `useSharedMap` / `/shared/...` (declared in `contract.state`) or `Database` tables (`create_table` / `mutate_table`). Agents can then batch-read and mutate the app via `get_canvas_state` / `set_canvas_state` / `mutate_table` with zero browsers open, and any open browser updates live.
+- **Keep mutable working state in server-backed state or tables**: store editable domain models in `useCanvasState` / `useSharedMap` / `/shared/...` (declared in `contract.state`) or `Database` tables (`create_table` / `mutate_table`), and calculations in a `Sheet` (`create_sheet` / `edit_sheet` / `read_sheet`). Agents can then batch-read and mutate the app via `get_canvas_state` / `set_canvas_state` / `mutate_table` with zero browsers open, and any open browser updates live.
 - **Put durable backend writes in `create_tool`, not React `onClick` `fetchData`**: a `fetchData(..., { method: "POST" })` handler inside a component only runs when a human clicks in an open browser (`validate_canvas` warns with `component_browser_only_write`). Wrapping save, publish, sync, or close writes in `create_tool` (see build-tools) lets UI buttons (`callTool` / `canvas.tools.<name>()`) and headless MCP agents (`call_tool`) execute the exact same server-side transaction.
 
 ## Several nodes, one contract

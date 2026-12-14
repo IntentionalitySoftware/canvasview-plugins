@@ -2,7 +2,7 @@
 
 # CanvasView kit reference
 
-Plugin version 0.64.0. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), `@canvasview/kit` building blocks and hooks for Tier 2 TSX components, and how canvases are laid out.
+Plugin version 0.65.0. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), `@canvasview/kit` building blocks and hooks for Tier 2 TSX components, and how canvases are laid out.
 
 ## Components
 
@@ -16,10 +16,10 @@ Tier 1 declarative authoring (default): a declarative node renders a json-render
 
 Inspect specific component, action, or hook prop schemas in ~1–3 KB with `read_kit({ names: [...] })` or `search({ domain: "kit", query: "..." })`; `get_kit_reference` returns a compact catalog overview (pass `full: true` only when the entire catalog dump is required).
 
-- `ui` (69 components):
+- `ui` (70 components):
   - `@json-render/shadcn` primitives (36): `Card`, `Stack`, `Grid`, `Separator`, `Tabs`, `Accordion`, `Collapsible`, `Dialog`, `Drawer`, `Carousel`, `Table`, `Heading`, `Text`, `Image`, `Avatar`, `Badge`, `Alert`, `Progress`, `Skeleton`, `Spinner`, `Tooltip`, `Popover`, `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `Slider`, `Button`, `Link`, `DropdownMenu`, `Toggle`, `ToggleGroup`, `ButtonGroup`, `Pagination`
   - CanvasView multiplayer & file blocks (25): `Note`, `RecordDetail`, `DataTable`, `MetricTiles`, `Chart`, `Timeline`, `Comparison`, `DocumentViewer`, `Decision`, `Approval`, `Calculator`, `Poll`, `RankedVote`, `Board`, `Checklist`, `StatusList`, `Conversation`, `PersonPicker`, `PersonChip`, `Image`, `Video`, `Audio`, `FileCard`, `Pdf`, `CanvasLink`
-  - Canvas Apps (4): `Database`, `Document`, `Embed`, `Viz`
+  - Canvas Apps (5): `Database`, `Document`, `Sheet`, `Embed`, `Viz`
   - Embeddable medium blocks (3): `Scene3D`, `Graphic`, `PdfPreview`
 - `ui` actions (14): built-in (4): `setState`, `pushState`, `removeState`, `validateForm`; CanvasView (10): `stateWrite`, `draftAnswer`, `requestSubmit`, `sendMessage`, `fetchData`, `callTool`, `openInstance`, `openCanvas`, `navigate`, `addFile`.
 - `3d` (45 components): `Box`, `Sphere`, `Cylinder`, `Cone`, `Torus`, `Plane`, `Capsule`, `AmbientLight`, `DirectionalLight`, `PointLight`, `SpotLight`, `Group`, `Model`, `Environment`, `Fog`, `GridHelper`, `Text3D`, `ExtrudedText`, `Sparkles`, `Stars`, `Sky`, `Cloud`, `GlassSphere`, `GlassBox`, `DistortSphere`, `TorusKnot`, `RoundedBox`, `ContactShadows`, `Float`, `ReflectorPlane`, `Backdrop`, `MeshPortalMaterial`, `HtmlLabel`, `EffectComposer`, `Bloom`, `Glitch`, `Vignette`, `WarpTunnel`, `Spin`, `Orbit`, `Pulse`, `CameraShake`, `PerspectiveCamera`, `OrbitControls`, `GaussianSplat`.
@@ -118,6 +118,7 @@ Nodes are placed automatically: flow (top to bottom along edges) when the canvas
 
 - [`Database`](#database)
 - [`Document`](#document)
+- [`Sheet`](#sheet)
 - [`Embed`](#embed)
 - [`Viz`](#viz)
 
@@ -150,6 +151,17 @@ Multiplayer collaborative rich-text document editor (headless TipTap + Yjs) with
 | `height` | number | no |  |
 | `readOnly` | boolean | no |  |
 | `compact` | boolean | no |  |
+
+### Sheet
+
+Multiplayer formula sheet (spreadsheet) for calculations: models, budgets, forecasts and pricing, with live cell formulas, cross-references and per-cell errors such as #DIV/0!. Every value comes from the sheet engine and updates live for everyone. Create and fill it with create_sheet and edit_sheet, then show it with { sheet: sheetId }. Use Database for records instead.
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `sheet` | string | yes |  |
+| `title` | string | no |  |
+| `height` | number | no |  |
+| `readOnly` | boolean | no |  |
 
 ### Embed
 

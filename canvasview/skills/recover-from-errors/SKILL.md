@@ -116,6 +116,8 @@ A limit refusal stored nothing, and nothing is ever removed to make room.
 | `file_not_found`, `file_unavailable` | The canvas has no such placed file, or its contents are no longer stored | Use an ID from `list_canvas_files`; a file whose contents are gone must be attached and placed again |
 | `invalid_payload`, `type_not_declared` | A component sent a payload that does not fit, or a type its node does not declare | Fix the component or the node's `messages` with `patch_canvas` |
 
+**Sheets.** `sheet_unavailable`: the engine did not answer or an earlier edit is still landing; resend the same call in a few seconds (an `edit_sheet` that answered `{ pending: true }` is kept and applied once, so do not resend it). `sheet_not_found`: call `list_sheets`. `sheet_exists`/`sheet_limit`: pass `replace: true`, or drop one of the 20. `sheet_reference`: use A1 refs (`B2`, `'Sheet1'!A1:C10`). `sheet_edit_invalid`: one cell per edit, typed as a person would. `sheet_too_large`: split the call (500 edits, 10,000 cells, 1 MiB). `#DIV/0!` and the like are cell values, not errors.
+
 ## Workspaces
 
 - `not_in_workspace`: your key's person is not in the `workspace` you named. Call `list_workspaces`
