@@ -2,7 +2,7 @@
 
 # CanvasView kit reference
 
-Plugin version 0.66.0. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), `@canvasview/kit` building blocks and hooks for Tier 2 TSX components, and how canvases are laid out.
+Plugin version 0.67.0. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), `@canvasview/kit` building blocks and hooks for Tier 2 TSX components, and how canvases are laid out.
 
 ## Components
 
@@ -154,7 +154,7 @@ Multiplayer collaborative rich-text document editor (headless TipTap + Yjs) with
 
 ### Sheet
 
-Multiplayer formula sheet (spreadsheet) for calculations: models, budgets, forecasts and pricing, with live cell formulas, cross-references and per-cell errors such as #DIV/0!. Every value comes from the sheet engine and updates live for everyone. Create and fill it with create_sheet and edit_sheet, then show it with { sheet: sheetId }. Use Database for records instead.
+Multiplayer formula sheet (spreadsheet) for calculations: models, budgets, forecasts and pricing, with live cell formulas, cross-references and per-cell errors such as #DIV/0!. Number formats, tabs, row and column inserts, undo and version history; every value comes from the sheet engine. Fill it with create_sheet and edit_sheet, show it with { sheet: sheetId }. Use Database for records instead.
 
 | Prop | Type | Required | Description |
 | --- | --- | --- | --- |
