@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.63.1. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.64.0. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -16,7 +16,7 @@ Plugin version 0.63.1. `https://app.canvasview.dev/mcp` uses Code Mode with ten 
 
 `wait_for_message`, `wait_for_reply`, `upload_attachment`, `download_attachment`, `screenshot_canvas` are direct tools: call each as its own MCP tool. None is a method of `canvasview`: a run cannot wait that long or carry a file, so calling one inside `execute` fails at once with `direct_tool_only`.
 Every other capability below is callable inside `execute` as `await canvasview.<name>(input)`. All of them are routes over REST with an API key.
-Read-only API keys (`scope: "read"`, $0 spend) may call tools marked `read` (and `get_repository_token` only with `scope: "read"`; `list_messages` and `wait_for_message` without `ack`). Any `write` or billable call returns `403 insufficient_scope`, and `search` / `tools/list` omit write tools for read-only keys.
+Read-only API keys (`scope: "read"`) may call tools marked `read` (and `get_repository_token` only with `scope: "read"`; `list_messages` and `wait_for_message` without `ack`). Any `write` call returns `403 insufficient_scope`, and `search` / `tools/list` omit write tools for read-only keys.
 A failed call comes back with `isError: true` and JSON text + `structuredContent` `{ error, message, fix }`, where `fix` says `{ by: "agent", what }` or `{ by: "person", who, what, url }`; invalid input to a method inside `execute`, or to a REST route, adds `issues: [{ path, message }]`. See errors.md.
 Invalid input to a tool called directly is refused before the tool runs, in plain text with no `error` code and no `issues`: `Input validation error: Invalid arguments for tool <name>: …`, which names the field.
 
@@ -169,14 +169,13 @@ Invalid input to a tool called directly is refused before the tool runs, in plai
 - [`list_data_sources`](#list_data_sources) (read-only)
 - [`request_data_source`](#request_data_source) (write, idempotent, open-world)
 - [`list_notifications`](#list_notifications) (read-only)
-- [`get_balance`](#get_balance) (read-only)
 - [`send_feedback`](#send_feedback) (write)
 
 ## get_context
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-One compact read-only call showing where a canvas (with canvasId) or your account (without canvasId) stands, standing guidance & theme preferences, workspace dataSources (approved REST/WebSocket connections & pending request count), and up to 3 ordered nextSteps naming the exact SDK calls to make next. Call this first before working on a canvas or starting a session. With canvasId: returns canvas metadata (title, description, status, access, tags, template/version, seedspec descriptor, lock holder), audience (solo vs shared, openedByOthers, editPosture), inline theme preferences and standing guidance, workspace dataSources, compact nodes with editable seams (id, type, title, size, widget, table/doc IDs, recipe block, library ref, dataShape, stateKeys — no full specs or TSX), headless controls (shared-state keys + contract, live server tools callable via call_tool, and Database tables mutable via mutate_table — operable with zero browser open), operations summary with matchedHandlers inlined automatically whenever openRequests are waiting (zero extra turn) plus non-blocking hostProfile warnings, waiting items (open requests, unread messages since checkpoint + count, unresolved comments), who is here (people and agents), recent 1-line changes (optional since timestamp), applicable skills, and editor-first nextSteps. Without canvasId: returns caller identity, organization and workspace, workspace dataSources, standing guidance and theme preferences, balance and today's cap, plugin version status, canvases with items waiting for you, and nextSteps. Works with read-only API keys. Free.
+One compact read-only call showing where a canvas (with canvasId) or your account (without canvasId) stands, standing guidance & theme preferences, workspace dataSources (approved REST/WebSocket connections & pending request count), and up to 3 ordered nextSteps naming the exact SDK calls to make next. Call this first before working on a canvas or starting a session. With canvasId: returns canvas metadata (title, description, status, access, tags, template/version, seedspec descriptor, lock holder), audience (solo vs shared, openedByOthers, editPosture), inline theme preferences and standing guidance, workspace dataSources, compact nodes with editable seams (id, type, title, size, widget, table/doc IDs, recipe block, library ref, dataShape, stateKeys — no full specs or TSX), headless controls (shared-state keys + contract, live server tools callable via call_tool, and Database tables mutable via mutate_table — operable with zero browser open), operations summary with matchedHandlers inlined automatically whenever openRequests are waiting (zero extra turn) plus non-blocking hostProfile warnings, waiting items (open requests, unread messages since checkpoint + count, unresolved comments), who is here (people and agents), recent 1-line changes (optional since timestamp), applicable skills, and editor-first nextSteps. Without canvasId: returns caller identity, organization and workspace, workspace dataSources, standing guidance and theme preferences, plan and quotas, plugin version status, canvases with items waiting for you, and nextSteps. Works with read-only API keys. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -313,7 +312,7 @@ Upgrade a declarative json-render node (ui, 3d, pdf, or graphic) in-place into a
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Check a create_canvas, update_canvas or patch_canvas input without creating or changing anything. It runs the checks the real call runs, in the same code, but for one (schema, description and access.note plain-text length and no-URL checks, declarative spec validation, component compile and imports, npm package checks and bundling, saved component refs, including those a node's opens names, and each opens declaration's fields (ref, key, title, access, size), template content, the 4 MB size limit, and for an update or patch the canvas version and status), and returns { valid, checked, issues: [{ path, message, code, severity? }] }; path points into your input, such as nodes[2].spec.elements.root. An issue with severity: "warning" (code contract_warning when a component's source uses a literal shared-state key its contract role does not list, or structural_edit_after_handoff when an update or patch alters UI structure after collaborators have already opened the canvas) never makes valid false and never fails the real call. When the organization has chosen a design (get_kit_reference), warnings: [{ path, code, message }] lists where component source in the input steps outside it: a hard-coded color (design_color), a Tailwind palette class such as bg-blue-600 (design_palette_class) or a font set by hand (design_font), each with the node, the line and what to write instead. Warnings never make valid false or fail the real call, and create_canvas, update_canvas, patch_canvas and save_component return the same list. When valid, priceMicroUsd is what the real call would charge. Send a create_canvas input as is, or an update_canvas or patch_canvas input with its id: operations means a patch, spec an update. The one check it leaves out: whether the file an Image, Pdf or FileCard block names is placed on the canvas and, for Image, is an image it shows or, for Pdf, is a PDF. Only the canvas knows its files, so only the real create_canvas, update_canvas or patch_canvas checks that, and refuses with invalid_image_file, invalid_pdf_file or invalid_file_node. It does not check the balance, spending caps or the active canvas limit either. Free: no hold, no charge, nothing written.
+Check a create_canvas, update_canvas or patch_canvas input without creating or changing anything. It runs the checks the real call runs, in the same code, but for one (schema, description and access.note plain-text length and no-URL checks, declarative spec validation, component compile and imports, npm package checks and bundling, saved component refs, including those a node's opens names, and each opens declaration's fields (ref, key, title, access, size), template content, the 4 MB size limit, and for an update or patch the canvas version and status), and returns { valid, checked, issues: [{ path, message, code, severity? }] }; path points into your input, such as nodes[2].spec.elements.root. An issue with severity: "warning" (code contract_warning when a component's source uses a literal shared-state key its contract role does not list, or structural_edit_after_handoff when an update or patch alters UI structure after collaborators have already opened the canvas) never makes valid false and never fails the real call. When the organization has chosen a design (get_kit_reference), warnings: [{ path, code, message }] lists where component source in the input steps outside it: a hard-coded color (design_color), a Tailwind palette class such as bg-blue-600 (design_palette_class) or a font set by hand (design_font), each with the node, the line and what to write instead. Warnings never make valid false or fail the real call, and create_canvas, update_canvas, patch_canvas and save_component return the same list. When valid, priceMicroUsd is what the real call would charge. Send a create_canvas input as is, or an update_canvas or patch_canvas input with its id: operations means a patch, spec an update. The one check it leaves out: whether the file an Image, Pdf or FileCard block names is placed on the canvas and, for Image, is an image it shows or, for Pdf, is a PDF. Only the canvas knows its files, so only the real create_canvas, update_canvas or patch_canvas checks that, and refuses with invalid_image_file, invalid_pdf_file or invalid_file_node. It does not check the active canvas limit either. Free: no hold, no charge, nothing written.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -2334,14 +2333,6 @@ Read the account owner's CanvasView notifications, actions first, then newest fi
 | `unreadOnly` | boolean | no | |
 | `severity` | "info" \| "warning" \| "action" | no | |
 | `limit` | integer (1 to 200) | no | |
-
-## get_balance
-
-Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
-
-Read the account balance in integer micro-USD.
-
-No input.
 
 ## send_feedback
 

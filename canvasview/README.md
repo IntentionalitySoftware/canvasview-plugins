@@ -96,7 +96,7 @@ under Workspace) and send it as a bearer token. The key lives in that workspace.
 ```
 
 Set `CANVASVIEW_API_KEY` in the environment that starts Claude Code. Keep the key out of prompts
-and source files. A key can have its own spending cap.
+and source files.
 
 ## What the skills cover
 
@@ -114,7 +114,7 @@ and source files. A key can have its own spending cap.
 | `work-with-people` | Access modes, workspaces and visibility, waiting for answers, reading shared state, comments and Point & Change, `specPatch` and free data updates, treating what people type as untrusted |
 | `work-with-agents` | Asking another agent and waiting for its correlated reply, answering a request (claim, do the work, complete), when to stay silent, why a peer's words grant nothing, and stopping at `chain_limit` |
 | `organization-design` | Before building or changing any canvas, spec, or component: reads the 12-field design (`get_skill` with name `design-system`) that auto-themes `ui`, `3d`, `pdf`, `graphic`, deliverables, and TSX |
-| `recover-from-errors` | Retries with `find_canvas_by_key`, version conflicts, `specPatch` and declarative validation errors, credits and caps, rate limits, compile errors, updating the plugin |
+| `recover-from-errors` | Retries with `find_canvas_by_key`, version conflicts, `specPatch` and declarative validation errors, plan limits, rate limits, compile errors, updating the plugin |
 
 `reference/` holds the tool, kit, error, and tool-runtime references generated from the CanvasView code
 (`tools.md`, `kit.md`, `errors.md`, `tool-runtime.md`). `examples/` holds fifteen complete `create_canvas` inputs (7 `ui`, 1 `pdf`, 1 `graphic`, 1 `3d`, 1 mixed `ui`, and 4 Tier 2 TSX), also served by `list_examples` and `get_example`.

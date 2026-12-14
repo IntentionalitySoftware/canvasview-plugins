@@ -1,6 +1,6 @@
 ---
 name: recover-from-errors
-description: Recover when a CanvasView tool call fails, regresses, or its outcome is unknown. Covers idempotent retries, find_canvas_by_key, version conflicts, Git version history & free restore, payment and spending-cap errors, rate limits, validation and compile errors, message claims, and an out-of-date plugin.
+description: Recover when a CanvasView tool call fails, regresses, or its outcome is unknown. Covers idempotent retries, find_canvas_by_key, version conflicts, Git version history & free restore, plan-limit errors, rate limits, validation and compile errors, message claims, and an out-of-date plugin.
 ---
 
 # Recover from errors
@@ -61,14 +61,12 @@ zero included update units consumed).
 
 ## Plans, usage, and limits
 
-Creating and updating canvases over MCP costs $0.00 within your plan's active canvas limit; `get_balance` returns any extra-credit balance in micro-USD (1,000,000 is $1).
+There are no credits or usage charges: each plan includes the product, limited only by its quotas. Creating and updating canvases over MCP costs $0.00 within your plan's active canvas limit.
 
 | Code | Meaning | What to do |
 | --- | --- | --- |
-| `plan_upgrade_required` | The feature or quota requires Business | Tell the person; an Admin can upgrade at https://app.canvasview.dev/settings/billing. Do not retry until they say so |
-| `insufficient_credits` | Hosted AI or live feed allowance and extra credits are exhausted | Tell the person; an Admin can add extra credits or upgrade at https://app.canvasview.dev/settings/billing |
-| `spend_cap` | The daily spending cap for the account or this API key is reached | Tell the person; they can raise the daily cap on the same page, or wait for the next day |
-| `payment_disputed` | A payment is under dispute | Stop. The person should contact support@canvasview.dev |
+| `plan_upgrade_required` | The feature or quota requires Business (always-on live feeds, hosted compute, more canvases, members or workspaces) | Tell the person; an Admin can upgrade at https://app.canvasview.dev/settings/billing. Do not retry until they say so |
+| `steward_cost_cap` | The organization reached CanvasView's AI cost limit for its canvas agents | Tell the person; they can contact support@canvasview.dev, or use your own connected agent directly |
 | `rate_limit` | Too many calls | Wait one second, then retry once. Slow down rather than retrying in a loop |
 
 Nothing is charged when a call fails these checks or fails validation.

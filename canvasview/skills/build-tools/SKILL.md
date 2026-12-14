@@ -90,7 +90,7 @@ export default async function(_input, context) {
 
 ## Built-in platform Modal compute (`run_sandbox`, `start_media_job`, and `modal: true`)
 
-Hosted Modal compute may consume organization credits. Chat-only MCP clients without local shell/filesystem use these tools directly; coding agents with local compute may choose local or hosted execution:
+Hosted Modal compute needs the Business plan (Team gets `402 plan_upgrade_required`). Chat-only MCP clients without local shell/filesystem use these tools directly; coding agents with local compute may choose local or hosted execution:
 
 - **One-off agent runs**: call `run_sandbox` (`<12s` Python/Node/FFmpeg) or `start_media_job` (`kind: "render" | "audio" | "sandbox"`) + `poll_media_job` (1080p30 L4 GPU HyperFrames renders and `-16 LUFS` ducked audio) to auto-place `.mp4`/`.webp`/`.png`/`.mp3` files onto the canvas as `placedFiles`.
 - **UI-callable compute tools (`modal: true` on `create_tool`)**: call `context.modal.sandbox(...)` (`<9s`) or `context.modal.spawnJob(...)` + `context.modal.pollJob(jobId)` with no `dataSources` approval (record gate cases with `source: "modal"`).
