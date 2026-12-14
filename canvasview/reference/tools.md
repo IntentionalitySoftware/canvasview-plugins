@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.67.0. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.67.1. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -639,7 +639,7 @@ Set a canvas's expiry to expiresInHours from now (1 to 2160, 90 days), or pass n
 
 Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=true`, `idempotentHint=true`, `openWorldHint=false`.
 
-Delete a canvas permanently, at once: its content, answers and shared state are erased, open viewers are disconnected and the link stops working. It cannot be undone. Ask the person before deleting. Free. Only a manager's key can delete a canvas (its owner's, a Lead's of its workspace, an Admin's); another member's key gets 403.
+Immediately erase the canvas and shared state, disconnect viewers and disable the link. Conversation members retain read access to messages, comments, answers and attachments. It cannot be undone. Ask the person before deleting. Free. Only a manager's key can delete a canvas (its owner's, a Lead's of its workspace, an Admin's); another member's key gets 403.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
