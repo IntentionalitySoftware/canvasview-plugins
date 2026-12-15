@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.69.0. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.69.1. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -248,7 +248,7 @@ Plugin version 0.69.0. A failed MCP tool call returns `isError: true` with JSON 
 | `sheet_reference` | 400 | That reference does not name cells in this sheet (…). Use A1 notation such as B2 or 'Sheet1'!A1:C10, or a defined name. |
 | `sheet_structure_invalid` | 400 | A row, column, tab, name or format change was refused (…). … |
 | `sheet_too_large` | 413 | This file is … MiB; a sheet imports files of at most … MiB. Split it, or remove columns and rows it does not need, and import again. |
-| `sheet_unavailable` | 503 | Sheets are not available right now. Retry the same call in a few seconds. / An earlier edit to this sheet is still being applied. Retry this edit in a few seconds. / Another edit to this sheet is being applied. Retry this edit in a few seconds. |
+| `sheet_unavailable` | 503 | Sheets are not available right now. Retry the same call in a few seconds. / This sheet is still being copied from the canvas it was duplicated from. Retry the same call in a few seconds. / An earlier edit to this sheet is still being applied. Retry this edit in a few seconds. / Another edit to this sheet is being applied. Retry this edit in a few seconds. |
 | `sign_in_required` | 401 | Sign in to take part in this canvas: to read and write in its conversation, answer or comment. / Sign in to open this canvas. |
 | `sign_in_unavailable` | 503 | Try again in a moment. |
 | `signed_url_expired` | 410 | This signed link has expired or is no longer valid. Ask for a fresh link and try again. |
