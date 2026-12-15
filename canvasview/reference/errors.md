@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.69.6. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.69.7. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -128,7 +128,7 @@ Plugin version 0.69.6. A failed MCP tool call returns `isError: true` with JSON 
 | `invalid_data_request` | 400 | Send a body with POST, PUT, PATCH or DELETE only. |
 | `invalid_data_source_url` | 400 | Remove the query from the base URL. Components add their own. / Use {name} placeholders with letters, digits, hyphens and underscores. / The base URL host must match the sealed URL host. |
 | `invalid_file_node` | 400 | Node …: … |
-| `invalid_formula` | 400 | Formula on column "…" is invalid or references unknown/formula columns. Available input columns: …. |
+| `invalid_formula` | 400 | Formula on column "…": … at position …. Available input columns: …. |
 | `invalid_frame` | 400 | Name a frame on this canvas, or null to take it out of the frame it is in. |
 | `invalid_handoff` | 401 | This one-time opening link has expired or was already used. / This portal access code is no longer active. / This access session was locked or has expired. / This access code no longer grants access to that canvas. / This access session has expired. |
 | `invalid_image_file` | 400 | Node …: … |
@@ -249,6 +249,7 @@ Plugin version 0.69.6. A failed MCP tool call returns `isError: true` with JSON 
 | `sheet_structure_invalid` | 400 | A row, column, tab, name or format change was refused (…). … |
 | `sheet_too_large` | 413 | This file is … MiB; a sheet imports files of at most … MiB. Split it, or remove columns and rows it does not need, and import again. |
 | `sheet_unavailable` | 503 | Sheets are not available right now. Retry the same call in a few seconds. / This sheet is still being copied from the canvas it was duplicated from. Retry the same call in a few seconds. / An earlier edit to this sheet is still being applied. Retry this edit in a few seconds. / Another edit to this sheet is being applied. Retry this edit in a few seconds. |
+| `sheets_not_enabled` | 403 | Sheets are not enabled here. Use create_table (Database) for structured records and simple arithmetic. |
 | `sign_in_required` | 401 | Sign in to take part in this canvas: to read and write in its conversation, answer or comment. / Sign in to open this canvas. |
 | `sign_in_unavailable` | 503 | Try again in a moment. |
 | `signed_url_expired` | 410 | This signed link has expired or is no longer valid. Ask for a fresh link and try again. |
