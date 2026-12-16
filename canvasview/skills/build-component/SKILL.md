@@ -131,7 +131,7 @@ Save reusable TSX components via `save_component` (`name` 2–64 lowercase/digit
 
 ## Review use
 
-For an existing canvas, managers can call `read_canvas_engagement({ canvas })` and `list_canvas_engagement_events({ canvas, node })`. Check the version and sample coverage. Missing samples say nothing about demand. Lots of inputs can mean exploration or friction. Confirm with the person before redesigning.
+For an existing canvas, managers can call `read_canvas_engagement({ canvas })` and `list_canvas_engagement_events({ canvas, node })`. Use `read_canvas_usage({ canvas, groupBy: "version" })` to compare visits and interactions across revisions. Check the version and sample coverage. Missing samples say nothing about demand. Lots of inputs can mean exploration or friction. Confirm with the person before redesigning.
 
 ## Common mistakes
 

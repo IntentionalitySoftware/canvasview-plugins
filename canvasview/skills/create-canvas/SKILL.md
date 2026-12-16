@@ -99,7 +99,7 @@ Every `field` prop (or `draftAnswer` action `params.field`) must exist in `answe
 
 ## Learn from use
 
-Before improving a shared canvas or building a similar one, call `read_canvas_engagement({ canvas })` with manager access. Compare the intended outcome with answers and `read_canvas_activity`. Separate recorded changes from opt-in observations. Offer a measurable experiment before changing a working canvas.
+Before improving a shared canvas or building a similar one, call `read_canvas_engagement({ canvas })` with manager access. Compare the intended outcome with answers and `read_canvas_activity`. Use `read_canvas_usage({ canvas, groupBy: "person" })` for repeat visits. Group by `day` or `version` for trends. Separate recorded changes from opt-in observations. Never infer a visit count from connections or state writes. Offer a measurable experiment before changing a working canvas.
 
 ## Common mistakes
 
