@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.69.10. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.69.11. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ Plugin version 0.69.10. A failed MCP tool call returns `isError: true` with JSON
 | `component_data_invalid` | 400 | …: …: … |
 | `component_exists` | 409 | The workspace … already has a saved component named …. Delete or rename it there before copying this one. |
 | `component_limit` | 409 | This library holds … components. Delete one with delete_component before saving another. |
-| `component_not_found` | 404, 400 | No saved component is named …. Use search_components to find one. / No saved component matches …. Use search_components to find one, or send source. / …: supply source, or ref naming a saved component. |
+| `component_not_found` | 404, 400 | No saved component is named …. Use search_components to find one. / No saved component matches …. Use search_components to find one, or send source. / No renderable blocks remain for template …: missing component(s) …. / …: supply source, or ref naming a saved component. |
 | `component_schema_invalid` | 400 |  |
 | `component_version_not_found` | 404 | Saved library item … has no version …. / Saved library item … has no version … (node …). |
 | `components_required` | 400 | Send the compiled component for every component node. / Send the compiled component for every declaration in opens that carries source. / Send the compiled component for each component node this patch adds or changes. / Send the compiled component for each declaration in opens this patch adds or changes. |
