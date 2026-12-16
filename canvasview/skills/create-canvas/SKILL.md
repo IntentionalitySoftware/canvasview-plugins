@@ -32,7 +32,7 @@ CanvasView gives you two complementary ways to build nodes—mix them freely on 
 
 | Medium | Catalog & Role |
 | --- | --- |
-| `ui` (69 + 14 actions) | 36 shadcn primitives + 24 CanvasView blocks (`Note`, `RecordDetail`, `DataTable`, `Chart`, `MetricTiles`, `Comparison`, `DocumentViewer`, `Timeline`, `Conversation`, `StatusList`, `Decision`, `Approval`, `Calculator`, `Poll`, `RankedVote`, `Board`, `Checklist`, `PersonPicker`, `PersonChip`, `Image`, `Video`, `Audio`, `FileCard`, `Pdf`, `CanvasLink`) + 5 Canvas Apps (`Database`, `Sheet`, `Document`, `Embed`, `Viz`) + 3 embeddables (`Scene3D`, `Graphic`, `PdfPreview`) + 2 expressive (`Box`, `Svg`). Actions: `setState`, `pushState`, `removeState`, `validateForm`, `stateWrite`, `draftAnswer`, `requestSubmit`, `sendMessage`, `fetchData`, `callTool`, `openInstance`, `openCanvas`, `navigate`, `addFile`. |
+| `ui` | 36 shadcn primitives + 25 CanvasView blocks (`Note`, `RecordDetail`, `DataTable`, `Chart`, `MetricTiles`, `Comparison`, `DocumentViewer`, `Timeline`, `Conversation`, `StatusList`, `Decision`, `Approval`, `Calculator`, `Poll`, `RankedVote`, `Board`, `Checklist`, `PersonPicker`, `PersonChip`, `Image`, `Video`, `Audio`, `FileCard`, `Pdf`, `CanvasLink`) + 5 Canvas Apps (`Database`, `Sheet`, `Document`, `Embed`, `Viz`) + 3 embeddables (`Scene3D`, `Graphic`, `PdfPreview`) + 2 expressive (`Box`, `Svg`). Actions: `setState`, `pushState`, `removeState`, `validateForm`, `stateWrite`, `draftAnswer`, `requestSubmit`, `sendMessage`, `fetchData`, `callTool`, `openInstance`, `openCanvas`, `focusItem`, `placeComponent`, `navigate`, `addFile`. |
 | `3d` (45) | Interactive WebGL scenes (`Scene3D` when embedded in `ui`), with high-res PNG snapshot download. |
 | `pdf` (14) | Page-by-page PDF rendered in-browser (`PdfPreview` when embedded in `ui`), with `.pdf` download and page comments. |
 | `graphic` (9) | Crisp Satori vector/raster graphics (`Graphic` when embedded in `ui`), with `.svg` and `.png` downloads. |
@@ -48,6 +48,8 @@ CanvasView gives you two complementary ways to build nodes—mix them freely on 
 - **Semantic zoom (`scale` and `compact`)**. At the default `scale: 1`, nodes keep their full content at every camera zoom. To make a smaller tile, set `scale` from `0.2` to below `1`. Its footprint is `size * scale`. Only these tiles switch views based on `viewportZoom * scale`. Full starts at `0.35`, Compact at `0.2`, and Far below `0.2`. An optional declarative `ui` spec in `compact` shares the node's data and state. It is interactive in Compact and view-only in Far. Without it, both show a click-to-zoom placeholder.
 
 Give every node a reader-facing `title` (1–120 chars). Inspect specific block, action, or hook props in ~1–3 KB with `read_kit` (`{ names: ["Database", "Chart"] }`), or read only the nodes you are editing with `get_canvas` (`{ id, nodes: ["..."] }`). Full catalog props are in [kit.md](../../reference/kit.md) (also returned by `get_kit_reference`); tool inputs are in [tools.md](../../reference/tools.md).
+
+Dock a titled `ui` node with `placement: "sidebar"`; `placement: null` undocks it. Read `/board/items` and local `/board/selected`. Use `focusItem` or `placeComponent` alone on `Button` `on.press`; see `read_kit`.
 
 ## 4. Wire answers correctly
 

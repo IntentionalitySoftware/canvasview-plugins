@@ -99,6 +99,7 @@ Give each block **one** of: `medium` + `spec` (`"ui"`, `"3d"`, `"pdf"`, or `"gra
 | `repeat` | `{ min, max, key }`: one node per item (`key` identifies items). |
 | `optional`, `tracks` | `optional`: omit when empty. `tracks`: receives tracked block's items in `data.items` with `nodeId`. |
 | `title`, `titleField`, `height` | Node title (fixed or from content field) and initial height reservation. |
+| `placement` | `"sidebar"` docks a `medium: "ui"` block in the left drawer, in block order. Omit it for the board. |
 | `opens`, `messages` | Valid on `ui` declarative blocks or TSX component blocks only. |
 | `packages`, `routes`, `uses` | **TSX component blocks only** (`medium`/`spec` blocks refuse these). |
 
@@ -106,7 +107,7 @@ Give each block **one** of: `medium` + `spec` (`"ui"`, `"3d"`, `"pdf"`, or `"gra
 
 Never hardcode colors, fonts, corners, or spacing—set `design`: `emphasis` (`statement`, `primary`, `supporting`, `quiet`) and `surface` (`default`, `muted`, `accent`). Declarative blocks auto-inherit both Organization Design tokens and block roles; TSX components use `bg-block`, `text-block`, `text-block-muted`, `text-block-heading`, and the `block` prop.
 
-Arrange with `{ "row": [...] }`, `{ "stack": [...] }`, and `{ "grid": "<repeating>", "columns": 2 }` (every block named once; repeating blocks inside a stack or grid).
+Arrange with `{ "row": [...] }`, `{ "stack": [...] }`, and `{ "grid": "<repeating>", "columns": 2 }` (name each board block once; leave sidebar blocks out; repeating blocks inside a stack or grid).
 
 ## After saving & common mistakes
 
