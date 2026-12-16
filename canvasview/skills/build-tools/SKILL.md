@@ -14,16 +14,38 @@ A tool is server-side code attached to a canvas. Both **UI buttons and component
 | Shared editable state across viewers and headless agents | `useSharedState` / `useCanvasState` / `useSharedMap` |
 | **Button → external REST `POST`/`PUT`/`PATCH`/`DELETE` endpoint**, server-side validation/writes on `Database` tables or placed files, persistent storage, or **poll / WebSocket stream** callable from UI **and** `call_tool` | Workspace Connection (`request_data_source`) and/or `tables` / `files` + `create_tool` |
 
+## Validate a shared-state snapshot
+
+Inside a tool, **`context.state` is write-only**: use `context.state.set(localKey, value)` for declared `writes`. There is no `context.state.get`. Have the caller read shared values (`useSharedState` in TSX or `get_canvas_state` over MCP) and pass a snapshot validated by `inputSchema`. Validation checks shape, not truth. For authoritative server reads, declare `tables: { runs: "read" }` and query `await context.tables.runs.query({})` instead. `context.storage` is private to the tool.
+
+`inputSchema` and `outputSchema` each describe an object. Top-level fields can be scalars (`string`, `number`, `integer`, `boolean`, optionally with `enum`), flat objects of scalars, or arrays whose `items` declare a scalar or a flat object with explicit `properties`. Instead of nesting `reasons: string[]` inside a row, use a separate top-level array of `{ run, reason }` rows.
+
+Test with `dryRun: true`. Even if `execute` returns `ok: true`, check `result.passed`. Fix `result.issues` and rerun until it passes, then submit the same definition without `dryRun` to publish.
+
+```js
+const row = { type: "object", properties: { run: { type: "string" }, held: { type: "boolean" } }, required: ["run", "held"] };
+const schema = { type: "object", properties: { runs: { type: "array", items: row } }, required: ["runs"] };
+const result = await canvasview.create_tool({
+  id: "<canvas id>", name: "held_runs", description: "Filter a snapshot to held runs.", dryRun: true,
+  source: "export default async function({ runs }) { return { runs: runs.filter(r => r.held) }; }",
+  inputSchema: schema, outputSchema: schema,
+  cases: [{ name: "only held", input: { runs: [{ run: "A", held: true }, { run: "B", held: false }] },
+    expect: { output: { runs: [{ run: "A", held: true }] } } }]
+});
+return result;
+```
+
 ## Wire a button to an external REST endpoint (4 steps)
 
 1. **Check or request the workspace Connection:** call `list_data_sources`. If missing (or missing a write method like `POST`), call `request_data_source` with `name`, `baseUrl` (`https://...`), `methods: ["POST"]`, optional `pathPrefix`, `secretHeaders` / `secretQueryParams` / `secretPathParams` (names only—never values) or `urlSealed: true`, and `reason`. On MCP App hosts, call top-level `open_connection_card({ requestId, workspace })` right after so the Lead sees a live approval card in chat; otherwise share `approveUrl`. Wait for the "data_source.answered" feed notice (or user reply).
 2. **Declare the connection on the canvas:** add `"dataSources": ["crm"]` to `create_canvas` / `update_canvas` / `patch_canvas`.
-3. **Create the server-side tool (`create_tool`):** bind `connections: { "api": "crm" }`, write a default-exported async function, and supply `inputSchema`, `outputSchema`, and at least one recorded case (test with `dryRun: true`, then publish without `dryRun`):
+3. **Create the server-side tool (`create_tool`):** bind `connections: { "api": "crm" }`, write a default-exported async function, and supply `inputSchema`, `outputSchema`, and at least one recorded case. Publish without `dryRun` only after `result.passed` is true:
 
 ```json
 {
   "id": "<canvas id>",
   "name": "send_lead",
+  "dryRun": true,
   "description": "POST a lead record to the approved CRM endpoint.",
   "connections": { "api": "crm" },
   "writes": ["lastSent"],
