@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.69.14. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.69.15. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -780,7 +780,7 @@ Nested fields:
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Read a canvas's canonical SeedSpec 0.5 descriptor, metadata, context module index, and rendered SPEC.md (format: "json" | "markdown" | "descriptor"). Exposed at canvasview://canvases/{id}/spec. Narrowing-only; free.
+Read a canvas's SeedSpec 0.5. Use format: markdown for SPEC.md and context modules. Set includeWorkflowCode explicitly to include workflowFiles or export without them. packageDigest identifies that directory. digest fingerprints SPEC.md. Also available at canvasview://canvases/{id}/spec. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -799,14 +799,14 @@ Update, patch, or clear a canvas's SeedSpec metadata and/or context-modules/. Fr
 | `id` | string matching `^[a-f0-9]{32}$` | yes | |
 | `seedspec` | { domain?, purpose?, audience?, outcome?, voice?, responsibilities?, interactions?, questions?, nodes?, notes?, operations?, workflowIntents?, derivedFrom?, modules? } \| null | no | |
 | `patch` | { domain?, purpose?, audience?, outcome?, voice?, responsibilities?, interactions?, questions?, answerQuestions?, upsertQuestions?, removeQuestionIds?, nodes?, notes?, operations?, workflowIntents?, derivedFrom? } | no | |
-| `upsertModules` | array of { name, kind, description?, locator?, origin?, content } (at most 20 items) | no | |
+| `upsertModules` | array of { id?, appliesTo?, format?, name, kind, description?, locator?, origin?, content } (at most 20 items) | no | |
 | `removeModules` | array of string (1 to 136 characters) (at most 20 items) | no | |
 
 Nested fields:
 
 - `seedspec`: `domain?`: string (1 to 64 characters); `purpose?`: string (1 to 500 characters); `audience?`: string (1 to 500 characters); `outcome?`: string (1 to 500 characters); `voice?`: string (1 to 500 characters); `responsibilities?`: array of object (at most 20 items); `interactions?`: array of object (at most 20 items); `questions?`: array of object (at most 12 items); `nodes?`: record of object; `notes?`: string (1 to 4000 characters); `operations?`: { requiredCapabilities?, intake?, handlers?, skill? }; `workflowIntents?`: record of object; `derivedFrom?`: { id, version?, digest?, name?, source? } | null; `modules?`: array of object (at most 20 items)
 - `patch`: `domain?`: string (1 to 64 characters) | null; `purpose?`: string (1 to 500 characters) | null; `audience?`: string (1 to 500 characters) | null; `outcome?`: string (1 to 500 characters) | null; `voice?`: string (1 to 500 characters) | null; `responsibilities?`: array of object (at most 20 items) | null; `interactions?`: array of object (at most 20 items) | null; `questions?`: array of object (at most 12 items) | null; `answerQuestions?`: record of (string (at most 500 characters) | null); `upsertQuestions?`: array of object (at most 12 items); `removeQuestionIds?`: array of string matching `^[a-z0-9][a-z0-9_-]{0,63}$` (at most 12 items); `nodes?`: record of (object | null) | null; `notes?`: string (1 to 4000 characters) | null; `operations?`: { requiredCapabilities?, intake?, handlers?, skill? } | null; `workflowIntents?`: record of object | null; `derivedFrom?`: { id, version?, digest?, name?, source? } | null
-- `upsertModules`: `name`: string (1 to 136 characters); `kind`: "skill" | "policy" | "evaluation" | "reference" | "profile" | "workflow_intent"; `description?`: string (at most 400 characters); `locator?`: string (at most 152 characters); `origin?`: "upstream" | "local"; `content`: string (at least 1 character)
+- `upsertModules`: `id?`: string matching `^[a-z0-9]+(?:[.-][a-z0-9]+(?:-?[a-z0-9]+)*)*$` (at most 160 characters); `appliesTo?`: { stages?, capabilities?, success_criteria? }; `format?`: { id, version?, url? }; `name`: string (1 to 136 characters); `kind`: "behavior" | "intent" | "skill" | "policy" | "evaluation" | "reference" | "profile" | "workflow_intent"; `description?`: string (at most 400 characters); `locator?`: string (at most 152 characters); `origin?`: "upstream" | "local"; `content`: string (at least 1 character)
 
 ## get_canvas_module
 
@@ -2341,7 +2341,7 @@ Save a multi-medium template as a versioned recipe in a workspace's library (wor
 | --- | --- | --- | --- |
 | `name` | string matching `^[a-z][a-z0-9-]{1,63}$` | no | |
 | `recipe` | object | yes | |
-| `modules` | array of { name, kind, description, locator?, content, digest? } (at most 20 items) | no | |
+| `modules` | array of { name, kind, locator?, digest?, id?, appliesTo?, format?, description, content } (at most 20 items) | no | |
 | `note` | string (at most 300 characters) | no | |
 | `sourceCanvasId` | string matching `^[a-f0-9]{32}$` | no | |
 | `captureTools` | boolean | no | |
@@ -2353,7 +2353,7 @@ Save a multi-medium template as a versioned recipe in a workspace's library (wor
 
 Nested fields:
 
-- `modules`: `name`: string (1 to 136 characters); `kind`: "skill" | "policy" | "evaluation" | "reference" | "profile" | "workflow_intent"; `description`: string (1 to 400 characters); `locator?`: string (1 to 200 characters); `content`: string (1 to 65536 characters); `digest?`: string matching `^sha256:[a-f0-9]{64}$`
+- `modules`: `name`: string (1 to 136 characters); `kind`: "behavior" | "intent" | "skill" | "policy" | "evaluation" | "reference" | "profile" | "workflow_intent"; `locator?`: string (1 to 200 characters); `digest?`: string matching `^sha256:[a-f0-9]{64}$`; `id?`: string matching `^[a-z0-9]+(?:[.-][a-z0-9]+(?:-?[a-z0-9]+)*)*$` (at most 160 characters); `appliesTo?`: { stages?, capabilities?, success_criteria? }; `format?`: { id, version?, url? }; `description`: string (1 to 400 characters); `content`: string (1 to 65536 characters)
 
 ## prepare_template
 
