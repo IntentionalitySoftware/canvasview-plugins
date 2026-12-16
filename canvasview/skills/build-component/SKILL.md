@@ -129,6 +129,10 @@ See [contract-app.json](../../examples/contract-app.json) and [files-chart.json]
 
 Save reusable TSX components via `save_component` (`name` 2–64 lowercase/digits/hyphens, searchable `description`, optional Draft-7 `dataSchema` <= 16 KB, `cases` 1–10 named `{ name, data }` payloads <= 64 KB, `exampleData` <= 16 KB, `packages`, `routes`, and `note`) or promote an existing canvas node with `save_from_canvas` (automatically capturing `packages` and `routes`). Every save increments a monotonic `version`; reuse the latest with `{ kind: "component", ref: "<name>", data }` (or pin `{ ref: "<name>", refVersion: N }`), inspect or restore history with `list_component_versions` / `restore_component_version`, or copy across workspaces via `copy_component`.
 
+## Review use
+
+For an existing canvas, managers can call `read_canvas_engagement({ canvas })` and `list_canvas_engagement_events({ canvas, node })`. Check the version and sample coverage. Missing samples say nothing about demand. Lots of inputs can mean exploration or friction. Confirm with the person before redesigning.
+
 ## Common mistakes
 
 - Hardcoding titles, prose copy, numbers, or dataset rows inside TSX literals without reading `{ data }`: pass them in `node.data` and read `{ data }` so teammates can edit copy for free in **Edit Content** and future refreshes use `patch_canvas` with `data` without recompiling TSX.

@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.69.11. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.69.12. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -31,6 +31,8 @@ Invalid input to a tool called directly is refused before the tool runs, in plai
 - [`change_instances`](#change_instances) (write, destructive)
 - [`get_canvas`](#get_canvas) (read-only)
 - [`get_node_data`](#get_node_data) (read-only)
+- [`read_canvas_engagement`](#read_canvas_engagement) (read-only)
+- [`list_canvas_engagement_events`](#list_canvas_engagement_events) (read-only)
 - [`list_canvas_viewers`](#list_canvas_viewers) (read-only)
 - [`list_canvas_people`](#list_canvas_people) (read-only)
 - [`set_canvas_access`](#set_canvas_access) (write, idempotent)
@@ -433,6 +435,35 @@ Read one node's JSON data payload and the canvas's current version (baseVersion)
 | --- | --- | --- | --- |
 | `id` | string matching `^[a-f0-9]{32}$` | yes | |
 | `nodeId` | string (1 to 64 characters) | yes | |
+
+## read_canvas_engagement
+
+Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
+
+Understand how a canvas is used before suggesting improvements. Managers only. Returns recorded evidence across versions (opens, answers, shared-state key revisions, action outcomes), recentActivity (grouped changes by people and agents on the first page when accessible), separately from opt-in active time, per-node visibility, focus, scroll and input bursts on the current version. since filters only samples. Page nodes with nextOffset as offset. Zero samples means unknown. Use read_canvas_activity for past changes and list_canvas_engagement_events for observed sessions. Free.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `since` | integer (at least 0) | no | |
+| `offset` | integer (at least 0) | no | |
+| `limit` | integer (1 to 50) | no | |
+| `canvas` | string matching `^[a-f0-9]{32}$` | yes | |
+
+## list_canvas_engagement_events
+
+Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
+
+Inspect a canvas's opt-in usage timeline across versions, newest first. Managers only. Returns { windows, next }. Each window covers up to 30 active seconds on one connection, stamped at receipt, with viewer display name and per-node counts. No typed text or values. Filter by session, version, node or since. Pass next as before for older windows. A node filter keeps whole-window activeSeconds. Free.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `since` | integer (at least 0) | no | |
+| `session` | string matching `^[a-f0-9]{16}$` | no | |
+| `node` | string (1 to 64 characters) | no | |
+| `version` | integer (greater than 0) | no | |
+| `before` | integer (greater than 0) | no | |
+| `limit` | integer (1 to 25) | no | |
+| `canvas` | string matching `^[a-f0-9]{32}$` | yes | |
 
 ## list_canvas_viewers
 

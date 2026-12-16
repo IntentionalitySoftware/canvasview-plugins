@@ -97,6 +97,10 @@ Every `field` prop (or `draftAnswer` action `params.field`) must exist in `answe
 - Multi-medium: [board-brief-pdf.json](../../examples/board-brief-pdf.json), [launch-summary-graphic.json](../../examples/launch-summary-graphic.json), [product-stage-3d.json](../../examples/product-stage-3d.json), [multimedium-launch-kit.json](../../examples/multimedium-launch-kit.json)
 - Tier 2 TSX & hybrid apps: [contract-app.json](../../examples/contract-app.json), [files-chart.json](../../examples/files-chart.json), [real-estate-buyer-portal.json](../../examples/real-estate-buyer-portal.json), [prospect-demo-portal.json](../../examples/prospect-demo-portal.json)
 
+## Learn from use
+
+Before improving a shared canvas or building a similar one, call `read_canvas_engagement({ canvas })` with manager access. Compare the intended outcome with answers and `read_canvas_activity`. Separate recorded changes from opt-in observations. Offer a measurable experiment before changing a working canvas.
+
 ## Common mistakes
 
 - Using `kind: "widget"` or `@1` refs (removed), putting `"data"` in `spec.state`, or omitting `field` from `answerSchema`.
