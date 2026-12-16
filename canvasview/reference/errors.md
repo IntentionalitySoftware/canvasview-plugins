@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.69.13. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.69.14. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ Plugin version 0.69.13. A failed MCP tool call returns `isError: true` with JSON
 | `agent_not_connected` | 409 | No agent has connected to this account yet. |
 | `agent_not_found` | 404 | This agent isn't one of yours. Only an agent's own person sets up its wake. / Use an agent ID from list_agents. / This organization has no such agent. |
 | `agent_not_running` | 409 | The canvas's agent changes the canvas only during its own run. / The canvas's agent writes in the conversation only during its own run. / The canvas's agent hands off a fix only during its own run. / The canvas's agent updates the SeedSpec only during its own run. / The canvas's agent updates SeedSpec modules only during its own run. / The canvas's agent reads workspace templates only during its own run. / The canvas's agent proposes templates only during its own run. |
-| `agent_setup_pending` | 403 | Connect your agent, or choose to do it later, before using CanvasView. |
+| `agent_setup_pending` | 403 | Connect your first agent before using CanvasView. |
 | `agent_unavailable` | 503 | The canvas's agent is not available right now. / The canvas's agent is not set up on this deployment. |
 | `agent_unknown` | 503 | Messaging has not registered this key or connection yet. Retry in a few seconds. |
 | `agent_without_person` | 403 | This key acts for nobody in the organization any more. Use a key of your own. |
