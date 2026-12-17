@@ -117,7 +117,7 @@ cancels its open requests. What changed on a canvas is detail, left out unless `
 
 Declarative `ui` blocks (`stateKey`, `stateWrite`, `/shared/...` bindings) and TSX components (`useSharedState`) keep values in the canvas's shared state. Read any time with `get_canvas_state` (value, version, author, timestamp), e.g., checklist progress before submission. Write keys with `set_canvas_state` (up to 20/call) to update open browsers live.
 
-A `Sheet`'s cells are read with `read_sheet` (`display: true` for what people see), not shared state. Before answering "why is this number X?", call `trace_sheet` on the cell and answer from its chain of formulas, values and the tx that set each input. People can undo their own sheet edits and restore earlier versions in the grid; read again rather than assuming your last read is current.
+A `Sheet`'s cells are read with `read_sheet` (`display: true` for what people see), not shared state. Before answering "why is this number X?", read the cell's formula with `read_sheet` and follow its inputs. People can undo their own sheet edits and restore earlier versions in the grid; read again rather than assuming your last read is current.
 
 ## Comments, Point & Change, and change requests
 

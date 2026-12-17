@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.69.19. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.69.20. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -239,10 +239,11 @@ Plugin version 0.69.19. A failed MCP tool call returns `isError: true` with JSON
 | `seedspec_too_large` | 400 | Keep at most … context modules per canvas. / Module "…" exceeds … KB. / Total context modules exceed … KB. |
 | `sheet_changes_unavailable` | 409 | The changes since that version cannot be listed. Read the sheet again. |
 | `sheet_conflict` | 409 | Someone changed this sheet since the version this write was based on. Read it again and decide whether to write again. |
-| `sheet_edit_invalid` | 400 | An edit was refused (…). Write one cell per edit, with input as you would type it in a spreadsheet. |
+| `sheet_edit_dropped` | 503 |  |
+| `sheet_edit_invalid` | 400 | … uses … as an array (in FILTER, SORT, SORTBY or UNIQUE, or in arithmetic or a comparison), which sheets cannot evaluate over a whole column or row yet. Nothing was written. Use a bounded range such as … instead; an aggregate such as =SUM(…) works as it is. / An edit was refused (…). Write one cell per edit, with input as you would type it in a spreadsheet. |
 | `sheet_exists` | 409 | Sheet "…" already exists. Pass replace: true to start it again, or change it with edit_sheet. |
 | `sheet_export_failed` | 422 | The sheet could not be exported. Retry once; if it fails again, read the cells with read_sheet instead. |
-| `sheet_import_failed` | 422, 400 | The CSV would run past the sheet's last row or column (XFD1048576) from that cell. Import it nearer A1. / The file could not be read as a spreadsheet. Save it again as .xlsx or UTF-8 .csv and retry. / "…" is not a spreadsheet: import a .xlsx or .csv file. |
+| `sheet_import_failed` | 422, 400 | The CSV would run past the sheet's last row or column (XFD1048576) from that cell. Import it nearer A1. / The file could not be read as a spreadsheet. Save it again as .xlsx or UTF-8 .csv and retry. / "…" is not a spreadsheet: import a .xlsx or .csv file. / The sheet engine failed twice opening "…", so it was not imported and nothing was created. A formula over a whole column, such as FILTER(A:C, …) or A:A*2 entered as an array, is the usual cause: change it to a bounded range such as A1:A10000 in the file, then import it again. / "…" has an array formula in … (worksheet …) over …, a whole column or row, which sheets cannot open yet. Nothing was created. In the file, change it to a bounded range such as A1:A10000, or enter it as a plain formula, then import it again. |
 | `sheet_import_xlsx` | 400 | "…" is a workbook: an .xlsx file becomes a new sheet (create_sheet with fileId), and only a .csv file imports into an existing sheet. |
 | `sheet_limit` | 409 | A canvas holds at most … sheets. |
 | `sheet_not_found` | 404 | This sheet was deleted. Call list_sheets to see the sheets on this canvas. / No sheet with that ID on this canvas. Call list_sheets to see the sheets on this canvas. |
