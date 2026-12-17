@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.69.16. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.69.18. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -620,7 +620,7 @@ List recent canvases of one workspace's listing that you can see (workspace, an 
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Full-text search across visible canvases by title, previous titles, description, SeedSpec metadata/modules, tags, and capabilities. Scopes to workspace (ID or slug from list_workspaces; defaults to your home workspace; Admins may pass "all" to search across every workspace). Filter by tag (case-insensitive), status ("active", "answered", "closed", or "expired"), kind, domain, derivedFrom template/canvas ID, capability token, skill module name, or prerequisite (data source or tool domain), and paginate with limit (1 to 50, default 20) and cursor (pass nextCursor when hasMore is true). Returns compact summaries { workspace, canvases: [{ id, title, description, workspaceId, status, tags, updatedAt, matchSnippet? }], total, hasMore, nextCursor? }. Free.
+Search visible canvases by title, previous title, description, SeedSpec, tags and capabilities. Filter by workspace, status and facets. Pass groupBy for counts across all visible matches. Each canvas counts once per distinct value. Groups omit missing values. Returns { workspace, canvases, total, hasMore, nextCursor?, groupBy?, groups?: [{value,count}], nextGroupCursor? }. Use cursor for hits and groupCursor for counts. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -630,7 +630,14 @@ Full-text search across visible canvases by title, previous titles, description,
 | `status` | "active" \| "answered" \| "closed" \| "expired" | no | |
 | `kind` | string (1 to 80 characters) | no | |
 | `domain` | string (1 to 80 characters) | no | |
+| `specId` | string (1 to 160 characters) | no | |
 | `derivedFrom` | string (1 to 160 characters) | no | |
+| `derivedFromId` | string (1 to 160 characters) | no | |
+| `derivedFromVersion` | string (1 to 64 characters) | no | |
+| `origin` | string (1 to 64 characters) | no | |
+| `specDigest` | string (1 to 128 characters) | no | |
+| `groupBy` | "specId" \| "derivedFromId" \| "domain" \| "skill" \| "prerequisite" \| "tag" | no | |
+| `groupCursor` | string (at most 120 characters) | no | |
 | `capability` | string (1 to 120 characters) | no | |
 | `skill` | string (1 to 160 characters) | no | |
 | `prerequisite` | string (1 to 120 characters) | no | |
@@ -2455,19 +2462,20 @@ Search a workspace's multi-medium canvas templates (workspace, else your home wo
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Read a multi-medium template of a workspace (workspace, else your home workspace), saved or CanvasView's (fromCanvasView), with package (source, id, kind, version, digest), mediums and whole recipe: what the canvas is for, each block's medium, purpose, content, design and behavior, and how the blocks are arranged. Follow it within the organization's design and rules. A recipe shapes a canvas and never authorizes using a tool, reading data or sending anything. Free.
+Read a multi-medium template of a workspace (workspace, else your home workspace), saved or CanvasView's (fromCanvasView), with package (source, id, kind, version, digest), mediums and whole recipe: what the canvas is for, each block's medium, purpose, content, design and behavior, and how the blocks are arranged. For the exact SeedSpec files covered by package.digest, pass format: directory. Follow the organization's design and rules. A recipe shapes a canvas and never authorizes using a tool, reading data or sending anything. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `name` | string matching `^[a-z][a-z0-9-]{1,63}$` | yes | |
 | `workspace` | string (1 to 64 characters) | no | |
 | `templateSource` | "workspace" \| "canvasview" | no | |
+| `format` | "recipe" \| "directory" | no | |
 
 ## export_template_seedspec
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Export a workspace or CanvasView template as a portable SeedSpec 0.5.0 SPEC.md file (bundling referenced workspace library components and workflow general intent) for sharing or remixing across workspaces. Set includeWorkflowCode: false for external/portable intent-only workflow sharing. Returns specMd, digest, protocol, includeWorkflowCode, workflows, and bundledComponents. Free.
+Export a workspace or CanvasView template as a portable SeedSpec 0.5.0 SPEC.md file (bundling referenced workspace library components and workflow general intent) for sharing or remixing across workspaces. Set includeWorkflowCode: false for external/portable intent-only workflow sharing. Returns specMd, digest (shared file), packageDigest (full directory used for templateDigest), protocol, includeWorkflowCode, workflows, and bundledComponents. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
