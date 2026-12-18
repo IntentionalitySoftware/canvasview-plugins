@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.69.22. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.70.0. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -29,6 +29,8 @@ Invalid input to a tool called directly is refused before the tool runs, in plai
 - [`validate_canvas`](#validate_canvas) (read-only)
 - [`arrange_canvas`](#arrange_canvas) (write, idempotent)
 - [`change_instances`](#change_instances) (write, destructive)
+- [`set_canvas_card`](#set_canvas_card) (write, idempotent)
+- [`list_collection`](#list_collection) (read-only)
 - [`get_canvas`](#get_canvas) (read-only)
 - [`get_node_data`](#get_node_data) (read-only)
 - [`read_canvas_engagement`](#read_canvas_engagement) (read-only)
@@ -219,6 +221,7 @@ Create a shared canvas from Tier 1 declarative json-render specs (ui, 3d, pdf, g
 | `plan` | object | no | |
 | `palette` | array of { id, label, icon, purpose, order, setup?, ref, refVersion?, title?, size?, frame? } (at most 12 items) | no | |
 | `landingNode` | string (1 to 64 characters) | no | |
+| `commands` | array of { id, label, shortcut?, group?, description?, create } (at most 12 items) | no | |
 | `template` | string matching `^[a-z][a-z0-9-]{1,63}$` | no | |
 | `templateSource` | string | no | |
 | `templateDigest` | string matching `^sha256:[a-f0-9]{64}$` | no | |
@@ -241,6 +244,7 @@ Nested fields:
 - `answerSchema`: `type`: "object"; `properties`: record of object; `required?`: array of string (at most 30 items); `additionalProperties?`: false
 - `contract`: `state`: record of object; `roles?`: record of object; `events?`: array of object (at most 50 items); `scopes?`: record of object
 - `palette`: `id`: string matching `^[a-z][a-z0-9-]{0,39}$`; `label`: string (1 to 60 characters); `icon`: "plus" | "import" | "note" | "image" | "table" | "chart" | "layers" | "file"; `purpose`: string (1 to 180 characters); `order`: integer; `setup?`: "blank" | "confirm"; `ref`: string matching `^[a-z][a-z0-9-]{1,63}$`; `refVersion?`: integer (greater than 0); `title?`: string (1 to 120 characters); `size?`: { width, height? }; `frame?`: string (1 to 64 characters)
+- `commands`: `id`: string matching `^[a-z][a-z0-9-]{0,39}$`; `label`: string (1 to 60 characters); `shortcut?`: string (at most 40 characters); `group?`: string (1 to 40 characters); `description?`: string (1 to 200 characters); `create`: { from, title?, tags?, fields?, includeState?, open? }
 - `tags`: `name`: string (at least 1 character); `stacked?`: boolean
 
 ## duplicate_canvas
@@ -275,7 +279,7 @@ Replace the canvas spec using the current base version, replace its tags, or mov
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `baseVersion` | integer (greater than 0) | no | |
-| `spec` | { title, question?, nodes, edges?, answerSchema?, expiresInHours?, stayOpen?, contract?, dataSources?, plan?, palette?, landingNode? } | no | |
+| `spec` | { title, question?, nodes, edges?, answerSchema?, expiresInHours?, stayOpen?, contract?, dataSources?, plan?, palette?, landingNode?, commands? } | no | |
 | `access` | { mode?, invited?, visibility?, note? } | no | |
 | `state` | record of (string \| number \| boolean \| null \| array of (string \| number \| boolean \| null \| array of JSON value \| record of JSON value) \| record of (string \| number \| boolean \| null \| array of JSON value \| record of JSON value)) | no | |
 | `checkpoint` | string (1 to 64 characters) | no | |
@@ -285,19 +289,19 @@ Replace the canvas spec using the current base version, replace its tags, or mov
 
 Nested fields:
 
-- `spec`: `title`: string (1 to 120 characters); `question?`: string (1 to 4000 characters); `nodes`: array of object (1 to 100 items); `edges?`: array of object (at most 200 items); `answerSchema?`: { type: "object", properties, required?, additionalProperties?: false }; `expiresInHours?`: integer (1 to 2160) | null; `stayOpen?`: boolean; `contract?`: { state, roles?, events?, scopes? }; `dataSources?`: array of string matching `^[a-z][a-z0-9-]{1,63}$` (at most 20 items); `plan?`: object; `palette?`: array of object (at most 12 items); `landingNode?`: string (1 to 64 characters)
+- `spec`: `title`: string (1 to 120 characters); `question?`: string (1 to 4000 characters); `nodes`: array of object (1 to 100 items); `edges?`: array of object (at most 200 items); `answerSchema?`: { type: "object", properties, required?, additionalProperties?: false }; `expiresInHours?`: integer (1 to 2160) | null; `stayOpen?`: boolean; `contract?`: { state, roles?, events?, scopes? }; `dataSources?`: array of string matching `^[a-z][a-z0-9-]{1,63}$` (at most 20 items); `plan?`: object; `palette?`: array of object (at most 12 items); `landingNode?`: string (1 to 64 characters); `commands?`: array of object (at most 12 items)
 - `access`: `mode?`: "link" | "signed_in" | "invited"; `invited?`: array of string (email) matching `^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$` (at most 254 characters) (at most 50 items); `visibility?`: "private" | "workspace" | "organization"; `note?`: string
 
 ## patch_canvas
 
 Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=true`, `idempotentHint=true`, `openWorldHint=false`.
 
-Patch part of a canvas; use update_canvas to replace the whole spec. 1 to 50 operations apply in order, all or nothing: add_node { node, after? } (after: a node ID to insert after; default last), update_node { id, data?, source?, ref?, packages?, routes?, opens?, messages?, links?, size?, title?, medium?, spec?, specPatch?, frame?, placement? } (only the given fields change; placement: "sidebar" docks a declarative ui node, "board" or null returns it to the board; data replaces the node's whole data; ref, opens, messages, and links work on declarative UI and component nodes, while source, packages, routes, and uses apply to component nodes; packages: null, routes: null, opens: null, messages: null or links: null removes them; messages replaces the whole declaration of message types; links replaces the node's declared linked canvas IDs (validated in the same organization); opens replaces the whole declaration, { <type>: { ref, key, title?, access?, size?, opens? } } as create_canvas describes it, and instances of a type it no longer declares are removed with their state; medium, spec and specPatch on declarative nodes—spec replaces the declarative spec whole, while specPatch applies an RFC 6902 JSON Patch array [{ op: "add"|"remove"|"replace"|"move"|"copy"|"test", path, value?, from? }] to node.spec and validates it statically, never sent alongside spec; title: null removes a node's title; frame: a frame's id puts a node in that frame and null takes it out, and on a frame node update_node takes only title and size), remove_node { id } (also removes its edges, its place in the layout and components view, anyone's control of it, every instance opened from it and their state, and its family's scoped state; canvas-wide shared state stays), add_edge { from, to, label? }, remove_edge { from, to }, set { title?, description?, question?, answerSchema?, stayOpen?, contract?, dataSources?, plan?, landingNode?, palette? } (palette replaces its actions; null removes them, keeping placed nodes. description is plain text up to 300 characters with no links or email addresses, and null or empty clears it; question: null, answerSchema: null, contract: null, dataSources: null, plan: null or landingNode: null removes it; landingNode designates one content node to render chrome-less for visitors/guests opening the canvas; answerSchema cannot be removed once answers exist; contract replaces the whole app contract), set_state { values } (shared state written with the patch; null clears a key: use it when a contract change leaves stored values that no longer fit). A frame is a node { kind: "frame", id, title, position?, size? } (size 240 to 6000 wide, 160 to 4000 high, default 960 by 640) that holds nodes and clips what sticks out: add_node takes frame on a declarative or component node, and removing a frame leaves its members loose where they are. Removing a node the contract names as a role or writer is refused unless the patch also sets the contract. Unchanged components keep their source, so never resend it. The patched canvas is checked as update_canvas checks a spec; a failure names the operation and changes nothing. Costs one update. Data/size-only changes and title/description are free; metadata-only patches do not bump the version. Open nodes receive new data without reloading. Retrying the same patch with the same baseVersion returns the same result and charges once. Read the canvas again if the version conflicts. validate_canvas checks a patch and its price for free. While someone else is editing the canvas the call fails with canvas_locked and says when to retry (retryAfterSeconds).
+Patch part of a canvas; use update_canvas to replace the whole spec. 1 to 50 operations apply in order, all or nothing: add_node { node, after? } (after: a node ID to insert after; default last), update_node { id, data?, source?, ref?, packages?, routes?, opens?, messages?, links?, size?, title?, medium?, spec?, specPatch?, frame?, placement? } (only the given fields change; placement: "sidebar" docks a declarative ui node, "board" or null returns it to the board; data replaces the node's whole data; ref, opens, messages, and links work on declarative UI and component nodes, while source, packages, routes, and uses apply to component nodes; packages: null, routes: null, opens: null, messages: null or links: null removes them; messages replaces the whole declaration of message types; links replaces the node's declared linked canvas IDs (validated in the same organization); opens replaces the whole declaration, { <type>: { ref, key, title?, access?, size?, opens? } } as create_canvas describes it, and instances of a type it no longer declares are removed with their state; medium, spec and specPatch on declarative nodes—spec replaces the declarative spec whole, while specPatch applies an RFC 6902 JSON Patch array [{ op: "add"|"remove"|"replace"|"move"|"copy"|"test", path, value?, from? }] to node.spec and validates it statically, never sent alongside spec; title: null removes a node's title; frame: a frame's id puts a node in that frame and null takes it out, and on a frame node update_node takes only title and size), remove_node { id } (also removes its edges, its place in the layout and components view, anyone's control of it, every instance opened from it and their state, and its family's scoped state; canvas-wide shared state stays), add_edge { from, to, label? }, remove_edge { from, to }, set { title?, description?, question?, answerSchema?, stayOpen?, contract?, dataSources?, plan?, landingNode?, palette?, commands? } (palette replaces its actions; null removes them, keeping placed nodes. commands replaces its "New <thing>" commands (read_kit names runCommand); null removes them. description is plain text up to 300 characters with no links or email addresses, and null or empty clears it; question: null, answerSchema: null, contract: null, dataSources: null, plan: null or landingNode: null removes it; landingNode designates one content node to render chrome-less for visitors/guests opening the canvas; answerSchema cannot be removed once answers exist; contract replaces the whole app contract), set_state { values } (shared state written with the patch; null clears a key: use it when a contract change leaves stored values that no longer fit). A frame is a node { kind: "frame", id, title, position?, size? } (size 240 to 6000 wide, 160 to 4000 high, default 960 by 640) that holds nodes and clips what sticks out: add_node takes frame on a declarative or component node, and removing a frame leaves its members loose where they are. Removing a node the contract names as a role or writer is refused unless the patch also sets the contract. Unchanged components keep their source, so never resend it. The patched canvas is checked as update_canvas checks a spec; a failure names the operation and changes nothing. Costs one update. Data/size-only changes and title/description are free; metadata-only patches do not bump the version. Open nodes receive new data without reloading. Retrying the same patch with the same baseVersion returns the same result and charges once. Read the canvas again if the version conflicts. validate_canvas checks a patch and its price for free. While someone else is editing the canvas the call fails with canvas_locked and says when to retry (retryAfterSeconds).
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `baseVersion` | integer (greater than 0) | yes | |
-| `operations` | array of ({ op: "add_node", node, after? } \| { op: "update_node", id, placement?, data?, source?, ref?, refVersion?, packages?, routes?, opens?, messages?, uses?, links?, size?, scale?, compact?, frame?, title?, medium?, spec?, specPatch?, design? } \| { op: "remove_node", id } \| { from, to, label?, op: "add_edge" } \| { op: "remove_edge", from, to } \| { op: "set", title?, description?, question?, answerSchema?, stayOpen?, contract?, dataSources?, plan?, palette?, landingNode? } \| { op: "set_state", values }) (1 to 50 items) | yes | |
+| `operations` | array of ({ op: "add_node", node, after? } \| { op: "update_node", id, placement?, data?, source?, ref?, refVersion?, packages?, routes?, opens?, messages?, uses?, links?, size?, scale?, compact?, frame?, title?, medium?, spec?, specPatch?, design? } \| { op: "remove_node", id } \| { from, to, label?, op: "add_edge" } \| { op: "remove_edge", from, to } \| { op: "set", title?, description?, question?, answerSchema?, stayOpen?, contract?, dataSources?, plan?, palette?, commands?, landingNode? } \| { op: "set_state", values }) (1 to 50 items) | yes | |
 | `checkpoint` | string (1 to 64 characters) | no | |
 | `id` | string matching `^[a-f0-9]{32}$` | yes | |
 
@@ -308,7 +312,7 @@ Nested fields:
 - `operations (op "remove_node")`: `op`: "remove_node"; `id`: string (1 to 64 characters)
 - `operations (op "add_edge")`: `from`: string; `to`: string; `label?`: string (at most 120 characters); `op`: "add_edge"
 - `operations (op "remove_edge")`: `op`: "remove_edge"; `from`: string; `to`: string
-- `operations (op "set")`: `op`: "set"; `title?`: string (1 to 120 characters); `description?`: string | null; `question?`: string (1 to 4000 characters) | null; `answerSchema?`: { type: "object", properties, required?, additionalProperties?: false } | null; `stayOpen?`: boolean; `contract?`: { state, roles?, events?, scopes? } | null; `dataSources?`: array of string matching `^[a-z][a-z0-9-]{1,63}$` (at most 20 items) | null; `plan?`: object | null; `palette?`: array of object (at most 12 items) | null; `landingNode?`: string (1 to 64 characters) | null
+- `operations (op "set")`: `op`: "set"; `title?`: string (1 to 120 characters); `description?`: string | null; `question?`: string (1 to 4000 characters) | null; `answerSchema?`: { type: "object", properties, required?, additionalProperties?: false } | null; `stayOpen?`: boolean; `contract?`: { state, roles?, events?, scopes? } | null; `dataSources?`: array of string matching `^[a-z][a-z0-9-]{1,63}$` (at most 20 items) | null; `plan?`: object | null; `palette?`: array of object (at most 12 items) | null; `commands?`: array of object (at most 12 items) | null; `landingNode?`: string (1 to 64 characters) | null
 - `operations (op "set_state")`: `op`: "set_state"; `values`: record of (string | number | boolean | null | array of JSON value | record of JSON value)
 
 ## eject_node
@@ -348,6 +352,7 @@ Check a create_canvas, update_canvas or patch_canvas input without creating or c
 | `plan` | object | no | |
 | `palette` | array of any | no | |
 | `landingNode` | string | no | |
+| `commands` | array of any | no | |
 | `template` | string | no | |
 | `templateSource` | string | no | |
 | `templateDigest` | string | no | |
@@ -413,6 +418,36 @@ Nested fields:
 
 - `parent`: `kind`: "node" | "instance"; `id`: string (1 to 64 characters)
 - `instance`: `parent`: { kind, id }; `type`: string matching `^[a-z][a-zA-Z0-9_-]{0,31}$`; `key`: string | number
+
+## set_canvas_card
+
+Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
+
+Set a canvas's card: how it shows up where another canvas links to it (CanvasLink), in organizing blocks (CanvasCollection, CanvasFolders, CanvasPicker) and on the Canvases page. image is an https URL or an image data URL under 96 KB (a client's logo, say); subtitle (up to 80 characters) replaces the workspace line; glyph (an emoji or two letters) marks its icon; cover: image shows the image, snapshot shows the snapshot with the image as a badge. null clears a field; fields left out keep their value. Free, makes no version.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | string matching `^[a-f0-9]{32}$` | yes | |
+| `image` | string (at most 98304 characters) \| null | no | |
+| `subtitle` | string (at most 80 characters) \| null | no | |
+| `glyph` | string (at most 8 characters) \| null | no | |
+| `cover` | "image" \| "snapshot" \| null | no | |
+
+## list_collection
+
+Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
+
+List the canvases you may see that carry every tag in tags (minus without, optionally matching query), with their card, tags and snapshot time, plus the other tags those canvases carry and how many have each (the folders inside this collection), as the CanvasCollection and CanvasFolders blocks show them. Free.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `tags` | array of string (1 to 40 characters) (at most 6 items) | no | Default []. |
+| `without` | array of string (1 to 40 characters) (at most 6 items) | no | Default []. |
+| `query` | string (at most 200 characters) | no | Default "". |
+| `sort` | "updated" \| "created" \| "title" | no | Default "updated". |
+| `limit` | integer (1 to 200) | no | Default 50. |
+| `workspace` | string (1 to 64 characters) | no | |
+| `exclude` | array of string matching `^[a-f0-9]{32}$` (at most 20 items) | no | Default []. |
 
 ## get_canvas
 
