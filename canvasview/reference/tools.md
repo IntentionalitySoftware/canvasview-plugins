@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.70.0. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.70.1. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -1970,7 +1970,7 @@ Read who acted in the organization's systems through a canvas, newest first: eac
 
 Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=false`, `openWorldHint=true`.
 
-Run an isolated ephemeral Python, Node 22, FFmpeg, or HyperFrames Linux container (one of the prebuilt approved images in preset; no package installs) on CanvasView's hosted Modal Sandbox compute (<12s synchronous calls; use start_media_job + poll_media_job for longer renders) with zero dataSources setup. Enforces a 50,000 micro-USD default cap, 250,000 micro-USD circuit breaker, 1 active instance per canvas, and canvasview.dev-only egress. When outputFiles are listed, automatically places them onto the canvas as ready-to-mount placedFiles ({ [path]: CanvasFile } for Video, Audio, Image, Pdf, or FileCard). Requires the Business plan. Editor access required.
+Run an isolated ephemeral Python, Node 22, FFmpeg, or HyperFrames Linux container (one of the prebuilt approved images in preset; no package installs) on CanvasView's hosted Modal Sandbox compute (<12s synchronous calls; use start_media_job + poll_media_job for longer renders) with zero dataSources setup. Enforces a 50,000 micro-USD default cap, 250,000 micro-USD circuit breaker, 1 active instance per canvas, and metered HTTPS egress to public hosts (private addresses refused; the job stops past its bytes-out cap). When outputFiles are listed, automatically places them onto the canvas as ready-to-mount placedFiles ({ [path]: CanvasFile } for Video, Audio, Image, Pdf, or FileCard). Requires the Business plan. Editor access required.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -1984,7 +1984,7 @@ Run an isolated ephemeral Python, Node 22, FFmpeg, or HyperFrames Linux containe
 | `memoryMib` | integer (256 to 8192) | no | |
 | `expectedSec` | number (1 to 12) | no | |
 | `budgetMicroUsd` | integer (500 to 250000) | no | |
-| `networkMode` | "canvasview_only" \| "blocked" | no | |
+| `networkMode` | "metered_public" \| "canvasview_only" \| "blocked" | no | |
 | `placeOutputs` | boolean | no | |
 
 ## start_media_job
