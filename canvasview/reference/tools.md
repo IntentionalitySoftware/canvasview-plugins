@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.71.0. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.71.1. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, details?, logs, calls }` with `isError: true`.
@@ -222,6 +222,7 @@ Create a shared canvas from Tier 1 declarative json-render specs (ui, 3d, pdf, g
 | `palette` | array of { id, label, icon, purpose, order, setup?, ref, refVersion?, title?, size?, frame? } (at most 12 items) | no | |
 | `landingNode` | string (1 to 64 characters) | no | |
 | `commands` | array of { id, label, shortcut?, group?, description?, create } (at most 12 items) | no | |
+| `grid` | { size?, snap?, pattern? } | no | |
 | `template` | string matching `^[a-z][a-z0-9-]{1,63}$` | no | |
 | `templateSource` | string | no | |
 | `templateDigest` | string matching `^sha256:[a-f0-9]{64}$` | no | |
@@ -245,6 +246,7 @@ Nested fields:
 - `contract`: `state`: record of object; `roles?`: record of object; `events?`: array of object (at most 50 items); `scopes?`: record of object
 - `palette`: `id`: string matching `^[a-z][a-z0-9-]{0,39}$`; `label`: string (1 to 60 characters); `icon`: "plus" | "import" | "note" | "image" | "table" | "chart" | "layers" | "file"; `purpose`: string (1 to 180 characters); `order`: integer; `setup?`: "blank" | "confirm"; `ref`: string matching `^[a-z][a-z0-9-]{1,63}$`; `refVersion?`: integer (greater than 0); `title?`: string (1 to 120 characters); `size?`: { width, height? }; `frame?`: string (1 to 64 characters)
 - `commands`: `id`: string matching `^[a-z][a-z0-9-]{0,39}$`; `label`: string (1 to 60 characters); `shortcut?`: string (at most 40 characters); `group?`: string (1 to 40 characters); `description?`: string (1 to 200 characters); `create`: { from, title?, tags?, fields?, includeState?, open? }
+- `grid`: `size?`: integer (4 to 400); `snap?`: boolean; `pattern?`: "dots" | "lines" | "cross" | "plain"
 - `tags`: `name`: string (at least 1 character); `stacked?`: boolean
 
 ## duplicate_canvas
@@ -279,7 +281,7 @@ Replace the canvas spec using the current base version, replace its tags, or mov
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `baseVersion` | integer (greater than 0) | no | |
-| `spec` | { title, question?, nodes, edges?, answerSchema?, expiresInHours?, stayOpen?, contract?, dataSources?, plan?, palette?, landingNode?, commands? } | no | |
+| `spec` | { title, question?, nodes, edges?, answerSchema?, expiresInHours?, stayOpen?, contract?, dataSources?, plan?, palette?, landingNode?, commands?, grid? } | no | |
 | `access` | { mode?, invited?, visibility?, note? } | no | |
 | `state` | record of (string \| number \| boolean \| null \| array of (string \| number \| boolean \| null \| array of JSON value \| record of JSON value) \| record of (string \| number \| boolean \| null \| array of JSON value \| record of JSON value)) | no | |
 | `checkpoint` | string (1 to 64 characters) | no | |
@@ -289,7 +291,7 @@ Replace the canvas spec using the current base version, replace its tags, or mov
 
 Nested fields:
 
-- `spec`: `title`: string (1 to 120 characters); `question?`: string (1 to 4000 characters); `nodes`: array of object (1 to 100 items); `edges?`: array of object (at most 200 items); `answerSchema?`: { type: "object", properties, required?, additionalProperties?: false }; `expiresInHours?`: integer (1 to 2160) | null; `stayOpen?`: boolean; `contract?`: { state, roles?, events?, scopes? }; `dataSources?`: array of string matching `^[a-z][a-z0-9-]{1,63}$` (at most 20 items); `plan?`: object; `palette?`: array of object (at most 12 items); `landingNode?`: string (1 to 64 characters); `commands?`: array of object (at most 12 items)
+- `spec`: `title`: string (1 to 120 characters); `question?`: string (1 to 4000 characters); `nodes`: array of object (1 to 100 items); `edges?`: array of object (at most 200 items); `answerSchema?`: { type: "object", properties, required?, additionalProperties?: false }; `expiresInHours?`: integer (1 to 2160) | null; `stayOpen?`: boolean; `contract?`: { state, roles?, events?, scopes? }; `dataSources?`: array of string matching `^[a-z][a-z0-9-]{1,63}$` (at most 20 items); `plan?`: object; `palette?`: array of object (at most 12 items); `landingNode?`: string (1 to 64 characters); `commands?`: array of object (at most 12 items); `grid?`: { size?, snap?, pattern? }
 - `access`: `mode?`: "link" | "signed_in" | "invited"; `invited?`: array of string (email) matching `^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$` (at most 254 characters) (at most 50 items); `visibility?`: "private" | "workspace" | "organization"; `note?`: string
 
 ## patch_canvas
@@ -301,7 +303,7 @@ Patch part of a canvas; use update_canvas to replace the whole spec. 1 to 50 ope
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `baseVersion` | integer (greater than 0) | yes | |
-| `operations` | array of ({ op: "add_node", node, after? } \| { op: "update_node", id, placement?, data?, source?, ref?, refVersion?, packages?, routes?, opens?, messages?, uses?, links?, size?, scale?, compact?, frame?, title?, medium?, spec?, specPatch?, design? } \| { op: "remove_node", id } \| { from, to, label?, op: "add_edge" } \| { op: "remove_edge", from, to } \| { op: "set", title?, description?, question?, answerSchema?, stayOpen?, contract?, dataSources?, plan?, palette?, commands?, landingNode? } \| { op: "set_state", values }) (1 to 50 items) | yes | |
+| `operations` | array of ({ op: "add_node", node, after? } \| { op: "update_node", id, placement?, data?, source?, ref?, refVersion?, packages?, routes?, opens?, messages?, uses?, links?, size?, scale?, compact?, frame?, title?, medium?, spec?, specPatch?, design? } \| { op: "remove_node", id } \| { from, to, label?, op: "add_edge" } \| { op: "remove_edge", from, to } \| { op: "set", title?, description?, question?, answerSchema?, stayOpen?, contract?, dataSources?, plan?, palette?, commands?, grid?, landingNode? } \| { op: "set_state", values }) (1 to 50 items) | yes | |
 | `checkpoint` | string (1 to 64 characters) | no | |
 | `id` | string matching `^[a-f0-9]{32}$` | yes | |
 
@@ -312,7 +314,7 @@ Nested fields:
 - `operations (op "remove_node")`: `op`: "remove_node"; `id`: string (1 to 64 characters)
 - `operations (op "add_edge")`: `from`: string; `to`: string; `label?`: string (at most 120 characters); `op`: "add_edge"
 - `operations (op "remove_edge")`: `op`: "remove_edge"; `from`: string; `to`: string
-- `operations (op "set")`: `op`: "set"; `title?`: string (1 to 120 characters); `description?`: string | null; `question?`: string (1 to 4000 characters) | null; `answerSchema?`: { type: "object", properties, required?, additionalProperties?: false } | null; `stayOpen?`: boolean; `contract?`: { state, roles?, events?, scopes? } | null; `dataSources?`: array of string matching `^[a-z][a-z0-9-]{1,63}$` (at most 20 items) | null; `plan?`: object | null; `palette?`: array of object (at most 12 items) | null; `commands?`: array of object (at most 12 items) | null; `landingNode?`: string (1 to 64 characters) | null
+- `operations (op "set")`: `op`: "set"; `title?`: string (1 to 120 characters); `description?`: string | null; `question?`: string (1 to 4000 characters) | null; `answerSchema?`: { type: "object", properties, required?, additionalProperties?: false } | null; `stayOpen?`: boolean; `contract?`: { state, roles?, events?, scopes? } | null; `dataSources?`: array of string matching `^[a-z][a-z0-9-]{1,63}$` (at most 20 items) | null; `plan?`: object | null; `palette?`: array of object (at most 12 items) | null; `commands?`: array of object (at most 12 items) | null; `grid?`: { size?, snap?, pattern? } | null; `landingNode?`: string (1 to 64 characters) | null
 - `operations (op "set_state")`: `op`: "set_state"; `values`: record of (string | number | boolean | null | array of JSON value | record of JSON value)
 
 ## eject_node
@@ -353,6 +355,7 @@ Check a create_canvas, update_canvas or patch_canvas input without creating or c
 | `palette` | array of any | no | |
 | `landingNode` | string | no | |
 | `commands` | array of any | no | |
+| `grid` | object | no | |
 | `template` | string | no | |
 | `templateSource` | string | no | |
 | `templateDigest` | string | no | |
@@ -374,7 +377,7 @@ Check a create_canvas, update_canvas or patch_canvas input without creating or c
 
 Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Arrange nodes on a canvas without resending it. Sidebar nodes have no board position; omit them from board arrangements. Use it when someone asks to line nodes up, space them out, tidy the canvas, or put one node next to another ("put the chart next to the table": read positions with get_canvas, then set positions). Operations apply in order: sizes, scales (0.2 to 1.0 per content node, shrinking board footprint to size * scale), frames, layout (flow, grid, row or column), positions ({ id: { x, y } }, top-left corner), align (left, right, top, bottom; center-horizontal shares one center x, center-vertical one center y), distribute (horizontal or vertical, gaps of spacing or shared evenly). nodes limits layout, align and distribute to those IDs. Each of these takes an instance's id (from get_canvas instances: an email an inbox opened) wherever it takes a node's, so you can move, size, align and lay out what widgets opened too; an id a node has names the node. A layout over every node (no nodes) puts each node's open instances beside it in a column, in the order they were opened, as Tidy does. Instances never end up hidden behind each other or a node: one placed over another moves down. panes sets the shared Split surface, where the screen splits into 1, 2 or 4 areas (two side by side, four in a two-by-two grid) and each area shows nodes as tabs: { areas, tabs, sizes? } with one list of node IDs per area, each node at most once; nodes left out are open in no area, and the surface starts empty until someone opens nodes. sizes sets each split's first region in percent (10 to 90): [left] for 2 areas, [top, top left, bottom left] for 4. view (board or split) sets the surface a link opens in. People can rearrange their own screen without changing the default. Frames (get_canvas frames, and frameOf for what is in one): within (a frame's id) arranges only that frame's members inside it, never resizing it, so pair it with sizes on the frame when they overflow; frames { <node, instance or annotation id>: <frame id> | null } puts nodes, instances and annotations (texts, notes, shapes) into a frame or out of it, with no version (one without a position takes the frame's next free slot); positions or sizes on a frame's id move or resize it (members, annotations too, move with it). positions, nodes and within take annotation IDs too; size annotations with annotate_canvas. A layout over every node arranges frames and loose nodes as blocks and never rearranges inside a frame, and naming a framed node in nodes without within is refused. All coordinates are canvas coordinates. Free, not an update: the version stays the same and open browsers move live. Returns the final layout of every node, instances (each instance's x, y, width and height), panes and view.
+Arrange nodes on a canvas without resending it. Sidebar nodes have no board position; omit them from board arrangements. Use it when someone asks to line nodes up, space them out, tidy the canvas, or put one node next to another ("put the chart next to the table": read positions with get_canvas, then set positions). Operations apply in order: locks ({ id: true | false }: a locked node can't be dragged or resized, and moves only by positions naming it), sizes, scales (0.2 to 1.0 per content node, shrinking board footprint to size * scale), frames, layout (flow, grid, row or column), positions ({ id: { x, y } }, top-left corner), align (left, right, top, bottom; center-horizontal shares one center x, center-vertical one center y), distribute (horizontal or vertical, gaps of spacing or shared evenly). nodes limits layout, align and distribute to those IDs. Each of these takes an instance's id (from get_canvas instances: an email an inbox opened) wherever it takes a node's, so you can move, size, align and lay out what widgets opened too; an id a node has names the node. A layout over every node (no nodes) puts each node's open instances beside it in a column, in the order they were opened, as Tidy does. Instances never end up hidden behind each other or a node: one placed over another moves down. panes sets the shared Split surface, where the screen splits into 1, 2 or 4 areas (two side by side, four in a two-by-two grid) and each area shows nodes as tabs: { areas, tabs, sizes? } with one list of node IDs per area, each node at most once; nodes left out are open in no area, and the surface starts empty until someone opens nodes. sizes sets each split's first region in percent (10 to 90): [left] for 2 areas, [top, top left, bottom left] for 4. view (board or split) sets the surface a link opens in. People can rearrange their own screen without changing the default. Frames (get_canvas frames, and frameOf for what is in one): within (a frame's id) arranges only that frame's members inside it, never resizing it, so pair it with sizes on the frame when they overflow; frames { <node, instance or annotation id>: <frame id> | null } puts nodes, instances and annotations (texts, notes, shapes) into a frame or out of it, with no version (one without a position takes the frame's next free slot); positions or sizes on a frame's id move or resize it (members, annotations too, move with it). positions, nodes and within take annotation IDs too; size annotations with annotate_canvas. A layout over every node arranges frames and loose nodes as blocks and never rearranges inside a frame, and naming a framed node in nodes without within is refused. All coordinates are canvas coordinates. Free, not an update: the version stays the same and open browsers move live. Returns the final layout of every node, instances (each instance's x, y, width and height), panes and view.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -386,6 +389,7 @@ Arrange nodes on a canvas without resending it. Sidebar nodes have no board posi
 | `positions` | record of { x, y } | no | |
 | `sizes` | record of { width, height } | no | |
 | `scales` | record of number (0.2 to 1) | no | |
+| `locks` | record of boolean | no | |
 | `within` | string (1 to 64 characters) | no | |
 | `frames` | record of (string (1 to 64 characters) \| null) | no | |
 | `panes` | { areas, tabs, sizes? } | no | |
