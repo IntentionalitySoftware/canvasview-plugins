@@ -2,7 +2,7 @@
 
 # CanvasView kit reference
 
-Plugin version 0.70.2. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), `@canvasview/kit` building blocks and hooks for Tier 2 TSX components, and how canvases are laid out.
+Plugin version 0.70.3. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), `@canvasview/kit` building blocks and hooks for Tier 2 TSX components, and how canvases are laid out.
 
 ## Components
 
@@ -16,9 +16,9 @@ Tier 1 declarative authoring (default): a declarative node renders a json-render
 
 Inspect specific component, action, or hook prop schemas in ~1–3 KB with `read_kit({ names: [...] })` or `search({ domain: "kit", query: "..." })`; `get_kit_reference` returns a compact catalog overview (pass `full: true` only when the entire catalog dump is required).
 
-- `ui` (73 components):
+- `ui` (74 components):
   - `@json-render/shadcn` primitives (36): `Card`, `Stack`, `Grid`, `Separator`, `Tabs`, `Accordion`, `Collapsible`, `Dialog`, `Drawer`, `Carousel`, `Table`, `Heading`, `Text`, `Image`, `Avatar`, `Badge`, `Alert`, `Progress`, `Skeleton`, `Spinner`, `Tooltip`, `Popover`, `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `Slider`, `Button`, `Link`, `DropdownMenu`, `Toggle`, `ToggleGroup`, `ButtonGroup`, `Pagination`
-  - CanvasView multiplayer & file blocks (28): `Note`, `RecordDetail`, `DataTable`, `MetricTiles`, `Chart`, `Timeline`, `Comparison`, `DocumentViewer`, `Decision`, `Approval`, `Calculator`, `Poll`, `RankedVote`, `Board`, `Checklist`, `StatusList`, `Conversation`, `PersonPicker`, `PersonChip`, `Image`, `Video`, `Audio`, `FileCard`, `Pdf`, `CanvasLink`, `CanvasCollection`, `CanvasFolders`, `CanvasPicker`
+  - CanvasView multiplayer & file blocks (29): `Note`, `RecordDetail`, `DataTable`, `MetricTiles`, `Chart`, `Timeline`, `Comparison`, `DocumentViewer`, `Decision`, `Approval`, `Calculator`, `Poll`, `RankedVote`, `Board`, `Checklist`, `StatusList`, `Conversation`, `PersonPicker`, `PersonChip`, `Image`, `Video`, `Audio`, `FileCard`, `Pdf`, `CanvasLink`, `CanvasCollection`, `CanvasFolders`, `CanvasPicker`, `NeedsYou`
   - Canvas Apps (5): `Database`, `Document`, `Sheet`, `Embed`, `Viz`
   - Embeddable medium blocks (3): `Scene3D`, `Graphic`, `PdfPreview`
 - `ui` actions (17): built-in (4): `setState`, `pushState`, `removeState`, `validateForm`; CanvasView (13): `stateWrite`, `draftAnswer`, `requestSubmit`, `sendMessage`, `fetchData`, `callTool`, `openInstance`, `openCanvas`, `focusItem`, `placeComponent`, `navigate`, `addFile`, `runCommand`.
