@@ -46,21 +46,21 @@ the last page leaves or all have been silent for five minutes, and start again w
   declare it. JSON up to 128 KB, 20 writes a second. It throws when refused. Every write is stored,
   but pages hear a key at most 10 times a second: the first write at once, then the latest.
 - **Limits**: 20 tools a canvas; 10 seconds a call (or `timeoutMs`); 5 seconds of CPU; 8 calls in flight
-  per canvas, on active canvases only. Agents and people the owner named (invited as participant or above, or members) call tools; anyone with only the link gets `invite_required`, so on a public canvas collect answers and call the tool yourself. A person's call, and each write the tool makes during it, is recorded for that person in `get_action_log`.
+  per canvas, on active canvases only. Agents and people the owner named (invited as participant or above, or members) call actions; anyone with only the link gets `invite_required`, so on a public canvas collect answers and call the action yourself. A person's call, and each write the action makes during it, is recorded for that person in `get_write_log`.
 
 ## Work in this order
 
-1. Write the three files. For a tool that only reads, set `readOnly: true`.
-2. `test_tool` with `{ id, name, tool: { code, manifest, cases } }` runs the gate, makes nothing live
+1. Write the three files. For an action that only reads, set `readOnly: true`.
+2. `test_action` with `{ id, name, tool: { code, manifest, cases } }` runs the gate, makes nothing live
    and returns `{ passed, issues, cases }`. No source is contacted: an unrecorded request fails the case.
-3. To record a case instead of writing one, call `test_tool` with `tool: { code, manifest }`,
-   `live: true` and `input`. A `readOnly` tool then runs once against the real source, GET only, and
+3. To record a case instead of writing one, call `test_action` with `tool: { code, manifest }`,
+   `live: true` and `input`. A `readOnly` action then runs once against the real source, GET only, and
    the result's `case` is ready to save in `cases.json`. Streams cannot be recorded this way.
-4. `publish_tools` with `{ id, tools: { <name>: { code, manifest, cases } } }` gates every tool the
+4. `publish_actions` with `{ id, tools: { <name>: { code, manifest, cases } } }` gates every action the
    canvas would hold, then makes them live. A refusal is `tools_invalid` and changes nothing.
-   `remove: [name]` deletes a tool with its data. Check with `list_tools`, try with `call_tool`.
+   `remove: [name]` deletes an action with its data. Check with `list_actions`, try with `call_action`.
    Each publish is a commit; to use Git instead: `get_repository_token`, push, `pull_repository`.
-5. Call it from a node: in declarative `ui`, trigger the `callTool` catalog action and read shared tool state via `{ "$state": "/shared/tools.<name>..." }`; in TSX, `await canvas.tools.<name>(input)` rejects with `error.reason` and `useTool` never rejects (render `ToolUnavailable` when `available` is false or a call failed).
+5. Call it from a node: in declarative `ui`, trigger the `callAction` catalog action and read shared action state via `{ "$state": "/shared/tools.<name>..." }`; in a Custom Widget (TSX), `await canvas.actions.<name>(input)` rejects with `error.reason` and `useAction` never rejects (render `ActionUnavailable` when `available` is false or a call failed).
 
 ## A complete example
 
@@ -99,34 +99,34 @@ export class Tool extends DurableObject {
 
 `components/quote.tsx`:
 ```tsx
-import { ToolUnavailable, useSharedState, useTool } from "@canvasview/kit";
+import { ActionUnavailable, useSharedState, useAction } from "@canvasview/kit";
 type Quote = { symbol: string; price: number; previous?: number };
 export default function QuoteCard({ data }: { data: { symbol: string } }) {
-  const { call, pending, error, available } = useTool<Quote>("quote");
+  const { call, pending, error, available } = useAction<Quote>("quote");
   const [latest] = useSharedState<Quote | null>("tools.quote.latest", null);
-  if (!available) return <ToolUnavailable what="Price" />;
+  if (!available) return <ActionUnavailable what="Price" />;
   return (
     <div className="grid gap-3 p-4">
       <button type="button" disabled={pending} onClick={() => void call({ symbol: data.symbol })} className="rounded-lg border border-border px-3 py-2">Look up {data.symbol}</button>
-      {error ? <ToolUnavailable what="Price" error={error} /> : null}
+      {error ? <ActionUnavailable what="Price" error={error} /> : null}
       {latest ? <p>{latest.symbol}: {latest.price}{latest.previous === undefined ? "" : ` (was ${latest.previous})`}</p> : null}
     </div>
   );
 }
 ```
 
-## When a tool fails
+## When an action fails
 
 - **The gate** returns issues `{ path, code, message }`; `path` is `["tools", "<name>", "<file>", ...]`.
   Common codes: `"manifest_invalid"`, `"tool_class_missing"`, `"source_not_approved"`,
   `"tool_load_failed"`, `"case_unrecorded_request"`, `"case_output_invalid"`, `"case_expectation_failed"`.
 - **A call** fails with `tool_unavailable`, `"tool_failed"`, `tool_timeout`, `invalid_tool_input`, or
-  in a component also `read_only`, `invite_required`, `offline` or `rate_limit`; `call_tool` adds `tool_not_found` and `tool_busy`.
-- **Health**: a tool that fails its first 3 calls after going live, or more than half of its last
-  20, is marked failing: the canvas goes back to the last commit whose tools worked, or the tool
+  in a widget also `read_only`, `invite_required`, `offline` or `rate_limit`; `call_action` adds `tool_not_found` and `tool_busy`.
+- **Health**: an action that fails its first 3 calls after going live, or more than half of its last
+  20, is marked failing: the canvas goes back to the last commit whose actions worked, or the action
   answers `tool_unavailable`. It counts only when the failures came from at least two callers or from
-  the canvas's own poll or stream, so one caller's bad input cannot take a tool down for everyone.
-  `get_tool_log` shows each call's outcome and each tool's `reason`.
+  the canvas's own poll or stream, so one caller's bad input cannot take an action down for everyone.
+  `list_action_runs` shows each call's outcome and each action's `reason`.
 
 ## Common mistakes
 

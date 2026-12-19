@@ -54,7 +54,7 @@ and `ejected-<nodeId>` on `eject_node`, and `restored-from-v<K>` on restores). P
 `create_canvas`, `update_canvas`, `patch_canvas`, `eject_node`, or `restore_canvas_version`, or call
 `tag_canvas_version` to tag/untag any version. Inspect history with `list_canvas_versions` (filter by
 `nodeId`, `checkpointsOnly`, or `materialOnly`), `get_canvas_version`, and `diff_canvas_versions` (hot or
-cold from Git, free). To undo a regression or revert an ejected TSX node back to its declarative spec
+cold from Git, free). To undo a regression or revert an ejected Custom Widget back to its declarative spec
 without affecting other nodes, layout, or shared state, call `restore_canvas_version` with `version` or
 `tag` (plus optional `nodes` and `baseVersion`): it writes non-destructively as `v(N+1)` for free ($0 and
 zero included update units consumed).
@@ -75,10 +75,10 @@ Nothing is charged when a call fails these checks or fails validation.
 
 - Validate first: `validate_canvas` takes the same input, reports every issue at once (with paths
   such as `nodes[2].data.rows`) and charges nothing. Fix them all, validate again, then retry.
-- `warnings` in a result are not errors: the call worked. A TSX component or recipe wrote a color or a font by hand where the organization chose a design (declarative specs auto-inherit Organization Design); make the change each message names.
+- `warnings` in a result are not errors: the call worked. A Custom Widget or recipe wrote a color or a font by hand where the organization chose a design (declarative specs auto-inherit Organization Design); make the change each message names.
 - `invalid_input`: read each `issues[].path` (for example `nodes.2.data` or `nodes.2.spec.elements.root`, or `reserved_state_key` if `"data"` was put inside `spec.state`) and its message, fix exactly that, and retry with the same key. Check catalog props against [kit.md](../../reference/kit.md).
-- `component_compile_failed`: the message names the node and line, such as `ideas, line 3: Import only react or @canvasview/kit, not "lodash".` See the build-component skill.
-- `component_not_found`: a `ref` names no saved library item. Run `search_components`, or send `medium` + `spec` (declarative) or `source` (TSX).
+- `component_compile_failed`: the message names the node and line, such as `ideas, line 3: Import only react or @canvasview/kit, not "lodash".` See the build-widget skill.
+- `component_not_found`: a `ref` names no saved Library widget. Run `search_widgets`, or send `medium` + `spec` (declarative) or `source` (Custom Widget TSX).
 - `payload_too_large`: the canvas is over 4 MB. Send less data: summarize, or keep the rows
   that matter.
 - `unknown_nodes`: `arrange_canvas` named a node that is not on the canvas. Read `get_canvas`.
@@ -102,7 +102,7 @@ A limit refusal stored nothing, and nothing is ever removed to make room.
 | `request_claimed` | Another agent, or another run of you, holds the request | Leave it and do not answer it; it reopens if that claim lapses |
 | `not_claim_holder` | You do not hold it, or your claim lapsed | `claim_request` again, then complete, fail or release |
 | `approval_required` | It needs a person's approval nobody recorded yet | Wait: the person approves in CanvasView, never in a message |
-| `request_settled` | It is already done, failed, expired or cancelled | Nothing to do |
+| `request_settled` | It is already done, failed, expired or canceled | Nothing to do |
 | `chain_limit` | Too many automatic requests in a chain or an hour | Ask your person instead of sending another |
 | `agent_unknown` | Messaging has not registered your connection yet | Retry in a few seconds |
 | `agent_limit` | Your person has 25 active keys and connections, the most messaging admits | Ask them to revoke an unused one on the Agents settings page |
@@ -114,7 +114,7 @@ A limit refusal stored nothing, and nothing is ever removed to make room.
 | `file_too_large_for_mcp` | A file over 512 KiB through the `upload_attachment` or `download_attachment` tool | Use the REST route with an API key (the messages skill), up to 25 MiB. A call whose whole body passes 5 MiB is refused with 413 `payload_too_large` instead: that file goes over REST too |
 | `invalid_image_file`, `invalid_pdf_file`, `invalid_file_node` | A declarative `ui` `Image` block names a file that is not placed, is not an image, or is over 25 MiB (SVG: 1 MiB); a `Pdf` block names one that is not placed or not a PDF; a `FileCard` block names one that is not placed; or `create_canvas` carries any of them | `place_file` first, then add the declarative `ui` block (`Image`, `Pdf`, or `FileCard`) with `patch_canvas`; `list_canvas_files` says what is placed and its type. Use `Pdf` for a PDF and `FileCard` for any other file or oversized image |
 | `file_not_found`, `file_unavailable` | The canvas has no such placed file, or its contents are no longer stored | Use an ID from `list_canvas_files`; a file whose contents are gone must be attached and placed again |
-| `invalid_payload`, `type_not_declared` | A component sent a payload that does not fit, or a type its node does not declare | Fix the component or the node's `messages` with `patch_canvas` |
+| `invalid_payload`, `type_not_declared` | A widget sent a payload that does not fit, or a type its node does not declare | Fix the widget or the node's `messages` with `patch_canvas` |
 
 **Sheets.** `sheets_not_enabled`: do not retry here. Use `create_table` (`Database`) for structured records and simple arithmetic. `sheet_unavailable`: the engine did not answer or an earlier edit is still landing; resend the same call in a few seconds (an `edit_sheet` that answered `{ pending: true }` is kept and applied once, so do not resend it). `sheet_not_found`: call `list_sheets`. `sheet_exists`/`sheet_limit`: pass `replace: true`, or drop one of the 20. `sheet_reference`: use A1 refs (`B2`, `'Sheet1'!A1:C10`). `sheet_edit_invalid`: one cell per edit, typed as a person would. `sheet_too_large`: split the call (500 edits, 10,000 cells read or formatted, 1 MiB). `sheet_structure_invalid`: fix the entry named by `reason` (whole rows `5:7` or columns `C:D`, an existing tab, a valid tab name; `describe_sheet` lists tabs and names). `sheet_too_large` with `details.reason: "WorkbookTooLarge"`: a sheet holds at most 100,000 filled cells, 25,000 formulas and 50 tabs (`details.limit`); nothing was written, so clear what it no longer needs or put the rest in another sheet. With `details.reason: "ImportTooLarge"`: the file is over the import limit in `details.max` (an .xlsx also by its unpacked size); split it. `sheet_import_xlsx`: an .xlsx becomes a new sheet (`create_sheet({ fileId })`); only a .csv imports into an existing one. `sheet_import_failed`: re-save as .xlsx or UTF-8 .csv. `sheet_conflict`: someone changed what your write touches since its `baseTx`; nothing was written, so read again (`details.cells`), decide, and resend with the new `baseTx`. To take back your own `edit_sheet` at tx N, `edit_sheet({ revertTo: "N-1", baseTx: "N" })`; a conflict there means others built on it, so tell the person instead. `#DIV/0!` and the like are cell values, not errors.
 
@@ -123,7 +123,7 @@ A limit refusal stored nothing, and nothing is ever removed to make room.
 - `not_in_workspace`: your key's person is not in the `workspace` you named. Call `list_workspaces`
   and use one whose `role` is not null, or leave `workspace` out to act in your home workspace.
 - `workspace_not_found`: no workspace has that id or slug. Use one from `list_workspaces`.
-- `component_exists` from `copy_component`: the other workspace already has a component of that
+- `component_exists` from `copy_widget`: the other workspace already has a widget of that
   name. Ask the person which to keep; delete the one there first only if they say so.
 - `unknown_data_source` when moving a canvas with `update_canvas { id, workspace }`: the target
   workspace has no source of a name the canvas declares. Ask a Lead there to add it.

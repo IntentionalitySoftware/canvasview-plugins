@@ -8,7 +8,7 @@
     "nodes": [
       {
         "id": "gate",
-        "kind": "component",
+        "kind": "widget",
         "title": "Buyer Portal",
         "uses": [
           "access"

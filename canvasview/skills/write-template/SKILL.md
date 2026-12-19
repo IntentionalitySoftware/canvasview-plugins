@@ -1,11 +1,11 @@
 ---
 name: write-template
-description: Write or use a multi-medium CanvasView template recipe (UI, 3D, PDF, Graphic, and/or Tier 2 TSX) that defines what a canvas is for, its blocks, design roles, behavior, and layout. Use for recurring workflows or before creating from a template.
+description: Write or use a multi-medium CanvasView template recipe (Core Widgets, UI, 3D, PDF, Graphic, and/or Custom Widgets in Tier 2 TSX) that defines what a canvas is for, its blocks, design roles, behavior, and layout. Use for recurring workflows or before creating from a template.
 ---
 
 # Write a template
 
-A template is a **recipe**. You describe the canvas once across any mix of declarative mediums (`ui`, `3d`, `pdf`, `graphic`) and Tier 2 TSX; each time it runs, an agent fills in `content` and CanvasView builds the canvas.
+A template is a **recipe**. You describe the canvas once across any mix of declarative mediums (`ui`, `3d`, `pdf`, `graphic`) and Custom Widgets (Tier 2 TSX); each time it runs, an agent fills in `content` and CanvasView builds the canvas.
 
 ## Design for the canvas, not a page
 
@@ -15,21 +15,21 @@ A canvas is a widescreen desktop space by default (landscape ~16:9, wider than t
 
 ## Use a template
 
-1. `search_templates` (keep `searchId`; results include `mediums`: `UI`, `PDF`, `Graphic`, `3D`, Custom App), then `prepare_template { name, availableToolDomains?, hostProfile? }` (or `get_template`).
+1. `search_templates` (keep `searchId`; results include `mediums`: `UI`, `PDF`, `Graphic`, `3D`, "Custom Widget"), then `prepare_template { name, availableToolDomains?, hostProfile? }` (or `get_template`).
 2. **Check capability readiness, host alignment & clarifying questions first:** `prepare_template` partitions external dependencies into `readiness.blocking` (missing required workspace `dataSources`, read-only credentials on a write workflow, or missing required `toolDomain`—stop and remediate via `request_data_source` or user action) vs. `readiness.degraded` (optional capability absent with an explicit `whenMissing` fallback—proceed with `whenMissing` and record the degradation explicitly in `seedspec.notes` rather than silently fabricating synthetic mock rows). When a recipe declares `operations` with post-create `handlers` (`agent_backed`) instead of `standalone` `recipe.tools`, `prepare_template` emits a non-blocking warning if `hostProfile` is `ephemeral` (one-shot chat). It also returns `template.intake` checklists and combines standing workspace intake questions, the template's `questions`, `requires` choices, and missing block `content.questions` into `unansweredQuestions`. Whenever `requiredUnansweredCount` is greater than 0, ask the person those questions rather than inventing answers.
 3. Follow the active `guidance` (organization and workspace standing rules), `purpose`, `audience`, `outcome`, `voice`, `responsibilities`, and each block's `content`, `design`, and `behavior`.
 4. `validate_canvas { template, content, answers, ... }`: confirm zero errors and no remaining required `questions`.
 5. `create_canvas { idempotencyKey, template, content, answers, searchId, useCase }`: `content` is keyed by block name (object for single blocks, array for repeating ones), and `answers` (keyed by question `id`) records what was clarified right onto the live canvas's SeedSpec (`get_canvas_spec`). Omit optional blocks with no real data—and if the person asks for a shorter or focused run, omitting expected blocks or fields emits non-blocking `warnings` (`omitted_expected_block`, `below_expected_count`, `missing_expected_field`) rather than a hard stop.
-6. Blocks without `spec`, `ref`, `component`, or `source`—or blocks whose referenced workspace/open library component (`@scope/name`) is not installed—accept an inline fallback in `components: { <block>: { source } }`; otherwise unresolved component refs warn up front in `prepare_template` and skip with a `missing_component_ref` warning on `validate_canvas`/`create_canvas`.
+6. Blocks without `spec`, `ref`, `component`, or `source`—or blocks whose referenced workspace/open Library widget (`@scope/name`) is not installed—accept an inline fallback in `components: { <block>: { source } }`; otherwise unresolved widget refs warn up front in `prepare_template` and skip with a `missing_component_ref` warning on `validate_canvas`/`create_canvas`.
 
 Send only real content (`example` never reaches a canvas). A recipe shapes a canvas and seeds its SeedSpec, and never authorizes tool calls or external writes.
 
 ## Write or update a recipe
 
-Save via `save_template { recipe, note?, sourceCanvasId?, captureTools?, captureOperations?, notifyActiveCanvases?, upgradeHint? }` (returns `mediums`, bundled `tools` and `operations` summaries when present, `suggestions`, and keeps version history via `list_template_versions` / `restore_template_version`). To refine a template's instructions, `responsibilities`, `operations`, or `questions` without resending its blocks and example data, call `update_template_brief`. Only `name`, `purpose`, `blocks`, and `example` are required.
-- Pass `note` and `sourceCanvasId` when updating from a canvas review. When promoting a live canvas that has `create_tool` functions or a live operational skill/handlers, `save_template` with `sourceCanvasId` lifts `tools` (`captureTools`) and `seedspec.operations` (`captureOperations`, or automatically when omitted from `recipe`) into the saved recipe without copying live tool storage. Use synthetic `example` data only—never copy customer facts.
+Save via `save_template { recipe, note?, sourceCanvasId?, captureTools?, captureOperations?, notifyActiveCanvases?, upgradeHint? }` (returns `mediums`, bundled actions (`tools`) and `operations` summaries when present, `suggestions`, and keeps version history via `list_template_versions` / `restore_template_version`). To refine a template's instructions, `responsibilities`, `operations`, or `questions` without resending its blocks and example data, call `update_template_brief`. Only `name`, `purpose`, `blocks`, and `example` are required.
+- Pass `note` and `sourceCanvasId` when updating from a canvas review. When promoting a live canvas that has `create_action` functions or a live operational skill/handlers, `save_template` with `sourceCanvasId` lifts actions (`captureTools`) and `seedspec.operations` (`captureOperations`, or automatically when omitted from `recipe`) into the saved recipe without copying live action storage. Use synthetic `example` data only—never copy customer facts.
 - Bundle operational agent skills and per-request runbooks in `recipe.operations: { requiredCapabilities?: { toolDomains?, hostProfile?, listenerMode?, whenMissing? }, intake?, handlers?: { [messageType]: { summary, steps, writes?, callsTools?, requiresApproval?, failureModes? } }, skill? }`. Every key in `operations.handlers` is cross-validated against block `messages` declarations. `create_canvas { template }` seeds `operations` onto the live canvas (editable by canvas Managers only via `set_canvas_spec`), exposes the full Markdown runbook via `get_skill({ canvasId })`, `get_canvas_module({ id, name: "canvas/SKILL.md" })`, and `canvasview://canvases/{id}/modules/canvas%2FSKILL.md`, and automatically inlines matched `handlers[requestType]` in `get_context({ canvasId })` whenever `openRequests` are waiting. Operational skills are strictly narrowing-only and never override org/system safety rules or `approval_required` gates.
-- Bundle server-side tools in `recipe.tools: { <toolName>: { description, source, inputSchema, outputSchema, packages?, connections?, writes?, kind?, intervalSeconds?, writesPerSecond?, readOnly?, timeoutMs?, cases } }` whenever blocks call `callTool` / `canvas.tools.<name>` / `useTool` or agents trigger headless `call_tool` writes. `save_template` proves every bundled tool against its recorded `cases` in isolation before saving (`invalid_recipe` on failure), and `create_canvas { template, content }` provisions those pre-verified tools onto Version 1 with zero extra `create_tool` round-trips.
+- Bundle server-side Canvas Actions in `recipe.tools: { <actionName>: { description, source, inputSchema, outputSchema, packages?, connections?, writes?, kind?, intervalSeconds?, writesPerSecond?, readOnly?, timeoutMs?, cases } }` whenever blocks call `callAction` / `canvas.actions.<name>` / `useAction` or agents trigger headless `call_action` writes. `save_template` proves every bundled action against its recorded `cases` in isolation before saving (`invalid_recipe` on failure), and `create_canvas { template, content }` provisions those pre-verified actions onto Version 1 with zero extra `create_action` round-trips.
 - On `v2+` updates, pass `notifyActiveCanvases: true` and `upgradeHint` (`ask_user`, `apply_if_safe`, or `info_only`) only when live canvases should be offered the upgrade.
 - Add top-level `questions: [{ id, question, why?, options?, required?, target? }]` so agents ask high-leverage clarifying questions before creating, and `responsibilities: [{ who, owns, scope? }]` so returning agents and collaborators know who owns each part on the live canvas (`scope` block names expand automatically to live node IDs). Add `requires: ["access"]` (or `["title"]`) and `content.questions` where callers must confirm choices; add `tags: [{ name: "Daily brief", stacked: true }]` for recurring series.
 
@@ -82,7 +82,7 @@ Save via `save_template { recipe, note?, sourceCanvasId?, captureTools?, capture
 | `responsibilities` | Who owns or decides each part on the live canvas (`[{ who, owns, scope? }]`). |
 | `questions` | Clarifying intake questions agents ask before creating (`[{ id, question, why?, options?, required?, target? }]`). |
 | `capabilities` | Task-scoped external requirements (`[{ dataSource?, toolDomain?, access?, purpose?, whenMissing? }]`) checked by `prepare_template` (`blocking` when `whenMissing` is omitted, `degraded` when `whenMissing` names an honest fallback). |
-| `tools` | Bundled server-side `create_tool` functions (`{ <name>: { description, source, inputSchema, outputSchema, connections?, writes?, cases, ... } }`) proven on `save_template` and seeded onto Version 1 of every created canvas. Every connection source must appear in `dataSources`, and every `writes` key must satisfy `contract` when present. |
+| `tools` | Bundled server-side `create_action` functions (`{ <name>: { description, source, inputSchema, outputSchema, connections?, writes?, cases, ... } }`) proven on `save_template` and seeded onto Version 1 of every created canvas. Every connection source must appear in `dataSources`, and every `writes` key must satisfy `contract` when present. |
 | `operations` | Bundled operational contract & runbook (`{ requiredCapabilities?, intake?, handlers?, skill? }`): `handlers` keys must match block `messages`, seeded onto live canvases for zero-extra-turn `get_context` handler delivery and `get_skill({ canvasId })` / `canvasview://canvases/{id}/modules/canvas%2FSKILL.md`. |
 | `content.include`, `content.exclude` | What belongs here and what does not? |
 | `design.direction`, `design.avoid` | Visual direction and anti-patterns. |
@@ -91,7 +91,7 @@ Save via `save_template { recipe, note?, sourceCanvasId?, captureTools?, capture
 
 ## Blocks
 
-Give each block **one** of: `medium` + `spec` (`"ui"`, `"3d"`, `"pdf"`, or `"graphic"` declarative spec bound via `{ "$state": "/data/..." }` to `content`), `ref` (saved declarative or TSX library item; pair with `medium` if declarative), `component` (saved TSX), or `source` (inline TSX). Omit all of them when the creating agent supplies the spec or component from your brief.
+Give each block **one** of: `medium` + `spec` (`"ui"`, `"3d"`, `"pdf"`, or `"graphic"` declarative spec bound via `{ "$state": "/data/..." }` to `content`), `ref` (saved declarative or Custom Widget Library item; pair with `medium` if declarative), `component` (saved Custom Widget TSX), or `source` (inline TSX). Omit all of them when the creating agent supplies the spec or widget from your brief.
 
 | Field | Use |
 | --- | --- |
@@ -99,15 +99,15 @@ Give each block **one** of: `medium` + `spec` (`"ui"`, `"3d"`, `"pdf"`, or `"gra
 | `repeat` | `{ min, max, key }`: one node per item (`key` identifies items). |
 | `optional`, `tracks` | `optional`: omit when empty. `tracks`: receives tracked block's items in `data.items` with `nodeId`. |
 | `title`, `titleField`, `height` | Node title (fixed or from content field) and initial height reservation. |
-| `placement` | `"sidebar"` docks a `medium: "ui"` block in the left drawer, in block order. Omit it for the board. |
-| `opens`, `messages` | Valid on `ui` declarative blocks or TSX component blocks only. |
-| `packages`, `routes`, `uses` | **TSX component blocks only** (`medium`/`spec` blocks refuse these). |
+| `placement` | `"sidebar"` docks a `medium: "ui"` block in the left drawer, in block order. Omit it for the Board. |
+| `opens`, `messages` | Valid on `ui` declarative blocks or Custom Widget (TSX) blocks only. |
+| `packages`, `routes`, `uses` | **Custom Widget (TSX) blocks only** (`medium`/`spec` blocks refuse these). |
 
 ## Design roles & layout
 
-Never hardcode colors, fonts, corners, or spacing—set `design`: `emphasis` (`statement`, `primary`, `supporting`, `quiet`) and `surface` (`default`, `muted`, `accent`). Declarative blocks auto-inherit both Organization Design tokens and block roles; TSX components use `bg-block`, `text-block`, `text-block-muted`, `text-block-heading`, and the `block` prop.
+Never hardcode colors, fonts, corners, or spacing—set `design`: `emphasis` (`statement`, `primary`, `supporting`, `quiet`) and `surface` (`default`, `muted`, `accent`). Declarative blocks auto-inherit both Organization Design tokens and block roles; Custom Widgets use `bg-block`, `text-block`, `text-block-muted`, `text-block-heading`, and the `block` prop.
 
-Arrange with `{ "row": [...] }`, `{ "stack": [...] }`, and `{ "grid": "<repeating>", "columns": 2 }` (name each board block once; leave sidebar blocks out; repeating blocks inside a stack or grid).
+Arrange with `{ "row": [...] }`, `{ "stack": [...] }`, and `{ "grid": "<repeating>", "columns": 2 }` (name each Board block once; leave sidebar blocks out; repeating blocks inside a stack or grid).
 
 ## After saving & common mistakes
 

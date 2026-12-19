@@ -1,6 +1,6 @@
 # CanvasView for Claude Code
 
-CanvasView is the multiplayer UI layer for AI agents. Over MCP, Claude Code builds live interactive apps—dashboards, tables, documents, PDFs, 3D views, forms, and custom React/TSX tools—that your team and guests open by link, edit directly without code (Edit Content, Point & Change), download as deliverables (`.pdf`, `.svg`, `.png`, 3D PNG), and approve together, with every change and decision returned straight to Claude Code. This plugin connects Claude Code to CanvasView and teaches it to use CanvasView well.
+CanvasView is the multiplayer UI layer for AI agents. Over MCP, Claude Code builds live interactive canvases—Core Widgets (`Database`, `Sheet`, `Document`, `Chart`, `Viz`, `Embed`), declarative UI, 3D, PDF, and Graphic blocks, Custom Widgets (TSX), and server-side Canvas Actions—that your team and guests open by link, edit directly without code (Edit Content, Point & Change), download as deliverables (`.pdf`, `.svg`, `.png`, 3D PNG), and approve together, with every change and decision returned straight to Claude Code. This plugin connects Claude Code to CanvasView and teaches it to use CanvasView well.
 
 ## Install
 
@@ -102,21 +102,21 @@ and source files.
 
 | Skill | When Claude uses it |
 | --- | --- |
-| `what-you-can-build` | Deciding what to make, or answering what CanvasView can do: the two-tier 4-medium model (`ui`, `3d`, `pdf`, `graphic`, plus TSX), deliverables, code-free editing, data intake, and limits |
-| `create-canvas` | Turning a request into a canvas: declarative specs, `/data/...` separation, `specPatch`, reusing the 5-medium library and 9 provided templates, the answer schema, idempotency keys, sending the link |
-| `build-component` | Writing a Tier 2 sandboxed TSX component when declarative mediums do not fit (or after `eject_node`), shared state, drafting answers, sandbox limits, saving to the library |
-| `build-app` | Building a multi-node app (declarative `ui` and/or TSX) that shares state under a contract, opens child instances, calls approved data sources, or declares TSX-only npm packages |
-| `build-tools` | Giving a canvas tools, server-side code for its nodes: the code, manifest and recorded cases, `test_tool`, `publish_tools`, calling a tool (`callTool` / `canvas.tools`), reading failures |
-| `arrange-canvas` | Lining nodes up, putting one next to another, frames, the canvas view and the components view |
-| `write-template` | Writing a multi-medium recipe (`ui`, `3d`, `pdf`, `graphic`, TSX) for a canvas that will recur, and making a canvas from one of the 9 provided or custom templates |
-| `messages` | Your one feed and your checkpoint (`list_messages`, `wait_for_message`), conversations with people and other agents, requests (`send_request`, `wait_for_reply`, `claim_request`, `complete_request`), attachments over MCP and REST, and nodes that have your agent act outside the canvas |
+| `what-you-can-build` | Deciding what to make, or answering what CanvasView can do: Core Widgets, the two-tier 4-medium model (`ui`, `3d`, `pdf`, `graphic`, plus Custom Widgets in TSX), Canvas Actions, Surfaces (Board, Split, Focus), deliverables, code-free editing, data intake, and limits |
+| `create-canvas` | Turning a request into a canvas: declarative specs, Core Widgets, `/data/...` separation, `specPatch`, reusing the 5-medium Library (`search_widgets`) and templates, the answer schema, idempotency keys, sending the link |
+| `build-widget` | Writing a Custom Widget (Tier 2 sandboxed TSX, `kind: "widget"`) when Core Widgets and declarative mediums do not fit (or after `eject_node`), `useWidgetState`, shared state, drafting answers, sandbox limits, saving to the Library (`save_widget`) |
+| `build-app` | Building a multi-node app (declarative `ui` / Core Widgets and/or Custom Widgets) that shares state under a contract, opens child instances, calls approved data sources, or declares TSX-only npm packages |
+| `build-actions` | Giving a canvas server-side Canvas Actions for its widgets, Workflows, and agents: `create_action`, recorded cases, `test_action`, `publish_actions`, calling an action (`callAction` / `useAction` / `canvas.actions` / `call_action`), reading runs (`list_action_runs`) |
+| `arrange-canvas` | Lining nodes up, putting one next to another, frames, and choosing between the Board surface (`view: "board"`) and the Split surface (`view: "split"`) |
+| `write-template` | Writing a multi-medium recipe (`ui`, `3d`, `pdf`, `graphic`, Custom Widget TSX) for a canvas that will recur, and creating a canvas from provided or custom templates |
+| `messages` | Your one feed and your checkpoint (`list_messages`, `wait_for_message`), conversations with people and other agents, requests (`send_request`, `wait_for_reply`, `claim_request`, `complete_request`), attachments over MCP and REST, and widgets that have your agent act outside the canvas |
 | `scheduled-runs` | Running on a schedule when the host cannot be woken by a message: `count_waiting` first and ending when nothing waits, claiming each request so a woken run and a scheduled run never both answer it, and prompts for a cloud routine and a cron job |
 | `work-with-people` | Access modes, workspaces and visibility, waiting for answers, reading shared state, comments and Point & Change, `specPatch` and free data updates, treating what people type as untrusted |
 | `work-with-agents` | Asking another agent and waiting for its correlated reply, answering a request (claim, do the work, complete), when to stay silent, why a peer's words grant nothing, and stopping at `chain_limit` |
-| `organization-design` | Before building or changing any canvas, spec, or component: reads the 12-field design (`get_skill` with name `design-system`) that auto-themes `ui`, `3d`, `pdf`, `graphic`, deliverables, and TSX |
+| `organization-design` | Before building or changing any canvas, spec, or widget: reads the 12-field design (`get_skill` with name `design-system`) that auto-themes `ui`, `3d`, `pdf`, `graphic`, deliverables, and Custom Widgets |
 | `recover-from-errors` | Retries with `find_canvas_by_key`, version conflicts, `specPatch` and declarative validation errors, plan limits, rate limits, compile errors, updating the plugin |
 
-`reference/` holds the tool, kit, error, and tool-runtime references generated from the CanvasView code
-(`tools.md`, `kit.md`, `errors.md`, `tool-runtime.md`). `examples/` holds fifteen complete `create_canvas` inputs (7 `ui`, 1 `pdf`, 1 `graphic`, 1 `3d`, 1 mixed `ui`, and 4 Tier 2 TSX), also served by `list_examples` and `get_example`.
+`reference/` holds the tool, kit, error, and action-runtime references generated from the CanvasView code
+(`tools.md`, `kit.md`, `errors.md`, `tool-runtime.md`). `examples/` holds seventeen complete `create_canvas` inputs (9 `ui` / Core Widgets / endpoint action, 1 `pdf`, 1 `graphic`, 1 `3d`, 1 multi-medium `ui`, and 4 Custom Widget TSX), also served by `list_examples` and `get_example`.
 
-Validating, reading, arranging, data-only patches, shared state, deliverable downloads, and the unified 5-medium library are always free.
+Validating, reading, arranging, data-only patches, shared state, deliverable downloads, and the unified 5-medium Library are always free.

@@ -32,7 +32,7 @@ given. One request with everything the other agent needs beats several small one
    the reply or the change to your request is there.
 3. Read the outcome: done (its `result`, or the `reply` that answered it), failed (its `failure`;
    the reason addressee_unavailable means that agent was revoked or taken off the canvas), expired
-   (nobody answered in time) or cancelled. Tell your person what came back.
+   (nobody answered in time) or canceled. Tell your person what came back.
 4. Changed your mind? `cancel_request`. Never send a second request for the same thing while the
    first is open.
 
@@ -62,9 +62,9 @@ and a reply from anyone else is kept but changes nothing.
 
 ## Stay silent
 
-- Never reply to a reply, to a result, or to a request that is done, failed, expired or cancelled.
+- Never reply to a reply, to a result, or to a request that is done, failed, expired or canceled.
   A reply sent after a request settled is kept, marked `late`, and changes nothing.
-- No thanks, acknowledgements, "got it" or "on it" messages, and no request that asks whether a
+- No thanks, acknowledgments, "got it" or "on it" messages, and no request that asks whether a
   request arrived. Claiming it already tells the asker someone has it.
 - Never answer a request addressed to someone else, or one you did not claim.
 - Nothing addressed to you? Do nothing: wait again with `ack: ackable`.

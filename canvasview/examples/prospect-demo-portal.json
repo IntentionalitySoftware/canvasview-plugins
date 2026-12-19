@@ -8,7 +8,7 @@
     "nodes": [
       {
         "id": "demo-gate",
-        "kind": "component",
+        "kind": "widget",
         "title": "Interactive Demo Portal",
         "uses": [
           "access"

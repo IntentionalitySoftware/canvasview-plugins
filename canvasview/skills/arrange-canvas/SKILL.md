@@ -1,6 +1,6 @@
 ---
 name: arrange-canvas
-description: Lay out, line up, space, move or resize nodes on a CanvasView canvas, and choose between the canvas view and the components view. Use when someone asks to tidy a canvas, put one thing next to another, or show parts side by side.
+description: Lay out, line up, space, move or resize nodes on a CanvasView canvas, and choose between the Board surface and the Split surface. Use when someone asks to tidy a canvas, put one thing next to another, or show parts side by side.
 ---
 
 # Arrange a canvas
@@ -70,7 +70,7 @@ check the returned layout.
 
 ## Frames
 
-A frame is a titled box that holds nodes and clips what sticks out, such as one stage of a tool canvas. `get_canvas`
+A frame is a titled box that holds nodes and clips what sticks out, such as one stage of a workflow canvas. `get_canvas`
 lists `frames` (`id`, `title`, `x`, `y`, `width`, `height`, `source`: `spec` or `live` for one a person drew, and
 `hidden` for a spec frame a person removed) and says which frame each node and instance is in (`frame`; structured
 content has `frameOf`). A frame is not content: no edges, names, colors or minimizing.
@@ -106,35 +106,31 @@ A canvas made from a template has a `plan`: rows, stacks and grids of node IDs i
 nodes by the plan and moves them as their real heights arrive, until someone moves a node. Tidy goes back to the plan.
 Remove it with `patch_canvas` `set { plan: null }`, or send a new one the same way.
 
-## Canvas view and components view
+## Board surface and Split surface
 
-Every canvas has two views:
+Every canvas has two primary layout surfaces (`?surface=board|split`, plus the single-widget **Focus** surface at `/c/<canvas>/<node>`):
 
-- **Canvas view**: nodes on a board, with edges. Best for an overview, many small nodes, and
-  showing how evidence leads to the decision.
-- **Components view**: the screen split into 1, 2 or 4 areas (two side by side, four in a two
-  by two grid), each showing nodes as tabs at full size. Best when people work closely with a
-  few large nodes: a contract beside its approval, a table beside its chart, a component that
-  needs room.
+- **Board surface (`view: "board"`)**: nodes on a 2D spatial board, with edges and frames. Best for an overview, many small widgets, Desk hubs, and showing how evidence leads to the decision.
+- **Split surface (`view: "split"`)**: the screen split into 1, 2 or 4 panes (two side by side, four in a two by two grid), each showing widgets as tabs at full size. Best when people work closely with a few large widgets: a contract beside its approval, a table beside its chart, or a Custom Widget that needs room.
 
-Set the shared arrangement and the view links open in:
+Set the shared pane arrangement and the surface links open in:
 
 ```json
 {
   "id": "<canvas id>",
   "panes": { "areas": 2, "tabs": [["addendum"], ["sign-off"]] },
-  "view": "components"
+  "view": "split"
 }
 ```
 
 - Give one list of node IDs per area. Each node appears at most once; nodes you leave out are
-  open in no area. Without a default the view starts empty and people open the nodes they want.
+  open in no area. Without a default the Split surface starts empty and people open the widgets they want.
 - `sizes` sets each split's first region in percent (10 to 90): `[left]` for 2 areas,
   `[top, top left, bottom left]` for 4. Leave it out for even splits.
 - People can change their own screen without changing the default for others, and their screen
   remembers its own arrangement for each area count. A new default you set reaches people who
   have not arranged their own screen.
-- A hidden tab is unmounted, so a component reloads when its tab is shown again. Values in
+- A hidden tab is unmounted, so a widget reloads when its tab is shown again. Values in
   shared state survive; values in React state do not.
 - Small screens show one area: the person's one-area arrangement.
 

@@ -1,5 +1,5 @@
 {
-  "description": "A hybrid multi-node app sharing state under a contract: TSX loan inputs, a TSX amortization calculator, and a declarative UI line chart. The canvas refuses writes outside each role.",
+  "description": "A hybrid multi-node app sharing state under a contract: Custom Widget (TSX) loan inputs and amortization calculator with a declarative UI line chart. Refuses writes outside each role.",
   "input": {
     "idempotencyKey": "example-contract-app-replace-me",
     "title": "Loan model",
@@ -7,7 +7,7 @@
     "nodes": [
       {
         "id": "inputs",
-        "kind": "component",
+        "kind": "widget",
         "title": "Loan assumptions",
         "size": {
           "width": 380,
@@ -26,7 +26,7 @@
       },
       {
         "id": "calculation",
-        "kind": "component",
+        "kind": "widget",
         "title": "Payment summary",
         "size": {
           "width": 520,
