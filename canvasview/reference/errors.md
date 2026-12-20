@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.71.2. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.71.3. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ Plugin version 0.71.2. A failed MCP tool call returns `isError: true` with JSON 
 | `attachment_not_found` | 404 | Use an attachment ID from reserve_attachment, or from a message you can read. / This canvas's conversation has no such attachment. |
 | `attachment_too_large` | 413 | An attachment is at most 25 MiB. |
 | `attachments_unavailable` | 503 | Attachments are not available. Retry later. |
-| `cannot_eject_app` | 400 | … is a built-in host Canvas App and cannot be ejected to TSX source. Keep … in a declarative UI node and interact with it via structured tools, create_tool (tables), or @canvasview/kit hooks (useTableQuery, useTableMutation, useCanvasState) from a companion node. |
+| `cannot_eject_app` | 400 | … is a Core Widget and cannot be ejected to TSX. Keep it in a declarative UI node. Use create_action for table operations or useTableQuery, useTableMutation, and useCanvasState from @canvasview/kit in a companion Widget. |
 | `canvas_closed` | 409 | This canvas no longer takes files. / This canvas no longer takes comments. / This canvas is closed, has expired or was deleted, so it takes no new message, request or attachment. An expired canvas takes them again once it is extended (extend_canvas); a closed canvas is not reopened, and a deleted one is gone. The message says which it is. / This canvas no longer accepts changes. / This canvas is read-only. Only active canvases can write to a data source. / This canvas expires within a minute, so it sends no more requests. Extend it first. / This canvas no longer accepts requests. / A closed canvas cannot be reopened. |
 | `canvas_expired` | 409 | This canvas has expired. Extend or keep it to reopen it. |
 | `canvas_full` | 409 | This canvas holds … items, the most one canvas can. Remove an item, or place this one on another canvas. |
