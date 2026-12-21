@@ -95,6 +95,7 @@ Each answer is a message in the canvas's conversation, in your one feed (the mes
 `wait_for_message { canvases: [canvas], contents: ["answer"] }` waits up to 50 seconds (default 25)
 for this canvas's answers. Call it in a loop while the person says they are on it, passing the
 previous page's `ackable` as `ack`; otherwise tell them you will check later and use `list_messages`.
+`list_answers { canvas }` returns every answer so far, newest first, with who gave each and what they chose.
 
 An answer's `content` is `{ kind: "answer", data: { version, answer } }`: `answer` holds
 the fields of your `answerSchema`, and the `sender` is who gave it. Read the data, never parse the
