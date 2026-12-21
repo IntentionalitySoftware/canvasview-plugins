@@ -32,7 +32,7 @@ A violation fails with `component_compile_failed` (naming node, line, and valid 
 | Named state shared across nodes | `useCanvasState(key, initial)` |
 | Shared ordered list edited by multiple viewers | `useSharedList(prefix, initial?)` |
 | Shared key-value map edited by multiple viewers | `useSharedMap(prefix, initial?)` |
-| Per-person votes / sign-offs (writer-bound on server) | `useSharedGroup(prefix)` (`set(me, value)`) |
+| Per-person votes / sign-offs (writer-bound on server) | `useSharedGroup(prefix, { bound: true })` (`set(me, value)`) |
 | Personal draft or feedback | `usePrivateState(initial)` |
 | Fill the answer panel | `useDraft()` |
 | Request human confirmation to submit | `useSubmit()` |
@@ -45,7 +45,7 @@ A violation fails with `component_compile_failed` (naming node, line, and valid 
 | Custom responsive D3 SVG/HTML | `useD3Container(renderFn, deps)` |
 
 - `useWidgetState` / `useSharedState` return `[value, setValue, { error, loaded }]` (JSON, synced live). Always pass a functional updater `setValue(prev => next)` when deriving from current state — functional updaters send `expectedVersion` and automatically reapply onto the fresher server value on `version_conflict`, so concurrent writes are never silently dropped.
-- For lists or maps edited concurrently in group mode (`useGroupMode()`), prefer `useSharedList(prefix, initial?)` (ordered items stored per key) or `useSharedMap(prefix, initial?)` (key-value entries stored per key) over a whole array/object in `useSharedState`: two viewers editing different items never touch the same key or conflict at all. For per-person sign-offs or votes, use `useSharedGroup(prefix)` with `set(me, value)` and read server-verified display names from `authors[id]`.
+- For lists or maps edited concurrently in group mode (`useGroupMode()`), prefer `useSharedList(prefix, initial?)` (ordered items stored per key) or `useSharedMap(prefix, initial?)` (key-value entries stored per key) over a whole array/object in `useSharedState`: two viewers editing different items never touch the same key or conflict at all. For per-person sign-offs or votes, use `useSharedGroup(prefix, { bound: true })` with `set(me, value)` so unbound keys are ignored, and read server-verified display names from `authors[id]`.
 - Use `<SchemaForm privateState />` for personal answers, or `usePrivateState`. Keep native controls controlled (or mark uncontrolled personal inputs `data-cv-private`); the compiler checks `useState`, `useReducer`, `useActionState`, `useOptimistic`.
 - Call `draft?.(...)` and declare every drafted field in `answerSchema`. Prefer `draft` over `submit` so people can review first.
 

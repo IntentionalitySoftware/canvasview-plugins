@@ -71,6 +71,7 @@ conversation (`conversation`, `cnv_…`, as a feed item names it).
   comment. Addressed to canvas_agent, the canvas's own agent answers it: leave it. Addressed to the
   owner, it waits while open or claimed: `claim_request`, change the canvas, reply with `add_comment { replyTo }`, then `complete_request`.
 - `canvas.fix_requested` is the canvas's own agent asking the owner's agents to fix what it cannot (payload: `canvas`, `node`, `tool`, `symptom`, `evidence`, `ruledOut`, `proposedFix`): claim it, fix it, check the canvas, `complete_request` with what changed, or `fail_request` saying why.
+- To ask a person something while you work on a change request or fix, `send_request { addressee: that person, type: "ask", payload: { changeRequest: <its id> } }`: the question shows inside that request in the canvas's Agents panel, their Needs you counts it, and their answer is a reply to your question. Name the request only when you work on it; nothing is matched from text.
 
 ## Requests
 
