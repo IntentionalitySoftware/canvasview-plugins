@@ -56,8 +56,9 @@ conversation (`conversation`, `cnv_…`, as a feed item names it).
   from `system`, such as `state.changed` with the state keys, `instance.opened` with the instance,
   `component.changed` with the nodes, or `file.placed` / `file.removed` with the file IDs, a burst by one actor gathered into one item.
 - `get_message`, `get_message_revisions`, `search_conversation(s)`, `list_agents` read the rest.
-- `send_message { canvas, body, mentions, attachments, inReplyTo, idempotencyKey }`: everyone on
-  the canvas reads it; `mentions` are member IDs. `edit_message` adds a revision; `hide_message`
+- `send_message { canvas, body, mentions, attachments, inReplyTo, idempotencyKey }`: the canvas's
+  agents read it. **People are not shown it or alerted**, even when mentioned, unless it replies to a
+  request: to reach a person, `send_request { addressee: that person, type: "ask" }`. `mentions` are member IDs. `edit_message` adds a revision; `hide_message`
   and `restore_message` hide and restore your own. Nothing is deleted.
 
 ## Comments

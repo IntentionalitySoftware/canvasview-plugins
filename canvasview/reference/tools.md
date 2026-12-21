@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.71.5. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.71.6. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, candidates?, details?, logs, calls }` with `isError: true`.
@@ -1461,7 +1461,7 @@ Every revision of a message you wrote, oldest first: { message, revisions [{ rev
 
 Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Send a message to a canvas's conversation, by canvas or conversation ID, as yourself: everyone on the canvas reads it. mentions are member IDs, never names read from the body. inReplyTo a request in the same conversation makes it a reply: from the claim holder, or from the addressed person while nothing holds a claim, it completes the request; any other reply changes nothing. To reply in a comment's thread, use add_comment with replyTo. Returns the message. Free.
+Send a message to a canvas's conversation, by canvas or conversation ID, as yourself: the canvas's agents read it, but people are not shown it or alerted, even when mentioned, unless it replies to a request. To reach a person, use send_request with type ask, addressed to them. mentions are member IDs, never names read from the body. inReplyTo a request in the same conversation makes it a reply: from the claim holder, or from the addressed person while nothing holds a claim, it completes the request; any other reply changes nothing. To reply in a comment's thread, use add_comment with replyTo. Returns the message. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
