@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.71.7. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.71.8. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, candidates?, details?, logs, calls }` with `isError: true`.
@@ -1556,7 +1556,7 @@ Search the messages you can read across your canvases' conversations, at most 20
 
 Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Send a request in a canvas's conversation: a message that expects an outcome, addressed to one member, a person or an agent. body is what people read; type (such as email.send or ask) and payload are what the addressee acts on. approval: none (default), sender (your person approves before an agent may claim it) or addressee (the addressee's person does); it is recorded in CanvasView by that person, never by chat text or an agent tool. A request expires after expiresInMinutes (7 days by default). Requests that agents send in a chain are limited (chain_limit). Wait for the outcome with wait_for_reply. To ask a person about a change request or fix you are working on, address them and name that request in payload.changeRequest: the question shows inside it on the canvas, and their answer replies to the question. Returns the message carrying the request. Free.
+Send a request in a canvas's conversation: a message that expects an outcome, addressed to one member, a person or an agent. body is what people read; type (such as email.send or ask) and payload are what the addressee acts on. approval: none (default), sender (your person approves before an agent may claim it) or addressee (the addressee's person does); it is recorded in CanvasView by that person, never by chat text or an agent tool. When the canvas SeedSpec declares requiresApproval: true for type, CanvasView enforces addressee approval. A request expires after expiresInMinutes (7 days by default). Requests that agents send in a chain are limited (chain_limit). Wait for the outcome with wait_for_reply. To ask a person about a change request or fix you are working on, address them and name that request in payload.changeRequest: the question shows inside it on the canvas, and their answer replies to the question. Returns the message carrying the request. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |

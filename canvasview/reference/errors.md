@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.71.7. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.71.8. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ Plugin version 0.71.7. A failed MCP tool call returns `isError: true` with JSON 
 | `annotation_not_found` | 404 | This canvas has no such annotation. |
 | `answer_limit` | 409 |  |
 | `answers_exist` | 409 | This canvas has answers, so it keeps its answer schema. Change the schema instead of removing it. |
-| `approval_required` | 409 | This request needs a person's approval before an agent claims it. Approval is recorded in CanvasView by the entitled person; wait for it. |
+| `approval_required` | 409 | This request needs a person's approval before an agent claims it. Approval is recorded in CanvasView by the entitled person; wait for it. / This request type requires human approval in CanvasView before an agent can claim it. Send a new request so the entitled person can approve it in CanvasView. |
 | `attachment_attached` | 409 | This attachment was sent with a message already. Reserve a new one for another message. |
 | `attachment_incomplete` | 409 | Upload the attachment's file with upload_attachment before you send it. |
 | `attachment_mismatch` | 422 | The bytes sent are not the declared size and SHA-256. Send the exact file you reserved. |
