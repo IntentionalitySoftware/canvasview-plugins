@@ -127,6 +127,8 @@ See [contract-app.json](../../examples/contract-app.json) and [files-chart.json]
 
 ## Save to the unified 5-medium Library
 
+For `dataSchema` (and widget `messages` schemas), `pattern` and `patternProperties` keys must use a `^` prefix, ASCII letters, digits, spaces, `_`, `-` or simple character classes, one optional final `{n}` or `{min,max}` (up to 128), and optional `$` (examples: `^item_`, `^[A-Z]{3}$`, 128 characters max); use `enum` for fixed choices. For `format`, use linear-time formats (`date`, `time`, `date-time`, `duration`, `uri`, `uri-reference`, `uri-template`, `email`, `hostname`, `ipv4`, `ipv6`, `uuid`, `json-pointer`, `json-pointer-uri-fragment`, `relative-json-pointer`—use `uri`, not `url` or `regex`). Schemas with patterns or formats require strings and keys of at most 16,384 characters.
+
 Save reusable Custom Widgets via `save_widget` (`name` 2–64 lowercase/digits/hyphens, searchable `description`, optional Draft-7 `dataSchema` <= 16 KB, `cases` 1–10 named `{ name, data }` payloads <= 64 KB, `exampleData` <= 16 KB, `packages`, `routes`, and `note`) or promote an existing canvas node with `save_from_canvas` (automatically capturing `packages` and `routes`). Every save increments a monotonic `version`; reuse the latest with `{ kind: "widget", ref: "<name>", data }` (or pin `{ ref: "<name>", refVersion: N }`), inspect or restore history with `list_widget_versions` / `restore_widget_version`, or copy across workspaces via `copy_widget`.
 
 ## Review use

@@ -96,7 +96,7 @@ Give each block **one** of: `medium` + `spec` (`"ui"`, `"3d"`, `"pdf"`, or `"gra
 
 | Field | Use |
 | --- | --- |
-| `content.schema` | JSON Schema of the block's `data` (or one repeating item). |
+| `content.schema` | JSON Schema of the block's `data` (or one repeating item). Applies here and to `messages` schemas: for `pattern` and `patternProperties` keys, use `^` followed by simple ASCII literals or character classes, one optional final `{n}` or `{min,max}` (up to 128), and optional `$`, e.g. `^[A-Z]{3}$` (128 chars max); for `format`, use supported linear-time formats (use `uri`, not `url` or `regex`). Strings and keys in blocks with patterns or formats must stay within 16,384 characters. |
 | `repeat` | `{ min, max, key }`: one node per item (`key` identifies items). |
 | `optional`, `tracks` | `optional`: omit when empty. `tracks`: receives tracked block's items in `data.items` with `nodeId`. |
 | `title`, `titleField`, `height` | Node title (fixed or from content field) and initial height reservation. |
