@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.71.8. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.73.0. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -174,7 +174,7 @@ Plugin version 0.71.8. A failed MCP tool call returns `isError: true` with JSON 
 | `mention_not_member` | 422 | Mention only members of the conversation, by their person or agent ID. |
 | `message_not_found` | 404 | Use a message ID from read_messages or list_messages, in a canvas's conversation you can read. / This canvas has no such request. |
 | `messaging_unavailable` | 503 | Messaging could not be reached. Try again. / Messages are unavailable for a moment. Try again. |
-| `method_not_allowed` | 405, 404 | Use POST to save a node from a canvas. / Use POST to import a template SeedSpec. / Use GET to search …s. / Use POST to copy a widget. / Use GET to list … versions. / Use POST to restore a … version. / Use GET or POST to prepare a template. / Use PATCH to update a …'s brief. / Use GET to export a template SeedSpec. / Use GET, PUT or DELETE for a …. / Use PATCH or DELETE for a tag. / Use the method documented for this endpoint. / Stripe sends POST. / Clerk sends POST. |
+| `method_not_allowed` | 405, 404 | Use POST to save a node from a canvas. / Use POST to import a template SeedSpec. / Use GET to search …s. / Use POST to copy a widget. / Use GET to list … versions. / Use POST to restore a … version. / Use GET or POST to prepare a template. / Use PATCH to update a …'s brief. / Use GET to export a template SeedSpec. / Use GET, PUT or DELETE for a …. / Use PATCH or DELETE for a tag. / Use PUT to upload a Wasm module. / Use the method documented for this endpoint. / Stripe sends POST. / Clerk sends POST. |
 | `method_not_found` | 404 | No CanvasView SDK method is named ….… |
 | `modal_request_failed` | 502 | Hosted Modal compute did not answer in time or could not be reached. / Hosted Modal compute answered with HTTP … and a non-JSON body. |
 | `modal_unavailable` | 503 | The organization could not be asked about compute egress. Nothing was sent. / Hosted Modal compute is not configured on this deployment. |
@@ -296,7 +296,7 @@ Plugin version 0.71.8. A failed MCP tool call returns `isError: true` with JSON 
 | `template_version_not_found` | 404 | Template … has no saved version …. |
 | `template_with_spec` | 400 | Send template with content, or a full spec, not both. Remove …, or template. |
 | `tool_busy` | 429 | This canvas is running as many tool calls as it can. Try again in a moment. |
-| `tool_not_capturable` | 400 | Action "…" on canvas … was not authored with create_action (missing function.json) and cannot be captured automatically. Define tools.… explicitly in recipe.tools. / Tool "…" has malformed function.json metadata. / Tool "…" cannot be lifted into recipe.tools: …. |
+| `tool_not_capturable` | 400 | Action "…" on canvas … was not authored with create_action (missing function.json) and cannot be captured automatically. Define tools.… explicitly in recipe.tools. / Tool "…" has malformed function.json metadata. / Tool "…" has a different live Wasm declaration from function.json. Recreate the action before capturing it. / Tool "…" cannot be lifted into recipe.tools: …. |
 | `tool_not_found` | 404 | This canvas has no tool of that name. / This canvas's repository has no such tool. Send the tool's code, manifest and cases to test it. / There is no tools/… at …. |
 | `tool_replaced` | 409 | This version of the tool is no longer live. |
 | `tool_stopped` | 409 | This run of the tool is over. |
@@ -323,6 +323,16 @@ Plugin version 0.71.8. A failed MCP tool call returns `isError: true` with JSON 
 | `wake_limited` | 429 | The host's minimum time between wakes, or the agent's hourly or daily wake budget, held this back. The message says when to retry. |
 | `wake_not_configured` | 409 | This agent has no wake turned on. Its person sets one up in CanvasView on the Agents settings page. |
 | `wakes_unavailable` | 503 | This kind of wake is not available here, or wakes are off. The message says which. |
+| `wasm_archive_too_large` | 413 | Wasm archive "…" exceeds the npm package byte limit. |
+| `wasm_artifact_invalid` | 400 | Artifact "…" has conflicting declarations in the actions being captured. / Wasm artifact "…": … / Wasm artifact "…" is not declared in artifacts. / Wasm archive "…" is not a valid gzip-compressed npm tarball. / Wasm archive "…" uses extended tar headers. Use a USTAR archive with a regular Wasm member or upload the raw module. |
+| `wasm_hash_mismatch` | 400 | Wasm module "…" does not match its declared SHA-256. |
+| `wasm_imports_unsupported` | 400 | Wasm module "…" declares imports, but Canvas Actions provide none. |
+| `wasm_invalid` | 400 | Wasm module "…" is not valid WebAssembly. / No Wasm bytes were supplied for "…". |
+| `wasm_member_missing` | 404 | Wasm archive "…" does not contain "…". |
+| `wasm_missing` | 404 | Wasm archive "…" could not be fetched from the npm registry. / Wasm module "…" (…) is unavailable in this workspace. |
+| `wasm_size_mismatch` | 400 | Wasm module "…" is … bytes; its declaration says …. |
+| `wasm_too_large` | 413 | Wasm module "…" exceeds the raw limit of … bytes. |
+| `wasm_version_conflict` | 409 | Wasm artifact "…" …… already has a different digest. A changed binary needs a new exact version. |
 | `webhook_not_found` | 404 | Save a webhook endpoint first. |
 | `webhook_unavailable` | 503 | The Clerk webhook is not configured. |
 | `workflow_invalid` | 400 | Workflow source cannot be empty. / Keep workflow source within … KB. / Workflow source must export a default function (event, step, canvas), a named run(event, step, canvas) function, or a WorkflowEntrypoint subclass. / Use at most … workflows per canvas. |

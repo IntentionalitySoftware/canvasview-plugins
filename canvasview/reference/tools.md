@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.71.8. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.73.0. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, candidates?, details?, logs, calls }` with `isError: true`.
@@ -179,7 +179,7 @@ A canvas, node, connection, conversation, request or attachment that is not foun
 - [`search_templates`](#search_templates) (read-only)
 - [`get_template`](#get_template) (read-only)
 - [`export_template_seedspec`](#export_template_seedspec) (read-only)
-- [`import_template_seedspec`](#import_template_seedspec) (write)
+- [`import_template_seedspec`](#import_template_seedspec) (write, open-world)
 - [`delete_template`](#delete_template) (write, destructive, idempotent)
 - [`list_data_sources`](#list_data_sources) (read-only)
 - [`request_data_source`](#request_data_source) (write, idempotent, open-world)
@@ -1744,6 +1744,7 @@ Upload or replace a server-side Canvas Action as a JavaScript function: source e
 | `inputSchema` | { type: "object", properties, required? } | yes | |
 | `outputSchema` | { type: "object", properties, required? } | yes | |
 | `packages` | record of string (at most 256 characters) | no | Default {}. |
+| `wasm` | { artifact, member? } | no | |
 | `connections` | record of string matching `^[a-z][a-z0-9-]{1,63}$` | no | Default {}. |
 | `modal` | boolean | no | Default false. |
 | `writes` | array of string (1 to 80 characters) (at most 20 items) | no | Default []. |
@@ -1762,6 +1763,7 @@ Nested fields:
 
 - `inputSchema`: `type`: "object"; `properties`: record of object; `required?`: array of string (at most 50 items)
 - `outputSchema`: `type`: "object"; `properties`: record of object; `required?`: array of string (at most 50 items)
+- `wasm`: `artifact`: { id, name?, description?, version, media_type, digest, size, urls, license, source, members?, provenance?, capabilities?, optional? }; `member?`: string (at most 1024 characters)
 - `cases`: `name`: string (1 to 80 characters); `input?`: record of JSON value; `sources?`: array of object (at most 20 items); `tables?`: record of object; `files?`: record of (string (at most 262144 characters) | object); `expect?`: { output?, state?, tables? }
 
 ## list_canvas_changes
@@ -1911,7 +1913,7 @@ After pushing to a canvas's repository, have the canvas read its newest commit, 
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-List a canvas's live Actions: { tools: [{ name, purpose, kind (call, poll or stream), input, output, intervalSeconds?, available, commit }] }. An Action is server-side code the canvas runs for its widgets and agents, such as a lookup against one of the organization's data sources; a widget calls it as canvas.actions.<name>(input). available is false while the canvas cannot run it. The code is never returned here; read it from the repository. Free.
+List a canvas's live Actions: { tools: [{ name, purpose, kind (call, poll or stream), input, output, intervalSeconds?, wasm?, available, commit }] }. An Action is server-side code the canvas runs for its widgets and agents, such as a lookup against one of the organization's data sources; a widget calls it as canvas.actions.<name>(input). The Wasm summary includes the artifact digest and, for an archive, the selected member and memberDigest. available is false while the canvas cannot run it. The code is never returned here; read it from the repository. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -1965,7 +1967,7 @@ Commit Actions to a canvas's repository and make that commit live, if every acti
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Read a canvas's newest Action runs: { kept, calls: [{ id, tool, commit, triggeredBy, by, sources, outcome, durationMs, requestBytes, responseBytes, at }], tools: [{ name, commit, status, reason, calls, failures }] }. action limits it to one action; limit 1 to 200 (default 50). sources names the data sources and credential names each run used, never values. Use it to see why an action is failing. The log keeps the newest 1000 runs. Free.
+Read a canvas's newest Action runs: { kept, calls: [{ id, tool, commit, triggeredBy, by, sources, outcome, durationMs, requestBytes, responseBytes, at }], tools: [{ name, commit, status, reason, calls, failures, wasm? }] }. A tool's details report its current Wasm artifact and selected archive member, with both digests. action limits it to one action; limit 1 to 200 (default 50). sources names the data sources and credential names each run used, never values. Use it to see why an action is failing. The log keeps the newest 1000 runs. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -2527,7 +2529,7 @@ Export a workspace or CanvasView template as a portable SeedSpec 0.5.0 SPEC.md f
 
 ## import_template_seedspec
 
-Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=false`, `openWorldHint=false`.
+Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=false`, `openWorldHint=true`.
 
 Import or remix a portable SeedSpec 0.5.0 SPEC.md template into a workspace. Pass the file as specMd, or, since an exported SPEC.md is usually over execute's 32 KB code limit, as attachment: save and edit what export_template_seedspec returned, reserve_attachment on a canvas of yours (everyone on it can read the file), PUT the file to its uploadUrl (or upload_attachment), send it with send_message({ canvas, body, attachments: [id] }), then pass attachment: id here. Pass dryRun: true first to inspect required connectors, tool domains, bundled tools, packages, and name collisions before saving. Pass name to rename on import, overwrite: true to save a new version over an existing template, and overwriteComponents: true to update existing bundled library components. Free.
 
@@ -2540,6 +2542,7 @@ Import or remix a portable SeedSpec 0.5.0 SPEC.md template into a workspace. Pas
 | `dryRun` | boolean | no | |
 | `overwrite` | boolean | no | |
 | `overwriteComponents` | boolean | no | |
+| `fetchArtifacts` | boolean | no | |
 | `note` | string (at most 300 characters) | no | |
 | `workspace` | string (1 to 64 characters) | no | |
 

@@ -91,6 +91,12 @@ Save via `save_template { recipe, note?, sourceCanvasId?, captureTools?, capture
 | `behavior.states`, `behavior.interactions`, `behavior.empty` | Lifecycle states, interactions, and empty state. |
 | `notes` | Anything no other field covers. |
 
+## Carry a Wasm action
+
+Keep binaries out of `SPEC.md`. The template's `artifacts` holds declarations; each action's `wasm: { artifact: "<id>", member?: "<path>" }` picks one module. Export places `artifacts` beside `recipe` in `extensions["canvasview.template"]`, including the member digest in the archive's `members` list. Preview an import to see both the selected `member` and `memberDigest`. To capture an existing action, pass `sourceCanvasId` and `captureTools: true` to `save_template`; you need to be an editor on that canvas and able to save templates in the destination workspace.
+
+Use `import_template_seedspec({ specMd, dryRun: true })` before importing. Its Wasm permission summary distinguishes byte identity from declared source origin, and reports imports only for bytes already checked. For a missing raw file, upload it to the destination workspace as described in build-actions. For an exact npm registry tarball, declare the archive's digest and size and the Wasm member's own digest and size. After reviewing the preview, either upload the tarball with `?member=<path>` or explicitly pass `fetchArtifacts: true` during import. Arbitrary HTTPS links are informational only; CanvasView never downloads from them or fetches Wasm during an action call.
+
 ## Blocks
 
 Give each block **one** of: `medium` + `spec` (`"ui"`, `"3d"`, `"pdf"`, or `"graphic"` declarative spec bound via `{ "$state": "/data/..." }` to `content`), `ref` (saved declarative or Custom Widget Library item; pair with `medium` if declarative), `component` (saved Custom Widget TSX), or `source` (inline TSX). Omit all of them when the creating agent supplies the spec or widget from your brief.
