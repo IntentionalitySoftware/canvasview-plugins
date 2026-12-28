@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.73.0. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.74.0. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -324,7 +324,8 @@ Plugin version 0.73.0. A failed MCP tool call returns `isError: true` with JSON 
 | `wake_not_configured` | 409 | This agent has no wake turned on. Its person sets one up in CanvasView on the Agents settings page. |
 | `wakes_unavailable` | 503 | This kind of wake is not available here, or wakes are off. The message says which. |
 | `wasm_archive_too_large` | 413 | Wasm archive "…" exceeds the npm package byte limit. |
-| `wasm_artifact_invalid` | 400 | Artifact "…" has conflicting declarations in the actions being captured. / Wasm artifact "…": … / Wasm artifact "…" is not declared in artifacts. / Wasm archive "…" is not a valid gzip-compressed npm tarball. / Wasm archive "…" uses extended tar headers. Use a USTAR archive with a regular Wasm member or upload the raw module. |
+| `wasm_artifact_invalid` | 400 | Artifact "…" has conflicting declarations in the actions being captured. / Wasm artifact "…": … / Wasm module "…" has a different declaration for artifact "…". Use one declaration per artifact ID, or give the other artifact its own ID. / Wasm artifact "…"… is not declared in artifacts. / Wasm archive "…" is not a valid gzip-compressed npm tarball. / Wasm archive "…" uses extended tar headers. Use a USTAR archive with a regular Wasm member or upload the raw module. |
+| `wasm_bundle_too_large` | 413 | The action's JavaScript and Wasm modules exceed the Dynamic Worker limit of 64 MiB uncompressed. |
 | `wasm_hash_mismatch` | 400 | Wasm module "…" does not match its declared SHA-256. |
 | `wasm_imports_unsupported` | 400 | Wasm module "…" declares imports, but Canvas Actions provide none. |
 | `wasm_invalid` | 400 | Wasm module "…" is not valid WebAssembly. / No Wasm bytes were supplied for "…". |
@@ -332,7 +333,7 @@ Plugin version 0.73.0. A failed MCP tool call returns `isError: true` with JSON 
 | `wasm_missing` | 404 | Wasm archive "…" could not be fetched from the npm registry. / Wasm module "…" (…) is unavailable in this workspace. |
 | `wasm_size_mismatch` | 400 | Wasm module "…" is … bytes; its declaration says …. |
 | `wasm_too_large` | 413 | Wasm module "…" exceeds the raw limit of … bytes. |
-| `wasm_version_conflict` | 409 | Wasm artifact "…" …… already has a different digest. A changed binary needs a new exact version. |
+| `wasm_version_conflict` | 409 | Wasm artifact "…" ……… already has a different digest. A changed binary needs a new exact version. |
 | `webhook_not_found` | 404 | Save a webhook endpoint first. |
 | `webhook_unavailable` | 503 | The Clerk webhook is not configured. |
 | `workflow_invalid` | 400 | Workflow source cannot be empty. / Keep workflow source within … KB. / Workflow source must export a default function (event, step, canvas), a named run(event, step, canvas) function, or a WorkflowEntrypoint subclass. / Use at most … workflows per canvas. |

@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.73.0. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.74.0. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, candidates?, details?, logs, calls }` with `isError: true`.
@@ -1744,7 +1744,7 @@ Upload or replace a server-side Canvas Action as a JavaScript function: source e
 | `inputSchema` | { type: "object", properties, required? } | yes | |
 | `outputSchema` | { type: "object", properties, required? } | yes | |
 | `packages` | record of string (at most 256 characters) | no | Default {}. |
-| `wasm` | { artifact, member? } | no | |
+| `wasm` | { artifact, member? } \| { modules } | no | |
 | `connections` | record of string matching `^[a-z][a-z0-9-]{1,63}$` | no | Default {}. |
 | `modal` | boolean | no | Default false. |
 | `writes` | array of string (1 to 80 characters) (at most 20 items) | no | Default []. |
@@ -1763,7 +1763,8 @@ Nested fields:
 
 - `inputSchema`: `type`: "object"; `properties`: record of object; `required?`: array of string (at most 50 items)
 - `outputSchema`: `type`: "object"; `properties`: record of object; `required?`: array of string (at most 50 items)
-- `wasm`: `artifact`: { id, name?, description?, version, media_type, digest, size, urls, license, source, members?, provenance?, capabilities?, optional? }; `member?`: string (at most 1024 characters)
+- `wasm (variant)`: `artifact`: { id, name?, description?, version, media_type, digest, size, urls, license, source, members?, provenance?, capabilities?, optional? }; `member?`: string (at most 1024 characters)
+- `wasm (variant)`: `modules`: record of object
 - `cases`: `name`: string (1 to 80 characters); `input?`: record of JSON value; `sources?`: array of object (at most 20 items); `tables?`: record of object; `files?`: record of (string (at most 262144 characters) | object); `expect?`: { output?, state?, tables? }
 
 ## list_canvas_changes

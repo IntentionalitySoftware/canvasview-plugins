@@ -32,6 +32,7 @@ the last page leaves or all have been silent for five minutes, and start again w
 
 ## What a tool can use
 
+- **Wasm engines**: declare one `wasm: { artifact }` in `tool.json` and use `import engine from "./tool.wasm"`, or declare `wasm: { modules: { crm: { artifact }, policy: { artifact } } }` and use `import crm from "./wasm/crm.wasm"` and `import policy from "./wasm/policy.wasm"`. Declarations can select `member` from a verified archive. Imports are compiled `WebAssembly.Module` objects; no `.wasm` files belong in Git. The Dynamic Worker module budget is 64 MiB for JavaScript plus all uncompressed module bodies.
 - **Data sources**: `fetch("https://<source>.source/<path>?<query>")`. The source must be in the
   manifest's `sources`, approved by a Lead of the canvas's workspace (`list_data_sources`, `request_data_source`) and
   declared in the canvas's `dataSources`. CanvasView attaches the secrets; the tool never sees them.
