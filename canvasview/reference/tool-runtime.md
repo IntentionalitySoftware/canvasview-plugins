@@ -17,11 +17,15 @@ A tool has a name (a lowercase letter, then up to 39 letters, digits or undersco
 
 `input` and `output` are `{ "type": "object", "properties": {...}, "required": [...] }`. A property is
 a string, number, integer or boolean, an array of those, or a flat object or array of flat objects.
-A field not in `properties` is refused, in input and in output. Input: 64 KB at most. Output: 256 KB.
+A field not in `properties` is refused, in input and in output. Input: 64 KB at most. Output: 768 KB.
+Both limits count UTF-8 bytes of the JSON. Return a range or page for larger data.
 
 ## Call, poll, stream
 
 - `call`: runs when a component or an agent calls it. The output goes only to the caller.
+  An MCP `execute` script can process the full result, but its answer has a separate 256 KB
+  limit. Return just the needed rows or a summary from the script. An oversized MCP answer
+  can be refused after the action ran; don't retry writes just because the answer was too large.
 - `poll`: the canvas calls it every `intervalSeconds` with input `{}`. Nobody receives its output.
 - `stream`: the canvas starts it once. Open a WebSocket to a source with
   `fetch(url, { headers: { Upgrade: "websocket" } })`, call `response.webSocket.accept()`, write each

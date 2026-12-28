@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.74.1. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.75.0. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, candidates?, details?, logs, calls }` with `isError: true`.
@@ -1924,7 +1924,7 @@ List a canvas's live Actions: { tools: [{ name, purpose, kind (call, poll or str
 
 Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=true`, `idempotentHint=false`, `openWorldHint=true`.
 
-Run one of a canvas's live Actions and return { output }. input must fit the action's input schema from list_actions. An action reaches only the data sources its manifest names, through CanvasView, which attaches the organization's secrets; you never see them. Fails with tool_not_found for a name the canvas does not have, tool_unavailable while the canvas cannot run it, and tool_failed when the action itself fails. Active canvases only. Free for now.
+Run one of a canvas's live Actions and return { output }. input must fit the action's input schema from list_actions. In MCP execute, summarize or slice large action results in the script before returning them to the model; execute has a separate 256 KiB response limit. An action reaches only the data sources its manifest names, through CanvasView, which attaches the organization's secrets; you never see them. Fails with tool_not_found for a name the canvas does not have, tool_unavailable while the canvas cannot run it, and tool_failed when the action itself fails. Active canvases only. Free for now.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
