@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.74.0. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.74.1. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, candidates?, details?, logs, calls }` with `isError: true`.
@@ -1755,7 +1755,7 @@ Upload or replace a server-side Canvas Action as a JavaScript function: source e
 | `writesPerSecond` | integer (1 to 20) | no | |
 | `readOnly` | boolean | no | Default false. |
 | `timeoutMs` | integer (100 to 10000) | no | |
-| `cases` | array of { name, input?, sources?, tables?, files?, expect? } (at most 20 items) | yes | |
+| `cases` | array of { principal?, name, input?, sources?, tables?, files?, expect? } (at most 20 items) | yes | |
 | `dryRun` | boolean | no | Default false. |
 | `id` | string matching `^[a-f0-9]{32}$` | yes | |
 
@@ -1765,7 +1765,7 @@ Nested fields:
 - `outputSchema`: `type`: "object"; `properties`: record of object; `required?`: array of string (at most 50 items)
 - `wasm (variant)`: `artifact`: { id, name?, description?, version, media_type, digest, size, urls, license, source, members?, provenance?, capabilities?, optional? }; `member?`: string (at most 1024 characters)
 - `wasm (variant)`: `modules`: record of object
-- `cases`: `name`: string (1 to 80 characters); `input?`: record of JSON value; `sources?`: array of object (at most 20 items); `tables?`: record of object; `files?`: record of (string (at most 262144 characters) | object); `expect?`: { output?, state?, tables? }
+- `cases`: `principal?`: { kind, id, role }; `name`: string (1 to 80 characters); `input?`: record of JSON value; `sources?`: array of object (at most 20 items); `tables?`: record of object; `files?`: record of (string (at most 262144 characters) | object); `expect?`: { output?, state?, tables? }
 
 ## list_canvas_changes
 
@@ -1936,7 +1936,7 @@ Run one of a canvas's live Actions and return { output }. input must fit the act
 
 Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=true`.
 
-Dry-run one Action through the gate without making anything live. Send tool: { code, manifest, cases } to test code you have not published, or commit to test what the repository holds there (default: its newest commit). Returns { tool, passed, issues: [{ path, message, code }], cases }, where each case shows the requests the action made, the source and the names of the credentials attached, the state it wrote, its output and how long it took. With live: true, for an action whose manifest says readOnly, it runs once with input against the real data source, reading only, and returns the trace and a case made from it, ready to save in cases.json; nothing it writes reaches shared state. At most 30 tests a minute per canvas. Active canvases only. Free.
+Dry-run one Action through the gate without making anything live. Send tool: { code, manifest, cases } to test code you have not published, or commit to test what the repository holds there (default: its newest commit). Returns { tool, passed, issues: [{ path, message, code }], cases }, where each case shows the requests the action made, the source and the names of the credentials attached, the state it wrote, its output and how long it took. With live: true, for an action whose manifest says readOnly, it runs once with input against the real data source, reading only, and returns the trace and a case made from it, ready to save in cases.json; nothing it writes reaches shared state. For a call action, optionally pass a synthetic principal such as { kind: "person", id: "test:manager", role: "manager" }; recordings never use the real caller. At most 30 tests a minute per canvas. Active canvases only. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -1946,10 +1946,12 @@ Dry-run one Action through the gate without making anything live. Send tool: { c
 | `tool` | { code, manifest, cases? } | no | |
 | `live` | boolean | no | |
 | `input` | record of JSON value | no | |
+| `principal` | { kind, id, role } | no | |
 
 Nested fields:
 
 - `tool`: `code`: string (at most 262144 characters); `manifest`: any; `cases?`: any
+- `principal`: `kind`: "person" | "agent"; `id`: string matching `^test:[a-z][a-z0-9_-]{0,39}$`; `role`: "viewer" | "participant" | "editor" | "manager"
 
 ## publish_actions
 

@@ -91,6 +91,8 @@ Save via `save_template { recipe, note?, sourceCanvasId?, captureTools?, capture
 | `behavior.states`, `behavior.interactions`, `behavior.empty` | Lifecycle states, interactions, and empty state. |
 | `notes` | Anything no other field covers. |
 
+For an action that checks `context.principal`, give `recipe.tools.<name>.cases` synthetic caller fixtures (for example `principal: { kind: "person", id: "test:manager", role: "manager" }`). Prove both allowed and refused paths. Don't put live principal IDs into templates: each new canvas has its own IDs.
+
 ## Carry a Wasm action
 
 Keep binaries out of `SPEC.md`. The template's `artifacts` holds declarations; each action's `wasm: { artifact: "<id>", member?: "<path>" }` picks one module, or `wasm: { modules: { crm: { artifact: "crm-engine" }, policy: { artifact: "policy-engine", member: "dist/policy.wasm" } } }` picks several. The forms cannot be combined. Export places `artifacts` beside `recipe` in `extensions["canvasview.template"]`, including the member digest in the archive's `members` list. Preview an import to see both the selected `member` and `memberDigest`. To capture an existing action, pass `sourceCanvasId` and `captureTools: true` to `save_template`; you need to be an editor on that canvas and able to save templates in the destination workspace.

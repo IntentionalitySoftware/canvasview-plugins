@@ -4,13 +4,13 @@
 A tool has a name (a lowercase letter, then up to 39 letters, digits or underscores) and three files:
 - **`tool.js`**: one module, up to 256 KB, no npm imports. It must `export class Tool extends DurableObject`
   (imported from `cloudflare:workers`) with `async fetch(request)`. `await request.json()` gives
-  `{ input, trigger }`; `trigger` is `"call"`, `"poll"` or `"stream"`. Answer with
+  `{ input, trigger, principal }`; `trigger` is `"call"`, `"poll"` or `"stream"`. Answer with
   `return Response.json(output)`. A thrown error or a status outside 200 to 299 fails the call.
 - **`tool.json`**, the manifest, up to 32 KB; unknown fields are refused. Required: `purpose` (1 to
   500 characters), `kind`, `input`, `output`. Optional: `sources` (up to 5 data source names),
   `writes` (up to 20 shared-state keys, or prefixes ending `.*` or `:*`), `intervalSeconds` (5 to
   86400; required for a poll, refused otherwise), `readOnly` (default false), `timeoutMs` (100 to 10000).
-- **`cases.json`**: an array of 1 to 20 cases, up to 256 KB. A case is `{ name, input, sources, expect }`.
+- **`cases.json`**: an array of 1 to 20 cases, up to 256 KB. A case is `{ name, input, sources, expect, principal? }`.
   `sources` holds up to 20 recorded answers `{ source, method, path, status, body }` (`method` defaults
   to GET, `status` to 200; `path` starts with `/` and carries the query exactly as the tool writes it).
   `expect` is optional: `{ output, state }`, the exact output and the exact shared-state values written.
@@ -29,6 +29,19 @@ A field not in `properties` is refused, in input and in output. Input: 64 KB at 
 
 A poll or a stream requires no input and reaches people only through shared state. Both stop when
 the last page leaves or all have been silent for five minutes, and start again when someone returns.
+
+## Verified caller
+
+For direct calls, the host supplies `principal: { kind: "person" | "agent", id, role }` separately from `input`.
+The role is the caller's effective `viewer`, `participant`, `editor`, or `manager` role when the canvas admits the call. A later call sees role changes; calls already admitted to the queue keep their admission.
+The ID is opaque, stable for the same subject on this canvas, and different on other canvases. It never exposes a real user, key, organization, workspace, or canvas ID.
+An agent's ID identifies its credential, not its human owner. A Portal guest is identified only within their verified session.
+Polls, streams, and calls by the canvas's own workflows or steward receive `null`.
+Changing the locally parsed JSON cannot change the host's principal. Function actions get a frozen `context.principal`.
+
+Proof uses no real principal. To test a call policy, set `principal` beside `input` in a case, with a synthetic `id` such as `"test:manager"`.
+For a read-only recording, supply the same synthetic value to `test_action` with `live: true`; without it the recording has no caller.
+Treat opaque IDs as local policy data: a duplicated canvas uses fresh IDs and does not copy private action storage.
 
 ## What a tool can use
 
