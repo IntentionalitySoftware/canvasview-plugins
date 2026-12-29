@@ -2,7 +2,7 @@
 
 # CanvasView kit reference
 
-Plugin version 0.77.0. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), Core Widgets, `@canvasview/kit` building blocks and hooks for Custom Widgets (Tier 2 TSX), and how canvases are laid out.
+Plugin version 0.78.0. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), Core Widgets, `@canvasview/kit` building blocks and hooks for Custom Widgets (Tier 2 TSX), and how canvases are laid out.
 
 ## Widgets
 
@@ -559,11 +559,11 @@ Example data:
 
 ### FileCard
 
-Any file placed on the canvas, as a card: its name, what it is, its size and a Download button, for everyone who can open the canvas. Use it for a spreadsheet, an archive, an image too large for Image, or a PDF to hand over rather than read (Pdf shows one on the canvas); the file is downloaded, never opened or rendered on the canvas. Use it in a declarative UI widget, or inside a Custom Widget whose node declares uses: ["files"] (see files); in any other Custom Widget it has no file to show. The file is an attachment of the canvas's conversation that place_file put on the canvas, of any type, up to 25 MiB. A new canvas has no files, so add the node with patch_canvas after placing the file; create_canvas refuses it. If the file is later taken off the canvas, the node says so in a line of text.
+Show a file's name, type, size and Download button. A placed file is visible to everyone who can open the canvas. Place its conversation attachment first, then add the card; a Custom Widget can also show a placed file when its node declares uses: ["files"]. A workspace file is a live link shown only to workspace members who can open the canvas while it has access. A Lead links it through the canvas Files menu; a reference alone never gives access. Workspace links show in declarative FileCards, not Custom Widgets or public previews. Neither file is opened or rendered inside the card.
 
 | Prop | Type | Required | Description |
 | --- | --- | --- | --- |
-| `file` | string | yes | The placed file's ID (att_…), from place_file or list_canvas_files. Never a URL. |
+| `file` | string | yes | An attachment placed on this canvas (att_…) or a workspace file linked by its Files menu (wfile_…). Never a URL. |
 | `caption` | string | no | A line under the card, 1 to 500 characters. Shown as text, never as HTML. |
 
 Example data:
