@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.82.0. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.83.0. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ Plugin version 0.82.0. A failed MCP tool call returns `isError: true` with JSON 
 | `credential_revoked` | 403 | This key or connection was revoked or disconnected in CanvasView. Ask your person to connect you again. |
 | `customer_recovery_required` | 409 | Review the Stripe customers for this account before retrying. |
 | `data_content_type` | 502 | The data source answered with a type other than JSON or text. |
-| `data_method_not_allowed` | 405 | The owner has not allowed this method on the data source. |
+| `data_method_not_allowed` | 403, 405 | The owner has not allowed this method on the data source. |
 | `data_redirect` | 502 | The data source answered with a redirect, which CanvasView does not follow. Ask the owner to use the final URL. |
 | `data_request_too_large` | 413 | Keep a data request body within 256 KB. |
 | `data_response_too_large` | 502 | The data source answered with more than 1 MB. Ask for less, for example with a page size in query. |
