@@ -81,6 +81,7 @@ Save via `save_template { recipe, note?, sourceCanvasId?, captureTools?, capture
 | --- | --- |
 | `purpose` | Why does this exist? Required on recipe and every block. |
 | `audience`, `outcome`, `voice` | Who is it for, what does done look like, and how should it sound? |
+| `worksWellWith` | Optional array of 1–12 distinct app names (up to 48 characters each), e.g. `["Excel", "Google Sheets"]`. Tag only useful sources or workflows, not required connections. Use `update_template_brief` to change the list or `null` to clear it. |
 | `responsibilities` | Who owns or decides each part on the live canvas (`[{ who, owns, scope? }]`). |
 | `questions` | Clarifying intake questions agents ask before creating (`[{ id, question, why?, options?, required?, target? }]`). |
 | `capabilities` | Task-scoped external requirements (`[{ dataSource?, toolDomain?, access?, purpose?, whenMissing? }]`) checked by `prepare_template` (`blocking` when `whenMissing` is omitted, `degraded` when `whenMissing` names an honest fallback). |
