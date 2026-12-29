@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.76.0. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.77.0. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, candidates?, details?, logs, calls }` with `isError: true`.
@@ -2410,7 +2410,7 @@ Save a multi-medium template as a versioned recipe in a workspace's library (wor
 
 Nested fields:
 
-- `modules`: `name`: string (1 to 136 characters); `kind`: "behavior" | "intent" | "skill" | "policy" | "evaluation" | "reference" | "profile" | "workflow_intent"; `locator?`: string (1 to 200 characters); `digest?`: string matching `^sha256:[a-f0-9]{64}$`; `id?`: string matching `^[a-z0-9]+(?:[.-][a-z0-9]+)*$` (at most 160 characters); `appliesTo?`: { stages?, capabilities?, success_criteria? }; `format?`: { id, version?, url? }; `description`: string (1 to 400 characters); `content`: string (1 to 65536 characters)
+- `modules`: `name`: string (1 to 136 characters); `kind`: "behavior" | "intent" | "skill" | "policy" | "evaluation" | "reference" | "profile" | "workflow_intent" | "design"; `locator?`: string (1 to 200 characters); `digest?`: string matching `^sha256:[a-f0-9]{64}$`; `id?`: string matching `^[a-z0-9]+(?:[.-][a-z0-9]+)*$` (at most 160 characters); `appliesTo?`: { stages?, capabilities?, success_criteria? }; `format?`: { id, version?, url? }; `description`: string (1 to 400 characters); `content`: string (1 to 65536 characters)
 
 ## prepare_template
 
@@ -2521,7 +2521,7 @@ Read a multi-medium template of a workspace (workspace, else your home workspace
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Export a workspace or CanvasView template as a portable SeedSpec 0.5.0 SPEC.md file (bundling referenced workspace library components and workflow general intent) for sharing or remixing across workspaces. Set includeWorkflowCode: false for external/portable intent-only workflow sharing. Returns specMd, digest (shared file), packageDigest (full directory used for templateDigest), protocol, includeWorkflowCode, workflows, and bundledComponents. Free.
+Export a workspace or CanvasView template as a portable SeedSpec 0.6 SPEC.md file (bundling referenced workspace library components and workflow general intent) for sharing or remixing across workspaces. Set includeWorkflowCode: false for external/portable intent-only workflow sharing. Returns specMd, digest (shared file), packageDigest (full directory used for templateDigest), protocol, includeWorkflowCode, workflows, and bundledComponents. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -2534,7 +2534,7 @@ Export a workspace or CanvasView template as a portable SeedSpec 0.5.0 SPEC.md f
 
 Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=false`, `openWorldHint=true`.
 
-Import or remix a portable SeedSpec 0.5.0 SPEC.md template into a workspace. Pass the file as specMd, or, since an exported SPEC.md is usually over execute's 32 KB code limit, as attachment: save and edit what export_template_seedspec returned, reserve_attachment on a canvas of yours (everyone on it can read the file), PUT the file to its uploadUrl (or upload_attachment), send it with send_message({ canvas, body, attachments: [id] }), then pass attachment: id here. Pass dryRun: true first to inspect required connectors, tool domains, bundled tools, packages, and name collisions before saving. Pass name to rename on import, overwrite: true to save a new version over an existing template, and overwriteComponents: true to update existing bundled library components. Free.
+Import or remix a portable SeedSpec SPEC.md template (0.6, 0.5, or legacy 0.4) into a workspace. Pass the file as specMd, or, since an exported SPEC.md is usually over execute's 32 KB code limit, as attachment: save and edit what export_template_seedspec returned, reserve_attachment on a canvas of yours (everyone on it can read the file), PUT the file to its uploadUrl (or upload_attachment), send it with send_message({ canvas, body, attachments: [id] }), then pass attachment: id here. Pass dryRun: true first to inspect required connectors, tool domains, bundled tools, packages, and name collisions before saving. Pass name to rename on import, overwrite: true to save a new version over an existing template, and overwriteComponents: true to update existing bundled library components. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
