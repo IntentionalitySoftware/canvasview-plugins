@@ -42,6 +42,9 @@ const engine = (on: On, rig: Rig) => {
   const store = new Map<string, unknown>();
   on("mcp.connect", () => ({ value: rig.connected === false ? { isConnected: false as const, reason: "auth" as const, message: "Sign in." } : { isConnected: true, server } }));
   on("mcp.call", async (_$, e) => {
+    if (e.tool === "execute" && typeof e.args["code"] === "string" && e.args["code"].includes(".self.id")) {
+      return { value: { isError: false, content: [{ type: "text", text: JSON.stringify({ ok: true, result: self }) }] } };
+    }
     if (e.tool === "execute" && typeof e.args["code"] === "string" && e.args["code"].includes("list_messages")) {
       const answered = rig.addressed ?? page([]);
       const result = JSON.parse(answered.content[0]!.text);

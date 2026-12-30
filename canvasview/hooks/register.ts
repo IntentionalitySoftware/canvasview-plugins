@@ -10,18 +10,13 @@
  * - Turns are tracked on the main loop only; subagents receive nothing.
  */
 import type { EngineInterface, PluginOptions, Register } from "claude-code";
-import { answerOf, defaultTurnGapMillis, defaultTurnsPerHour, Feed, leaseRenewMillis, selfOf, type Delivery, type Host, type Saved, type Settings } from "./delivery";
+import { answerOf, defaultTurnGapMillis, defaultTurnsPerHour, Feed, leaseRenewMillis, selfOf, type Delivery, type Host, type Settings } from "./delivery";
 
 const command = "canvasview-feed";
 /** The key of the CanvasView server in this plugin's `.mcp.json`. */
 const bundledServer = "canvasview";
-/**
- * The store key: the bundled server is the only CanvasView connection the plugin follows, and
- * `$.mcp.connect` answers every name of that connection as one, so all its sessions share a lease.
- */
-const storeKey = "feed:canvasview";
 /** The tools whose answer may be a message this agent sent, which names it. */
-const sendTools = /__(send_message|send_request|add_comment|execute)$/;
+const sendTools = /__(send_message|send_request|add_comment)$/;
 
 const bounded = (value: unknown, fallback: number, min: number, max: number) => {
   const number = Number(value ?? fallback);
@@ -52,8 +47,8 @@ const hostOf = ($: EngineInterface, server: string, isLive: () => boolean): Host
   call: async (tool, args) => answerOf(await $.mcp.call(server, tool, { ...args })),
   submit: async (text) => isLive() && !("drop" in (await $.prompt.submit({ text }))),
   inject: async (text) => isLive() && !("deny" in (await $.session.append({ message: { type: "user", content: [{ type: "text", text }] } }))),
-  load: () => $.store.get(storeKey),
-  save: (record: Saved) => $.store.set(storeKey, record),
+  load: (key) => $.store.get(key),
+  save: (record, key) => $.store.set(key, record),
   now: () => $.clock.now(),
   sleep: (ms) => $.clock.sleep(ms),
   after: (ms, run) => {

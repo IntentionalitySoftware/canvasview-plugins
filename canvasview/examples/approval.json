@@ -1,5 +1,5 @@
 {
-  "description": "An approval of a document, with the clauses that need attention highlighted. Only invited people can open it.",
+  "description": "A private document approval for invited reviewers, with the clauses that need attention highlighted.",
   "input": {
     "idempotencyKey": "example-approval-replace-me",
     "title": "Approve the Acme data processing addendum",
@@ -7,6 +7,7 @@
     "question": "Can we sign the Acme data processing addendum as written?",
     "access": {
       "mode": "invited",
+      "visibility": "private",
       "invited": [
         "legal@example.com"
       ]

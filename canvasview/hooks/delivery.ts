@@ -49,9 +49,9 @@ export interface Host {
   submit(text: string): Promise<boolean>;
   /** Adds `text` for the model to the running turn, after the tool call in progress. */
   inject(text: string): Promise<boolean>;
-  load(): Promise<unknown>;
+  load(key: string): Promise<unknown>;
   /** Writes the record; throws when the store refuses it. */
-  save(record: Saved): Promise<void>;
+  save(record: Saved | Lease, key: string): Promise<void>;
   now(): Promise<number>;
   sleep(ms: number): Promise<void>;
   /** Runs `run` once after `ms`. */
@@ -65,13 +65,16 @@ export interface Overflow {
   readonly count: number;
 }
 
-/** What the plugin keeps in its store, shared by the sessions on this machine. */
-export interface Saved {
-  readonly version: 2;
-  /** The session that follows the feed, the claim it holds, and when it last said it still does. */
+const leaseKey = "feed:canvasview:lease";
+
+interface Lease {
   readonly holder: string;
   readonly epoch: number;
   readonly aliveAt: number;
+}
+
+export interface Saved extends Lease {
+  readonly version: 2;
   /** The ackable of the last page taken in, not yet passed to the server. */
   readonly ack: number | null;
   /** The highest cursor taken in. */
@@ -212,8 +215,13 @@ export const savedOf = (value: unknown): Saved | null => {
   };
 };
 
+const leaseOf = (value: unknown): Lease | null =>
+  isFields(value) && typeof value.holder === "string" && typeof value.epoch === "number" && typeof value.aliveAt === "number"
+    ? { holder: value.holder, epoch: value.epoch, aliveAt: value.aliveAt }
+    : null;
+
 /** Whether another session holds the lease now: renewed lately, and not from a clock ahead of ours. */
-const heldByOther = (stored: Saved | null, holder: string, now: number): boolean =>
+const heldByOther = (stored: Lease | null, holder: string, now: number): boolean =>
   stored !== null && stored.holder !== holder && stored.aliveAt <= now + clockSkewMillis && now - stored.aliveAt < leaseStaleMillis;
 
 const clock = (millis: number) => {
@@ -237,6 +245,7 @@ interface Snapshot {
 export class Feed {
   phase: Phase = "starting";
   private epoch = 0;
+  private storeKey = "";
   private ack: number | null = null;
   /** The last ack a wait passed, this session. */
   private acked = 0;
@@ -303,10 +312,14 @@ export class Feed {
     this.waitSince = null;
     if (!wasReady) return;
     try {
-      const stored = savedOf(await this.host.load());
+      const stored = leaseOf(await this.host.load(leaseKey));
       if (stored !== null && (stored.holder !== this.holder || stored.epoch !== this.epoch)) return;
       this.queue = this.queue.map((entry) => ({ ...entry, body: null }));
-      await this.host.save({ ...this.record(await this.host.now()), aliveAt: 0 });
+      await this.save(0);
+      const current = leaseOf(await this.host.load(leaseKey));
+      if (current?.holder === this.holder && current.epoch === this.epoch && current.aliveAt !== 0) {
+        await this.host.save({ ...current, aliveAt: 0 }, leaseKey);
+      }
     } catch {
       // The lease then goes stale by itself; the queue as last saved stays.
     }
@@ -339,7 +352,7 @@ export class Feed {
     this.queue = this.queue.filter((entry) => !taken.includes(entry));
     this.overflow = [];
     if (!(await this.persist())) {
-      this.restore(before);
+      if (this.phase === "ready") this.restore(before);
       return null;
     }
     return text;
@@ -347,13 +360,11 @@ export class Feed {
 
   /** The agent's own ID, from a message it sent: its own messages are not delivered back to it. */
   async noteSelf(agent: string): Promise<void> {
-    if (this.self === agent) return;
-    this.self = agent;
-    if (this.phase === "ready") await this.persist();
+    if (this.phase === "ready" && this.self !== agent) this.standDown();
   }
 
   describe(): string {
-    if (this.phase === "standby") return "CanvasView: another Claude Code session on this machine follows this agent's feed. This one takes over when that session ends.";
+    if (this.phase === "standby") return "CanvasView: standing by. This session checks its connection and follows its own feed once the machine lease is free.";
     if (this.phase !== "ready") return "CanvasView: not following the feed in this session.";
     const urgent = this.queue.filter((entry) => entry.urgent).length;
     const counted = this.overflow.reduce((sum, each) => sum + each.count, 0);
@@ -372,11 +383,13 @@ export class Feed {
     this.host.after(0, () => this.pump());
   }
 
-  private record(now: number): Saved {
-    return {
-      version: 2, holder: this.holder, epoch: this.epoch, aliveAt: now, ack: this.ack, through: this.through, self: this.self,
+  private async save(aliveAt: number): Promise<void> {
+    const lease = { holder: this.holder, epoch: this.epoch, aliveAt };
+    if (aliveAt !== 0) await this.host.save(lease, leaseKey);
+    await this.host.save({
+      version: 2, ...lease, ack: this.ack, through: this.through, self: this.self,
       queue: this.queue, overflow: this.overflow, starts: this.starts, woken: this.woken,
-    };
+    }, this.storeKey);
   }
 
   private snapshot(): Snapshot {
@@ -397,6 +410,9 @@ export class Feed {
     this.phase = "standby";
     this.generation += 1;
     this.waitSince = null;
+    this.acked = 0;
+    this.identity = null;
+    this.injected = [];
     this.restore({ ack: null, through: 0, queue: [], overflow: [], starts: [], woken: [] });
   }
 
@@ -407,22 +423,28 @@ export class Feed {
    */
   private async claim(): Promise<boolean> {
     try {
-      const stored = savedOf(await this.host.load());
+      if (heldByOther(leaseOf(await this.host.load(leaseKey)), this.holder, await this.host.now())) return false;
+      const answered = await this.host.call("execute", { code: "return (await canvasview.list_messages({ limit: 1 })).self.id;" });
+      if (!isFields(answered) || answered.ok !== true || typeof answered.result !== "string" || !/^agt_[0-9a-f]{32}$/.test(answered.result)) return false;
+      this.self = answered.result;
+      this.storeKey = `feed:canvasview:${this.self}`;
+      const stored = savedOf(await this.host.load(this.storeKey));
+      const lease = leaseOf(await this.host.load(leaseKey));
       const now = await this.host.now();
-      if (heldByOther(stored, this.holder, now)) return false;
-      if (stored !== null) {
+      if (heldByOther(lease, this.holder, now)) return false;
+      this.restore({ ack: null, through: 0, queue: [], overflow: [], starts: [], woken: [] });
+      if (stored !== null && stored.self === this.self) {
         this.ack = stored.ack;
         this.through = stored.through;
-        this.self = stored.self;
         this.queue = [...stored.queue];
         this.overflow = [...stored.overflow];
         this.starts = [...stored.starts];
         this.woken = [...stored.woken];
       }
-      this.epoch = (stored?.epoch ?? 0) + 1 + Math.floor(Math.random() * 1000);
-      await this.host.save(this.record(now));
+      this.epoch = (lease?.epoch ?? 0) + 1 + Math.floor(Math.random() * 1000);
+      await this.save(now);
       await this.host.sleep(claimSettleMillis);
-      const confirmed = savedOf(await this.host.load());
+      const confirmed = leaseOf(await this.host.load(leaseKey));
       if (confirmed?.holder === this.holder && confirmed.epoch === this.epoch) return true;
     } catch {
       // A store that fails takes no lease.
@@ -438,13 +460,13 @@ export class Feed {
    */
   private async persist(): Promise<boolean> {
     try {
-      const stored = savedOf(await this.host.load());
+      const stored = leaseOf(await this.host.load(leaseKey));
       if (stored !== null && (stored.holder !== this.holder || stored.epoch !== this.epoch)) {
         this.standDown();
         return false;
       }
-      await this.host.save(this.record(await this.host.now()));
-      const written = savedOf(await this.host.load());
+      await this.save(await this.host.now());
+      const written = leaseOf(await this.host.load(leaseKey));
       if (written === null || written.holder !== this.holder || written.epoch !== this.epoch) {
         this.standDown();
         return false;
@@ -474,6 +496,10 @@ export class Feed {
       const ack = this.ack;
       const page = pageOf(await this.host.call("wait_for_message", { ...(ack === null ? {} : { ack }), seconds: waitSeconds, limit: pageLimit }));
       if (generation !== this.generation || this.phase !== "ready") return;
+      if (page.self && page.self.id !== this.self) {
+        this.standDown();
+        return;
+      }
       // The wait moved the checkpoint to `ack` before it read: that much is done.
       if (ack !== null) this.acked = Math.max(this.acked, ack);
       const before = this.snapshot();
@@ -504,10 +530,7 @@ export class Feed {
 
   /** Queues the page's new items and keeps its ackable for the next wait. */
   private async takeIn(page: FeedPage): Promise<void> {
-    if (page.self) {
-      this.self = page.self.id;
-      this.identity = page.self;
-    }
+    if (page.self) this.identity = page.self;
     // Lost access: what waits from those conversations goes, text and all.
     if (page.revoked.length > 0) {
       const revoked = new Set(page.revoked);

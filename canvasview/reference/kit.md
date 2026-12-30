@@ -2,7 +2,7 @@
 
 # CanvasView kit reference
 
-Plugin version 0.85.0. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), Core Widgets, `@canvasview/kit` building blocks and hooks for Custom Widgets (Tier 2 TSX), and how canvases are laid out.
+Plugin version 0.85.1. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), Core Widgets, `@canvasview/kit` building blocks and hooks for Custom Widgets (Tier 2 TSX), and how canvases are laid out.
 
 ## Widgets
 
@@ -427,13 +427,13 @@ Example data:
 
 ### Approval
 
-A statement to approve or reject, with a comment that is required to reject. Records who decided.
+A statement to approve or reject, with a comment required to reject. Shared decisions show the writer recorded by the server.
 
 | Prop | Type | Required | Description |
 | --- | --- | --- | --- |
 | `statement` | string | yes | What the person approves or rejects. Shown as text, never as HTML. |
-| `field` | string | no | Draft { decision: "approved" \| "rejected", comment?, by } into this answer field, filling the answer panel. Declare it in answerSchema as type object: a field answerSchema does not have is refused. by is the viewer's name as the page knows it, or Someone. |
-| `stateKey` | string | no | Name a shared key for the same { decision, comment?, by }. New placements share this value within the block by default. |
+| `field` | string | no | Draft { decision: "approved" \| "rejected", comment? } into this answer field, filling the answer panel. Declare it in answerSchema as type object: a field answerSchema does not have is refused. |
+| `stateKey` | string | no | Name a shared key for the same { decision, comment? }. New placements share this value within the block by default. Use the state entry's updatedBy for attribution, never a name in the value. |
 
 Example data:
 

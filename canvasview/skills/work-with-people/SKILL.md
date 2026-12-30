@@ -32,7 +32,7 @@ Set `access` on `create_canvas`, or change it later with `set_canvas_access` (fr
 | --- | --- | --- |
 | `link` (default) | Anyone with the URL | Low-risk questions, people outside the company |
 | `signed_in` | Anyone signed in to CanvasView | Knowing who answered, verified names |
-| `invited` | Signed-in people whose verified email is on `invited` (1 to 50) | Anything confidential |
+| `invited` | Signed-in people whose verified email is on `invited` (1 to 50) | Confidential work with `visibility: "private"` |
 
 - Whatever the mode, its owner, the Leads of its workspace and the organization's Admins can open it,
   and so can its workspace's Contributors when visibility is `workspace` and every member when it is
@@ -51,11 +51,11 @@ Set `access` on `create_canvas`, or change it later with `set_canvas_access` (fr
   the result's `notified` says whether it was sent. Do not resend the same list to "remind" people.
 - **Adding a personal `note`:** pass `access.note` on `create_canvas` or top-level `note` on `set_canvas_access` (plain text, up to 280 characters, no links or email addresses—the canvas link is already in the email) only when you know something personal to the invitee that the canvas's `description` should not carry (for example, `"Especially curious what you think of Option B's hero copy."`). It is shown as a quote from the inviter in the invitation email and inbox and is never stored on the canvas. A `note` goes only with newly added addresses: sending `note` when no new address is invited is refused with `validation_error`.
 - Tightening access disconnects viewers who no longer qualify.
-- Choose the mode from the content, not from convenience: if the canvas shows anything the
-  person would not post publicly, use `invited`.
+- For confidential canvases, set both `mode: "invited"` and `visibility: "private"`.
+  Inviting people alone does not remove workspace or organization access.
 
 ```json
-{ "id": "<canvas id>", "mode": "invited", "invited": ["dana@example.com", "lee@example.com"] }
+{ "id": "<canvas id>", "mode": "invited", "visibility": "private", "invited": ["dana@example.com", "lee@example.com"] }
 ```
 
 ## Protected PIN portals & chrome-less embeds (zero-account guests)
