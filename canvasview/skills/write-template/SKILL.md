@@ -25,7 +25,7 @@ A canvas is a widescreen desktop space by default (landscape ~16:9, wider than t
 5. `create_canvas { idempotencyKey, template, content, answers, seedspec?, searchId, useCase }`: `content` is keyed by block name (object for single blocks, array for repeating ones), and `answers` (keyed by question `id`) records what was clarified right onto the live canvas's SeedSpec (`get_canvas_spec`). Record any degraded/omitted fallback sources and provenance in `seedspec.notes`.
 6. Blocks without `spec`, `ref`, `component`, or `source`—or blocks whose referenced workspace/open Library widget (`@scope/name`) is not installed—accept an inline fallback in `components: { <block>: { source } }`; otherwise unresolved widget refs warn up front in `prepare_template` and skip with a `missing_component_ref` warning on `validate_canvas`/`create_canvas`.
 
-Send only real content (`example` never reaches a canvas). A recipe shapes a canvas and seeds its SeedSpec, and never authorizes tool calls or external writes.
+Send only real content to `create_canvas`. A person can explicitly start a sample from the Templates store. A recipe shapes a canvas and seeds its SeedSpec, and never authorizes tool calls or external writes.
 
 ## Write or update a recipe
 
@@ -83,6 +83,7 @@ Save via `save_template { recipe, note?, sourceCanvasId?, captureTools?, capture
 | Field | Question |
 | --- | --- |
 | `purpose` | Why does this exist? Required on recipe and every block. |
+| `startWithSample` | Set `true` only for a starter that can open with complete, fictional `example.content` (no `example.components`). The Templates store offers one-step creation with sample data without recording sample data as the person's answers, while keeping required human intake enforced for agents and "Fill in details first". Unresolved `access` choices, `invited` access, blocking dependencies, and missing components prevent a sample start. Omit for normal setup. `update_template_brief` can set or clear it. |
 | `audience`, `outcome`, `voice` | Who is it for, what does done look like, and how should it sound? |
 | `worksWellWith` | Optional array of 1–12 distinct app names (up to 48 characters each), e.g. `["Excel", "Google Sheets"]`. Tag only useful sources or workflows, not required connections. Use `update_template_brief` to change the list or `null` to clear it. |
 | `gallery` | Optional `{ illustration?, task?, summary?, provide?, inside? }` (at least one field) for the Templates store. `illustration` is a built-in drawing ID (never markup or a URL; omit to keep the rendered canvas preview). `task` is `plan`, `improve`, `review` or `sell`. Write one line for `summary` (160 characters), optional `provide` (240; omit to derive from `questions`), and 1–8 `inside` labels (64 each). The card survives renaming and SeedSpec export. Replace the whole object via `update_template_brief`, or send `null` to clear. |
