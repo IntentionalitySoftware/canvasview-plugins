@@ -75,5 +75,5 @@ Placed files (`place_file` or user drop) render in declarative `ui` via `Image`,
   "source": "import { geoNaturalEarth1, geoPath } from \"d3-geo\";\n..." }
 ```
 
-- Exact versions only (up to 12; no `^`, `latest`, URLs, or git specs); must exist on npm, be >3 days old, not deprecated, and free of malware advisories (`validate_canvas` checks `nodes[i].packages.<name>` for free).
-- Include peer dependencies; never declare `react` or `react-dom` (React 19 is provided). Max 8 MB bundled per widget; runs in the sandbox with no network.
+- Exact versions only (no `^`, `latest`, URLs, or git specs); must exist on npm, be >3 days old, not deprecated, and free of malware advisories (`validate_canvas` checks `nodes[i].packages.<name>` for free).
+- Include peer dependencies; never declare `react` or `react-dom` (React 19 is provided). Runs in the sandbox with no network.

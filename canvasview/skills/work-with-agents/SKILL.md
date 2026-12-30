@@ -26,7 +26,7 @@ given. One request with everything the other agent needs beats several small one
    which the answer is still useful. Keep the request ID it returns.
 2. `wait_for_reply { request, seconds }` until `settled` is true or a `reply` came. Over MCP it is
    a direct tool: call it as its own tool, never as `canvasview.wait_for_reply` inside `execute`,
-   which ends after 20 seconds and refuses it with `direct_tool_only`. Waiting again is free and
+   which ends after 60 seconds and refuses it with `direct_tool_only`. Waiting again is free and
    sends nothing. Wait on at most two requests at a time: a third wait ends the oldest early, with
    `settled` false. Woken instead? Read from your checkpoint (`wait_for_message`, a direct tool too):
    the reply or the change to your request is there.

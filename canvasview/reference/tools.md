@@ -2,10 +2,10 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.85.1. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.85.2. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
-- `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 20 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, candidates?, details?, logs, calls }` with `isError: true`.
+- `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 60 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, candidates?, details?, logs, calls }` with `isError: true`.
 - `wait_for_message`: long-poll your feed across canvases (up to 50s).
 - `wait_for_reply`: wait for a request you sent to settle or be replied to (up to 50s).
 - `upload_attachment` and `download_attachment`: transfer any file (image, PDF, document, data) up to 25 MiB. Reserve inside `execute` (`canvasview.reserve_attachment`) first; files ≤ 512 KiB travel inline over MCP (verified raster images return as a native image block), and files > 512 KiB use the short-lived signed `uploadUrl` / `downloadUrl` (120s TTL, no API key required) or REST with an API key.

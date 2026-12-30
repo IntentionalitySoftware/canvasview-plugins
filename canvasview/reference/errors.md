@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.85.1. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.85.2. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -199,9 +199,8 @@ Plugin version 0.85.1. A failed MCP tool call returns `isError: true` with JSON 
 | `organization_changed` | 409 | This person is no longer in this organization. |
 | `organization_required` | 403 | Choose an organization to continue. / Join or create an organization in CanvasView to take part in this canvas. |
 | `package_build_failed` | 400 | The package could not be bundled for the sandbox. Use another version or another package. |
-| `package_build_timeout` | 503 | Bundling took longer than 25 seconds. Retry; later builds reuse the first. |
+| `package_build_timeout` | 503 | Bundling took longer than … seconds. Retry; later builds reuse the first. |
 | `package_build_unavailable` | 503 | Prepared package … is unavailable. Retry preparation. / The package builder could not be reached or failed. Retry in a minute. |
-| `package_bundle_too_large` | 400 | A component's packages bundle to more than 8 MB. Import smaller entry points or drop a package. |
 | `package_check_unavailable` | 503 | The npm registry or OSV could not be reached to check a version not checked before. Retry in a minute. |
 | `package_denied` | 400 | CanvasView blocks this package. Remove it. |
 | `package_dependency_missing` | 400 | A package needs another package it does not bundle, such as a peer dependency. Add it to packages. |
@@ -210,8 +209,8 @@ Plugin version 0.85.1. A failed MCP tool call returns `isError: true` with JSON 
 | `package_malware` | 400 | The version has a malware advisory in OSV. Remove the package. |
 | `package_not_found` | 404, 400 | This package is no longer stored. Ask the agent to update the canvas. / The package or its exact version is not on the npm registry. Check the name, or use a published version. |
 | `package_refused` | 400 | Several packages were refused for different reasons. issues lists each one. |
-| `package_request_too_large` | 400 | The packages in one request pull in more than 24 MB of code together. Send components that use packages in separate requests, or import smaller entry points. |
-| `package_too_large` | 400 | The package pulls in more than 10 MB of code. Import a smaller entry point or use a smaller package. |
+| `package_request_too_large` | 400 | The packages in one request pull in more than … MB of code together. Send components that use packages in separate requests, or import smaller entry points. |
+| `package_too_large` | 400 | The package pulls in more than … MB of code. Import a smaller entry point or use a smaller package. |
 | `package_too_recent` | 400 | The version was published less than 3 days ago. Use an older version; the message suggests one. |
 | `packages_unavailable` | 503 | The canvas's organization is unavailable. |
 | `parent_not_found` | 404 | Name a node of this canvas, or an instance on it, as the parent. |
