@@ -23,7 +23,7 @@ Choose `size: { width, height }` (width `160–3200`, height `80–2400`) to fit
 - **Auto-placement & visual inspection**: `edges` lay nodes out left-to-right (`flow`); without edges, nodes go in a widescreen `grid`. For custom multi-panel arrangements, position nodes with `arrange_canvas`, call `screenshot_canvas`, and visually inspect the rendered image (not just JSON diagnostics) for `...` truncation, nested scrollbars hiding rows, dead whitespace, and portrait aspect ratios.
 
 People can unpin a field from the item's menu without moving anything.
-Read `spec.nodes[].sizing` before writing `sizes`. Explicit sizes must obey active `free` bounds or the active `aspect` ratio and bounds, in logical pixels before `scale`. For 16:9, derive height as `width * 9 / 16` without rounding it. Native media must load on the board before its size can be changed; if the ratio cannot be read, set a known explicit ratio instead. **Reset size** on a selected card drops its fixed resize. `fit-content` and `fill-rows` are accepted but do not yet change layout.
+Read `spec.nodes[].sizing` before writing `sizes`. Use logical pixels before `scale`, within the active bounds. In `aspect` mode, keep the exact ratio (for 16:9, `width * 9 / 16` without rounding). Native media must load before resizing; if its ratio can't be read, set a known ratio. Setting `fit-content` lets that card grow into free space without moving it or its neighbors; **Open full page** is available when blocked. `fill-rows` shows as many whole rows as the allotted height allows. If a person pinned the card's size, the patch saves the rule but warns that the size stays fixed until they choose **Reset size**.
 
 ## Direct operations
 
