@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.86.1. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.87.0. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 60 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, candidates?, details?, logs, calls }` with `isError: true`.
@@ -158,6 +158,9 @@ A canvas, node, connection, conversation, request or attachment that is not foun
 - [`send_workflow_event`](#send_workflow_event) (write)
 - [`get_workflow_runs`](#get_workflow_runs) (read-only)
 - [`cancel_workflow_run`](#cancel_workflow_run) (write, destructive, idempotent)
+- [`build_canvas_from_seedspec`](#build_canvas_from_seedspec) (write, idempotent)
+- [`get_canvas_build`](#get_canvas_build) (read-only)
+- [`cancel_canvas_build`](#cancel_canvas_build) (write, idempotent)
 - [`list_workspaces`](#list_workspaces) (read-only)
 - [`read_kit`](#read_kit) (read-only)
 - [`get_kit_reference`](#get_kit_reference) (read-only)
@@ -2253,6 +2256,45 @@ Terminate an active or sleeping workflow run on a canvas and mark it canceled. E
 | --- | --- | --- | --- |
 | `id` | string matching `^[a-f0-9]{32}$` | yes | |
 | `runId` | string (4 to 128 characters) | yes | |
+
+## build_canvas_from_seedspec
+
+Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
+
+Have CanvasView's own agent build a stored SeedSpec source (import_template_seedspec) as a new canvas: it plans the pieces, builds each with the kit, actions and mayotray engines, checks the result (design tokens, action cases, the rendered board, the package's evaluators, its success criteria) and fixes what fails. Returns the canvas and the build; read progress with get_canvas_build. include names optional bundled packages to build too. Off unless your organization has builds turned on (builds_off).
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `workspace` | string (1 to 64 characters) | no | |
+| `name` | string (1 to 200 characters) | yes | |
+| `version` | integer (greater than 0) | no | |
+| `title` | string (1 to 120 characters) | no | |
+| `digest` | string matching `^sha256:[a-f0-9]{64}$` | no | |
+| `include` | array of string (1 to 400 characters) (at most 64 items) | no | |
+| `idempotencyKey` | string matching `^[A-Za-z0-9_.:-]+$` (8 to 100 characters) | yes | |
+
+## get_canvas_build
+
+Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
+
+Read a SeedSpec build of a canvas: status (running, built, built_unverified, needs_decision, failed, cancelled), the phase, each piece and what it made, every check with pass, fail, skip or unverified, and the model and CLEF cost. Leave out buildId for the canvas's latest builds. Editor access required. Free.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | string matching `^[a-f0-9]{32}$` | yes | |
+| `buildId` | string matching `^[a-f0-9]{32}$` | no | |
+| `limit` | integer (1 to 20) | no | |
+
+## cancel_canvas_build
+
+Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
+
+Cancel a running SeedSpec build of a canvas. What it built stays. Editor access required. Free.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | string matching `^[a-f0-9]{32}$` | yes | |
+| `buildId` | string matching `^[a-f0-9]{32}$` | yes | |
 
 ## list_workspaces
 
