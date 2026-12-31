@@ -20,6 +20,8 @@ Choose `size: { width, height }` (width `160–3200`, height `80–2400`) to fit
 People can drag and resize nodes and tidy the canvas themselves. Resending a canvas with `update_canvas`
 does not undo their moves: a position in the spec only wins when it is new or changed.
 
+Read `spec.nodes[].sizing` before writing `sizes`. Explicit sizes must obey active `free` bounds or the active `aspect` ratio and bounds, in logical pixels before `scale`. For 16:9, derive height as `width * 9 / 16` without rounding it. Native media must load on the board before its size can be changed; if the ratio cannot be read, set a known explicit ratio instead. **Reset size** on a selected card drops its fixed resize. `fit-content` and `fill-rows` are accepted but do not yet change layout.
+
 ## `arrange_canvas` operations
 
 Pass the canvas `id` and any of these. They apply in this order: `sizes`, `scales`, `layout`, `positions`,

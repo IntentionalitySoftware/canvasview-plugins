@@ -83,6 +83,7 @@ Save via `save_template { recipe, note?, sourceCanvasId?, captureTools?, capture
 | Field | Question |
 | --- | --- |
 | `purpose` | Why does this exist? Required on recipe and every block. |
+| `blocks.<name>.sizing` | Board sizing intent copied to every node expanded from the block, e.g. `{ mode: "aspect", ratio: [16, 9] }` for a deck. An executable SeedSpec 0.6 recipe keeps it on the block in `canvasview/recipe.json`; do not add a second sizing map. A live canvas export carries `extensions["canvasview.canvas"].sizing` by node ID, but SeedSpec builds do not yet apply that export map to built nodes. |
 | `startWithSample` | Set `true` only for a starter that can open with complete, fictional `example.content` (no `example.components`). The Templates store offers one-step creation with sample data without recording sample data as the person's answers, while keeping required human intake enforced for agents and "Fill in details first". Unresolved `access` choices, `invited` access, blocking dependencies, and missing components prevent a sample start. Omit for normal setup. `update_template_brief` can set or clear it. |
 | `audience`, `outcome`, `voice` | Who is it for, what does done look like, and how should it sound? |
 | `worksWellWith` | Optional array of 1–12 distinct app names (up to 48 characters each), e.g. `["Excel", "Google Sheets"]`. Tag only useful sources or workflows, not required connections. Use `update_template_brief` to change the list or `null` to clear it. |
