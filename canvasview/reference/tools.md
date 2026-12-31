@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.89.0. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.89.1. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 60 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, candidates?, details?, logs, calls }` with `isError: true`.
@@ -2745,12 +2745,14 @@ Import SeedSpec source or a runnable CanvasView recipe. Pass specMd with optiona
 
 Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=true`, `idempotentHint=true`, `openWorldHint=false`.
 
-Delete a saved template from a workspace (workspace, else your home workspace). Canvases already made from it are not affected. CanvasView's templates cannot be deleted (template_provided); deleting a saved one of the same name brings CanvasView's back. Free.
+Delete a saved template or recipe-free SeedSpec source (workspace, else your home workspace). Pass kind: recipe or source and the numeric version from search_templates. A changed kind or revision refuses without deleting. Older callers may omit both only for a workspace recipe with no source at that name or source deletion recorded there. Existing canvases and CanvasView's built-ins are not deleted. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `name` | string matching `^[a-z][a-z0-9-]{1,63}$` | yes | |
 | `workspace` | string (1 to 64 characters) | no | |
+| `kind` | "recipe" \| "source" | no | |
+| `version` | integer (greater than 0) | no | |
 
 ## list_data_sources
 
