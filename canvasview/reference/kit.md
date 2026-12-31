@@ -2,7 +2,7 @@
 
 # CanvasView kit reference
 
-Plugin version 0.90.5. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), Core Widgets, `@canvasview/kit` building blocks and hooks for Custom Widgets (Tier 2 TSX), and how canvases are laid out.
+Plugin version 0.90.6. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), Core Widgets, `@canvasview/kit` building blocks and hooks for Custom Widgets (Tier 2 TSX), and how canvases are laid out.
 
 ## Widgets
 
@@ -124,7 +124,7 @@ Nodes are placed automatically: flow (top to bottom along edges) when the canvas
 
 ### Database
 
-Preferred multiplayer Airtable-style virtualized database grid & kanban Core Widget for interactive, editable, or growing tables of any size (10 to 50k+ rows, backed by Canvas SQLite). Supports typed columns, formulas, resizable headers, personal & saved views, inline editing, and CSV export. Pass inline seed columns/rows or manage schema and live rows with create_table, query_table, mutate_table, and import_table_file.
+Preferred multiplayer Airtable-style virtualized database grid & kanban Core Widget for interactive, editable, or growing tables (up to 100,000 rows in Canvas SQLite). Supports typed columns, formulas, resizable headers, personal & saved views, inline editing, and CSV export. Pass inline seed columns/rows or manage schema and live rows with create_table, query_table, mutate_table, and import_table_file.
 
 | Prop | Type | Required | Description |
 | --- | --- | --- | --- |
