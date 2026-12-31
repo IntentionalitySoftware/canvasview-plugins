@@ -12,8 +12,8 @@ Use `arrange_canvas` instead of `update_canvas` for layout-only changes. Arrangi
 1. Read `get_canvas` for `layoutRevision`, the current boxes, `sizing`, frames, and other items in the way. Logical size is before scale; use rendered size to check what fits on the board. Leave locked cards and pinned sizes and memberships unchanged.
 2. Batch candidate widths with `measure_nodes({ id, nodes: [{ id: "script", widths: [440, 560, 680] }] })`. Use measured `naturalHeight` to avoid needless scroll, and `minContentWidth` only as the narrowest *tested* width that fits sideways. For row-fill use the row and viewport sample, not a height for all records. A pending or unsupported sample is not a measurement.
 3. Save only your proposed changes with `arrange_canvas({ id, preview: true, expectedLayoutRevision, positions, sizes, frames, newFrames })`. Positions are absolute. New frames take `{ id, title, x, y, width, height }`. The tool checks the boxes and frame padding and returns `previewId` without moving anything. Instances and annotations are obstacles; previews cannot rename, remove or empty an existing frame.
-4. Call `screenshot_canvas({ id, previewId, theme, viewport })` directly. Inspect the image, overlap, clipping, truncation and inner scroll. Revise the preview rather than the live board if it still needs work.
-5. Commit with `{ id, previewId, expectedLayoutRevision }` where allowed, or add `proposal: true` to offer it for a signed-in editor to apply, reject or undo. The first preview on an upgraded board needs a proposal. A preview that moves a pinned or spec-positioned card must start with `proposal: true`; its pins stay set. If the preview goes stale or expires, reread, measure and preview again.
+4. Call `screenshot_canvas({ id, previewId, theme, viewport })` directly as the same caller. A private preview can move a hand-pinned position; `pinnedMoves` names the cards or frames needing approval. Inspect the image for overlap, clipping, truncation and inner scroll before you offer it. Spec-declared positions still require `proposal: true` when creating the preview.
+5. Commit with `{ id, previewId, expectedLayoutRevision }` if `requiresProposal` is false. Otherwise add `proposal: true` to offer that saved preview for a signed-in editor to apply, reject or undo. Private previews stay invisible to editors until you offer them. Pins stay set. If the board changed (including a new pin) or the preview expired, reread, measure and preview again.
 
 ## Sizing and automatic layout
 
@@ -24,13 +24,13 @@ Pick candidate widths that suit the content: narrower for a focused note, wider 
 
 People can unpin a field from the item's menu without moving anything.
 Read `spec.nodes[].sizing` before writing `sizes`. For aspect cards copy `mediaFitSize` unchanged into the preview to size the viewport and leave room for captions. If absent, use `arrangeSize` for the whole-card ratio. Remeasure if the proof is stale; never pass raw `chrome` or `naturalHeight` as an aspect size. Check the photo before applying.
-`fit-content` lets a card grow into available space without moving it or its neighbors. **Open full page** is available when blocked. `fill-rows` shows as many whole rows as the allotted height allows. A pinned size stays fixed until the person chooses **Reset size**.
+For a `fit-content` card, send `sizes: { cardId: { width, measuredHeight } }` with `naturalHeight` from a ready sample at that exact width. Omit `height` to keep following content; the preview checks the measured box and the live card can grow later without moving its neighbors. **Open full page** is available when blocked. `fill-rows` shows as many whole rows as the allotted height allows. A pinned size stays fixed until the person chooses **Reset size**.
 
 ## Direct operations
 
 Pass the canvas `id` and any of these. They apply in this order: `sizes`, `scales`, `layout`, `positions`,
 `align`, `distribute`. `nodes` limits `layout`, `align` and `distribute` to those node IDs, and
-`spacing` sets the gap (default 40). Direct calls remain available on existing boards. A direct edit that names and changes a pinned field is refused. On boards without sizing rules or an applied preview, automatic movement (like making room or carrying a frame's members) may move pinned cards without clearing their position pins.
+`spacing` sets the gap (default 40). Direct calls remain available on existing boards. A direct edit that names and changes a pinned field is refused. On boards without sizing rules or an applied preview, direct arranging can still carry pinned cards indirectly. A spec patch keeps cards and frames where people placed them and reports any requested placement it kept unchanged; offer a move with `arrange_canvas` using `preview: true, proposal: true`.
 
 - `layout`: `flow`, `grid`, `row` or `column`.
 - `positions`: `{ "<node id>": { "x": 0, "y": 0 } }`, the top-left corner of each node.

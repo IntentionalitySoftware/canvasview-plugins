@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.90.11. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.90.14. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -181,9 +181,9 @@ Plugin version 0.90.11. A failed MCP tool call returns `isError: true` with JSON
 | `key_not_found` | 404 | Select a key you manage. / Select a disconnected agent. |
 | `layout_changed` | 409 | The board changed since this preview was made. Read get_canvas and make a new preview. / The media or design changed since this preview was made. Measure the card again and make a new preview. / The board changed after this arrangement was applied. Undo would overwrite newer changes. / The board changed before measurement. Call get_canvas, then measure_nodes again. |
 | `layout_preview_already_applied` | 409 | This preview was already applied. Call screenshot_canvas without previewId to photograph the live board. |
-| `layout_preview_not_found` | 404 | This arrangement preview expired or was discarded. Make a new preview from get_canvas. / This preview expired or was discarded. Call get_canvas, then arrange_canvas with preview: true. |
+| `layout_preview_not_found` | 404 | This arrangement preview expired or was discarded. Read get_canvas and make a new one with arrange_canvas. |
 | `layout_proposal_open` | 409 | An editor is already reviewing a proposed arrangement or can still undo it. |
-| `layout_review_required` | 409 | A signed-in editor must accept this arrangement on the board. Mark this preview as a proposal. |
+| `layout_review_required` | 409 | A signed-in editor must approve moving these pinned items. Offer the preview as a proposal. / A signed-in editor must accept this arrangement on the board. Mark this preview as a proposal. |
 | `library_history_limit` | 409 | This workspace can retain at most … … versions, including deleted items. Nothing was saved. |
 | `link_not_found` | 404 | This link no longer turns off emails. Sign in to CanvasView and turn them off in Account settings. |
 | `lock_not_held` | 409 | You no longer hold the editing lock. Acquire it again before changing the canvas. |

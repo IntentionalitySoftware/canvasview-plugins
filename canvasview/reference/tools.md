@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.90.11. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.90.14. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 60 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, candidates?, details?, logs, calls }` with `isError: true`.
@@ -389,7 +389,7 @@ Check the same input you would send to create_canvas, update_canvas or patch_can
 
 Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Read get_canvas for layoutRevision, measure_nodes for card fit, then send { id, preview: true, expectedLayoutRevision, positions?, sizes?, frames?, newFrames? }. Coordinates are absolute; sizes are logical pixels before scale. Photograph the returned previewId with screenshot_canvas. Commit with { id, previewId, expectedLayoutRevision } or add proposal: true for editor approval. The first preview on an upgraded board needs approval; moving pinned or spec-positioned cards requires proposal: true when creating the preview. Locked cards, instances and annotations cannot change in a preview. On layout_changed, reread and preview again. Direct layout edits remain available and respect pins as described in arrange-canvas. No spec version is created.
+Read get_canvas for layoutRevision, measure_nodes for card fit, then send { id, preview: true, expectedLayoutRevision, positions?, sizes?, frames?, newFrames? }. Coordinates are absolute; sizes are logical before scale. For fit-content use { width, measuredHeight } from naturalHeight at that width. Photograph the private previewId with screenshot_canvas. Commit with { id, previewId, expectedLayoutRevision } if requiresProposal is false; otherwise offer it with proposal: true for signed-in editor approval. Private previews can move hand-pinned positions and return pinnedMoves naming the cards and frames; they cannot be directly committed. A changed spec-declared position still requires starting with proposal: true. Locks, pinned sizes and pinned or declared memberships stay protected. On layout_changed, reread and preview again. Direct layout edits still respect pins. No spec version is created.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -399,7 +399,7 @@ Read get_canvas for layoutRevision, measure_nodes for card fit, then send { id, 
 | `distribute` | "horizontal" \| "vertical" | no | |
 | `spacing` | integer (0 to 1000) | no | |
 | `positions` | record of { x, y } | no | |
-| `sizes` | record of { width, height?, measurementRevision? } \| record of { width, height } | no | |
+| `sizes` | record of { width, height?, measuredHeight?, measurementRevision? } \| record of { width, height } | no | |
 | `scales` | record of number (0.2 to 1) | no | |
 | `locks` | record of boolean | no | |
 | `within` | string (1 to 64 characters) | no | |
@@ -1846,7 +1846,7 @@ Read an attachment of a message you can read, or a file placed on a canvas: for 
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Photograph a live board or stored preview (previewId) without applying it. Returns an image and diagnostics. Over MCP this is a direct tool, not inside execute. Editors only.
+Photograph a live board or stored preview (previewId) without applying it. Use the same caller that created a private preview, until it is offered. Returns an image and diagnostics. Over MCP this is a direct tool, not inside execute. Editors only.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -1870,7 +1870,7 @@ Nested fields:
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Measure card height, overflow, chrome and row fit at candidate outer widths without moving cards. For aspect cards, copy mediaFitSize unchanged into a preview to fit the media viewport, or use arrangeSize for the whole-card ratio when unavailable. Do not submit naturalHeight or chrome. Remeasure if the media-fit sample is stale. minContentWidth is the narrowest tested width without sideways overflow; Y compares with the current height. Unmeasured samples name why. Editors only.
+Measure card height, overflow, chrome and row fit at candidate outer widths without moving cards. For fit-content previews, copy a ready sample's width and naturalHeight as { width, measuredHeight }. For aspect cards, copy mediaFitSize unchanged into a preview to fit the media viewport, or use arrangeSize for the whole-card ratio when unavailable. Never submit naturalHeight or chrome as an aspect size. Remeasure if the sample is stale. minContentWidth is the narrowest tested width without sideways overflow; Y compares with the current height. Unmeasured samples name why. Editors only.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
