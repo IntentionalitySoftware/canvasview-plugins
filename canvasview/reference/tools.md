@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.90.7. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.90.8. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 60 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, candidates?, details?, logs, calls }` with `isError: true`.
@@ -2304,7 +2304,7 @@ Have CanvasView's own agent build a stored SeedSpec source (import_template_seed
 
 Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=true`, `idempotentHint=true`, `openWorldHint=false`.
 
-Apply a finished rearrangement (build_canvas_from_seedspec with rearrange: true) to the canvas its preview copies: the preview's frames, titles, declarative specs and positions replace the canvas's. Data, shared state, tables and actions are kept. Refused when the canvas changed since the preview was made (rearrange_stale). Editor access to both canvases required.
+Apply a finished rearrangement (build_canvas_from_seedspec with rearrange: true) to the canvas its preview copies: the preview's frames, titles, declarative specs and positions replace the canvas's. Data, shared state, tables and actions are kept. Where it would move a card or frame a person placed by hand, nothing is written: the places are offered to the canvas's signed-in editors as a proposal to accept or reject (the result's proposal), and applying again after they accept writes the rest. Refused when the canvas changed since the preview was made (rearrange_stale). Editor access to both canvases required.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
