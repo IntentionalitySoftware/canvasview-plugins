@@ -5,9 +5,14 @@ description: Lay out, line up, space, move or resize nodes on a CanvasView canva
 
 # Arrange a canvas
 
-Layout lives beside the canvas spec. Moving or sizing nodes with `arrange_canvas` is free, does
-not change the canvas version, and moves the nodes live in every open browser. Use it instead of
-`update_canvas` whenever only the arrangement changes.
+Use `arrange_canvas` instead of `update_canvas` for layout-only changes. Arranging is free and does not change the canvas version.
+
+## Preview a different arrangement
+
+1. Read `get_canvas` for `layoutRevision`, the current boxes, `sizing`, frames, and other items in the way. Logical size is before scale; use rendered size to check what fits on the board. Leave locked cards and pinned sizes and memberships unchanged.
+2. Call `arrange_canvas({ id, preview: true, expectedLayoutRevision, positions, sizes, frames, newFrames })` with only the changes you want. Positions are absolute. New frames take `{ id, title, x, y, width, height }`. The tool checks final boxes and frame padding and returns `previewId` without moving anything. Instances and annotations are obstacles; previews cannot rename, remove or empty an existing frame.
+3. Set `proposal: true` when previewing a move of a pinned or spec-positioned item, or when asking a signed-in editor to review any change. A valid private preview can also be offered later with `{ id, previewId, expectedLayoutRevision, proposal: true }`. Editors can apply, reject, or undo; pins stay set and no tool can accept a proposal.
+4. Commit a private preview with only `{ id, previewId, expectedLayoutRevision }` where allowed. The first preview applied on an upgraded board must be a proposal. If `layout_changed` is returned, reread the board and make a new preview. Previews expire after a day.
 
 ## Sizing and automatic layout
 
@@ -17,16 +22,14 @@ Choose `size: { width, height }` (width `160–3200`, height `80–2400`) to fit
 - **Widescreen desktop default (`width > height`, ~16:9)**: CanvasView is a zoomable infinite canvas—don't stack two `1600px` cards vertically into a portrait board (`1600 × 2040`). Place a `440–520px` summary/control rail beside a `1200–1600px` table (`~2100 × 1180`, 16:9) and align sibling heights flush.
 - **Auto-placement & visual inspection**: `edges` lay nodes out left-to-right (`flow`); without edges, nodes go in a widescreen `grid`. For custom multi-panel arrangements, position nodes with `arrange_canvas`, call `screenshot_canvas`, and visually inspect the rendered image (not just JSON diagnostics) for `...` truncation, nested scrollbars hiding rows, dead whitespace, and portrait aspect ratios.
 
-People can drag and resize nodes and tidy the canvas themselves. Resending a canvas with `update_canvas`
-does not undo their moves: a position in the spec only wins when it is new or changed.
-
+People can unpin a field from the item's menu without moving anything.
 Read `spec.nodes[].sizing` before writing `sizes`. Explicit sizes must obey active `free` bounds or the active `aspect` ratio and bounds, in logical pixels before `scale`. For 16:9, derive height as `width * 9 / 16` without rounding it. Native media must load on the board before its size can be changed; if the ratio cannot be read, set a known explicit ratio instead. **Reset size** on a selected card drops its fixed resize. `fit-content` and `fill-rows` are accepted but do not yet change layout.
 
-## `arrange_canvas` operations
+## Direct operations
 
 Pass the canvas `id` and any of these. They apply in this order: `sizes`, `scales`, `layout`, `positions`,
 `align`, `distribute`. `nodes` limits `layout`, `align` and `distribute` to those node IDs, and
-`spacing` sets the gap (default 40).
+`spacing` sets the gap (default 40). Direct calls remain available on existing boards. A direct edit that names and changes a pinned field is refused. On boards without sizing rules or an applied preview, automatic movement (like making room or carrying a frame's members) may move pinned cards without clearing their position pins.
 
 - `layout`: `flow`, `grid`, `row` or `column`.
 - `positions`: `{ "<node id>": { "x": 0, "y": 0 } }`, the top-left corner of each node.
