@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.90.8. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.90.9. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -179,7 +179,7 @@ Plugin version 0.90.8. A failed MCP tool call returns `isError: true` with JSON 
 | `invite_required` | 403 | Ask the owner to invite you. Only people they invited and members of the organization can do this. / Ask the owner to invite you. A link lets you view the canvas; the people the owner named read and write in its conversation. |
 | `key_limit` | 409 | Revoke an unused key before creating another. / A canvas holds at most … state keys, scoped keys included. |
 | `key_not_found` | 404 | Select a key you manage. / Select a disconnected agent. |
-| `layout_changed` | 409 | The board changed since this preview was made. Read get_canvas and make a new preview. / The board changed after this arrangement was applied. Undo would overwrite newer changes. / The board changed before measurement. Call get_canvas, then measure_nodes again. |
+| `layout_changed` | 409 | The board changed since this preview was made. Read get_canvas and make a new preview. / The media or design changed since this preview was made. Measure the card again and make a new preview. / The board changed after this arrangement was applied. Undo would overwrite newer changes. / The board changed before measurement. Call get_canvas, then measure_nodes again. |
 | `layout_preview_already_applied` | 409 | This preview was already applied. Call screenshot_canvas without previewId to photograph the live board. |
 | `layout_preview_not_found` | 404 | This arrangement preview expired or was discarded. Make a new preview from get_canvas. / This preview expired or was discarded. Call get_canvas, then arrange_canvas with preview: true. |
 | `layout_proposal_open` | 409 | An editor is already reviewing a proposed arrangement or can still undo it. |

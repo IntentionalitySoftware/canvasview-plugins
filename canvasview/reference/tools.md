@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.90.8. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.90.9. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 60 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, candidates?, details?, logs, calls }` with `isError: true`.
@@ -399,7 +399,7 @@ Read get_canvas for layoutRevision, measure_nodes for card fit, then send { id, 
 | `distribute` | "horizontal" \| "vertical" | no | |
 | `spacing` | integer (0 to 1000) | no | |
 | `positions` | record of { x, y } | no | |
-| `sizes` | record of { width, height } \| record of { width, height? } | no | |
+| `sizes` | record of { width, height?, measurementRevision? } \| record of { width, height } | no | |
 | `scales` | record of number (0.2 to 1) | no | |
 | `locks` | record of boolean | no | |
 | `within` | string (1 to 64 characters) | no | |
@@ -1868,7 +1868,7 @@ Nested fields:
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Measure card height, overflow, chrome and row fit at candidate outer widths without moving cards. For aspect cards, pass arrangeSize, not naturalHeight, to arrange_canvas: it follows the current outer-size rule. arrangeReason says why no size can be passed. minContentWidth is the narrowest tested width without sideways overflow; Y compares with the current height. Unmeasured samples name why. Editors only.
+Measure card height, overflow, chrome and row fit at candidate outer widths without moving cards. For aspect cards, copy mediaFitSize unchanged into a preview to fit the media viewport, or use arrangeSize for the whole-card ratio when unavailable. Do not submit naturalHeight or chrome. Remeasure if the media-fit sample is stale. minContentWidth is the narrowest tested width without sideways overflow; Y compares with the current height. Unmeasured samples name why. Editors only.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |

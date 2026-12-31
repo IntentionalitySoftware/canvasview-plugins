@@ -23,7 +23,7 @@ Pick candidate widths that suit the content: narrower for a focused note, wider 
 - **Auto-placement**: `edges` lay nodes out left-to-right (`flow`); without edges, nodes go in a widescreen `grid`.
 
 People can unpin a field from the item's menu without moving anything.
-Read `spec.nodes[].sizing` before writing `sizes`. For aspect cards pass the sample's `arrangeSize` to `arrange_canvas`. `naturalHeight` measures the media viewport at its ratio plus chrome, but the current layout rule still applies the ratio to the whole card. Check the photo for clipping before applying.
+Read `spec.nodes[].sizing` before writing `sizes`. For aspect cards copy `mediaFitSize` unchanged into the preview to size the viewport and leave room for captions. If absent, use `arrangeSize` for the whole-card ratio. Remeasure if the proof is stale; never pass raw `chrome` or `naturalHeight` as an aspect size. Check the photo before applying.
 `fit-content` lets a card grow into available space without moving it or its neighbors. **Open full page** is available when blocked. `fill-rows` shows as many whole rows as the allotted height allows. A pinned size stays fixed until the person chooses **Reset size**.
 
 ## Direct operations
