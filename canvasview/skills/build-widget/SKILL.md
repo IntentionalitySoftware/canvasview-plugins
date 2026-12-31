@@ -11,7 +11,7 @@ A Custom Widget node (`kind: "widget"`) runs your TSX in a sandboxed frame. Pair
 
 - One TSX file with a **default export** accepting `{ data, theme, size }` (`theme`: `"light"` or `"dark"`; `size.width`: node width).
 - **Static imports from `react`, `@canvasview/kit`, and declared `packages`** only. No dynamic `import()`, no `require`, and do not name identifiers `require` or `exports`.
-- At most 64 KB of source; whole canvas (including `data`) under 4 MB.
+- At most 256 KiB of UTF-8 source; whole canvas (including `data`) under 7 MiB.
 
 A violation fails with `component_compile_failed` (naming node, line, and valid exports) and charges nothing. Run `validate_canvas` first (free).
 

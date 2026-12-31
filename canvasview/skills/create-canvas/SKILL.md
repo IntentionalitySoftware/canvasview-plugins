@@ -105,4 +105,4 @@ Before improving a shared canvas or building a similar one, call `read_canvas_en
 
 - Using legacy `kind: "component"` (use `kind: "widget"` for Custom Widgets) or `@1` refs (removed), putting `"data"` in `spec.state`, or omitting `field` from `answerSchema`.
 - Leaving wide tables, charts, or comparison views squeezed into a narrow width instead of sizing nodes for their content.
-- Exceeding the 4 MB canvas limit or writing one giant monolithic Custom Widget when combining Core Widgets and declarative `ui`/`pdf`/`graphic`/`3d` blocks with a focused Custom Widget would be cleaner.
+- Exceeding the 7 MB canvas limit or writing one giant monolithic Custom Widget when combining Core Widgets and declarative `ui`/`pdf`/`graphic`/`3d` blocks with a focused Custom Widget would be cleaner.

@@ -79,7 +79,7 @@ Nothing is charged when a call fails these checks or fails validation.
 - `invalid_input`: read each `issues[].path` (for example `nodes.2.data` or `nodes.2.spec.elements.root`, or `reserved_state_key` if `"data"` was put inside `spec.state`) and its message, fix exactly that, and retry with the same key. Check catalog props against [kit.md](../../reference/kit.md).
 - `component_compile_failed`: the message names the node and line, such as `ideas, line 3: Import only react or @canvasview/kit, not "lodash".` See the build-widget skill.
 - `component_not_found`: a `ref` names no saved Library widget. Run `search_widgets`, or send `medium` + `spec` (declarative) or `source` (Custom Widget TSX).
-- `payload_too_large`: the canvas is over 4 MB. Send less data: summarize, or keep the rows
+- `payload_too_large`: the canvas is over 7 MB. Send less data: summarize, or keep the rows
   that matter.
 - `unknown_nodes`: `arrange_canvas` named a node that is not on the canvas. Read `get_canvas`.
 

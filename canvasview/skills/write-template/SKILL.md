@@ -106,6 +106,12 @@ Keep binaries out of `SPEC.md`. The template's `artifacts` holds declarations; e
 
 Use `import_template_seedspec({ specMd, dryRun: true })` before importing. Its Wasm permission summary lists each named `module`, digest and claimed source, distinguishes byte identity from declared origin, and reports imports only for bytes already checked. For a missing raw file, upload it to the destination workspace as described in build-actions. For an exact npm registry tarball, declare the archive's digest and size and the Wasm member's own digest and size. After reviewing the preview, either upload the tarball with `?member=<path>` or explicitly pass `fetchArtifacts: true` during import. Arbitrary HTTPS links are informational only; CanvasView never downloads from them or fetches Wasm during an action call.
 
+## Import a SeedSpec directory
+
+Use JSON `{ specMd, files, evaluators? }`: `specMd` is root `SPEC.md`, and `files` maps package-relative paths to their exact UTF-8 texts, including each child `bundled-packages/<child>/SPEC.md` and its companions. Keep optional children and their files; declared versions and directory digests must match even when optional. Put inert evaluator sidecars outside `files`, at `evaluators/evaluate.mjs` for the root and `evaluators/<child>/evaluate.mjs` for a child in the `evaluators` map. Neither evaluator nor child package code runs on import. The decoded SeedSpec source, evaluator sidecars, and their paths share a 15 MiB UTF-8 limit; the REST and attachment JSON envelope allows 24 MiB including escaping.
+
+If the root has no CanvasView recipe, the workspace stores a versioned source for later implementation; no runnable template is installed. Use `export_template_seedspec { name, version?, manifestOnly: true }` to see paths, sizes and manifest bodies, following `nextIndexCursor` if present. Get large files or `pendingManifests` individually with `{ name, version, file, chunk: 0 }` and follow `nextChunk`. Use plain export over REST for an exact round-trip of the directory. Revise the saved source with `overwrite: true` and `baseVersion` set to its latest stored integer revision.
+
 ## Blocks
 
 Give each block **one** of: `medium` + `spec` (`"ui"`, `"3d"`, `"pdf"`, or `"graphic"` declarative spec bound via `{ "$state": "/data/..." }` to `content`), `ref` (saved declarative or Custom Widget Library item; pair with `medium` if declarative), `component` (saved Custom Widget TSX), or `source` (inline TSX). Omit all of them when the creating agent supplies the spec or widget from your brief.

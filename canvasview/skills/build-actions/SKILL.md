@@ -123,6 +123,6 @@ Hosted Modal compute needs the Business plan (Team gets `402 plan_upgrade_requir
 
 ## Preparation, templates & lower-level runtime
 
-- CanvasView statically checks imports, packages, connection aliases, and state writes, bundles packages without executing submitted code, and runs every recorded case in an isolated throwaway runner before publishing. Failures preserve the live action. Re-run `create_action` with the same `name` to update; inspect live actions with `list_actions` (or CLI `canvasview actions list`) and run history/health with `list_action_runs`.
+- CanvasView statically checks imports, packages, connection aliases, and state writes, bundles packages without executing submitted code, and runs every recorded case in an isolated throwaway runner before publishing. Failures preserve the live action. An existing `name` is refused unless you give `create_action` `replace: true` to update it intentionally. Inspect live actions with `list_actions` (or CLI `canvasview actions list`) and run history/health with `list_action_runs`. A canvas can hold up to 64 actions, within its repository budget.
 - Bundle `create_action` definitions in reusable workspace templates via `save_template` (`recipe.tools` or `sourceCanvasId` + `captureTools: true`) so `create_canvas` provisions verified actions onto Version 1 automatically.
 - Use `publish_actions` (and `test_action`) only when authoring a raw Durable Object class directly; see the [runtime format](https://app.canvasview.dev/agents/tool-runtime.md).
