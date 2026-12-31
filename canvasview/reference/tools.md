@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.85.6. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.86.1. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 60 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, candidates?, details?, logs, calls }` with `isError: true`.
@@ -208,7 +208,7 @@ One compact read-only call showing where a canvas (with canvasId) or your accoun
 
 Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Create a shared canvas from Tier 1 declarative json-render specs (ui, 3d, pdf, graphic; default) or Tier 2 sandboxed React TSX widgets (escape hatch or via eject_node). Set placement: "sidebar" on a declarative ui node to dock it in the left drawer instead of the board. Call read_kit({ names }) to inspect specific declarative blocks, actions, or TSX exports (or get_kit_reference for a compact catalog overview and workspace design tokens), search_widgets to reuse saved items ({ kind: "declarative", medium?, ref, data } or { kind: "widget", ref, data }), and search_templates + prepare_template + get_template to create from a template ({ template, content, answers?, searchId }). Always write description (plain text up to 300 chars, no links or emails: what the canvas is for, what is wanted, and by when—shown first in invitation emails and on the canvas). Omit answerSchema for an ongoing collaborative canvas with no answer panel; pass stayOpen: true with answerSchema for multiple submissions. access.mode is link (default, View-only via URL), signed_in, or invited (up to 50 emails, each receiving an invitation email; optional one-time plain-text access.note up to 280 chars, refused without invited addresses). Invite participants so external guests can answer, vote, comment, or trigger node requests. access.visibility is private, workspace (default), or organization. Canvases are permanent unless expiresInHours (1 to 2160, or null) or workspace defaults set an expiry—set expiresInHours on short-lived decisions, polls, snapshots, or recurring runs. Pass workspace (id or slug from list_workspaces), tags (up to 10 names or { name, stacked: true }), optional checkpoint tag, and optional seedspec. Multi-node apps can declare contract (state/roles/scopes), opens ({ <type>: { ref, key, title?, access?, size?, opens? } } for live instances managed with change_instances), messages ({ <type>: { payload, result?, approval?, expiresIn? } } routed to the owner's feed; see the messages skill via get_skill), and approved dataSources (list_data_sources; defaults access to signed_in). Validate first for free with validate_canvas (start from list_examples / get_example), reuse idempotencyKey on retries, and fix any returned design warnings with patch_canvas.
+Create a shared canvas from declarative specs (ui, 3d, pdf, graphic), sandboxed TSX widgets, or a template. Preflight the same input for free with validate_canvas. Choose a unique idempotencyKey and keep it on retries of that input. Use get_example for working inputs, read_kit for component contracts, search_widgets to reuse a saved node by ref, or prepare_template for { template, content, answers?, searchId }. A declarative UI node can use placement: "sidebar". Omit answerSchema for no answer panel; set stayOpen: true for repeat submissions. Link access is view-only; invite participants to respond. Invited addresses (up to 50) receive email with the description and optional access.note. Specify expiresInHours for temporary canvases. Multi-node apps may declare a state/role contract, live instances via opens ({ <type>: { ref, key, title?, access?, size?, opens? } }), messages ({ <type>: { payload, result?, approval?, expiresIn? } }; see the messages skill), and approved dataSources (list_data_sources; defaults access to signed_in).
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -2266,13 +2266,13 @@ No input.
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Inspect 1 to 20 declarative components (ui, 3d, pdf, graphic), UI actions, @canvasview/kit TSX exports, hooks, or helper functions in full—returning exact props/params, slots, events, and an example in ~1–3 KB instead of reading the whole catalog. Pass name for a single item, names (up to 20) for a batch lookup in one call, or omit both (optionally with medium) for a compact catalog name index. Pass medium when a name exists in multiple mediums (e.g. Box, Text, Heading, Image, Row, Column, Table). Pass includeDesign: true only when you also need workspace visual design tokens. Free.
+Inspect 1 to 20 declarative components, UI actions, or @canvasview/kit TSX imports (including hooks/functions) with exact props or signatures. Pass name for one item or names for a batch; omit both for a compact name index. Use medium: "tsx" for the exact Kit import list or TSX-specific docs; declarative block names are not necessarily Kit imports. Pass ui, 3d, pdf or graphic as medium for declarative docs. Pass includeDesign: true only when you need workspace design tokens. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `name` | string (1 to 80 characters) | no | |
 | `names` | array of string (1 to 80 characters) (1 to 20 items) | no | |
-| `medium` | "ui" \| "3d" \| "pdf" \| "graphic" | no | |
+| `medium` | "ui" \| "3d" \| "pdf" \| "graphic" \| "tsx" | no | |
 | `includeDesign` | boolean | no | |
 | `workspace` | string (1 to 64 characters) | no | |
 
