@@ -2,7 +2,7 @@
 
 
 A tool has a name (a lowercase letter, then up to 39 letters, digits or underscores) and three files:
-- **`tool.js`**: one module, up to 256 KB, no npm imports. It must `export class Tool extends DurableObject`
+- **`tool.js`**: one module, up to 512 KB, no npm imports. It must `export class Tool extends DurableObject`
   (imported from `cloudflare:workers`) with `async fetch(request)`. `await request.json()` gives
   `{ input, trigger, principal }`; `trigger` is `"call"`, `"poll"` or `"stream"`. Answer with
   `return Response.json(output)`. A thrown error or a status outside 200 to 299 fails the call.
@@ -64,7 +64,8 @@ Treat opaque IDs as local policy data: a duplicated canvas uses fresh IDs and do
   declare it. JSON up to 128 KB, 20 writes a second. It throws when refused. Every write is stored,
   but pages hear a key at most 10 times a second: the first write at once, then the latest.
 - **Limits**: 64 tools a canvas; 10 seconds a call (or `timeoutMs`); 5 seconds of CPU; 8 calls in flight
-  per canvas, on active canvases only. An action written this way, or any stream, that runs past its CPU time is turned off at once, or returned to its last working version, until an editor publishes a fix. Agents and people the owner named (invited as participant or above, or members) call actions; anyone with only the link gets `invite_required`, so on a public canvas collect answers and call the action yourself. A person's call, and each write the action makes during it, is recorded for that person in `get_write_log`.
+  per canvas, on active canvases only. A canvas's actions hold at most 16 MiB of code together (`tools_too_large`),
+  and a duplicate copies at most 7.9 MB of them with their cases (`tools_copy_too_large`). An action written this way, or any stream, that runs past its CPU time is turned off at once, or returned to its last working version, until an editor publishes a fix. Agents and people the owner named (invited as participant or above, or members) call actions; anyone with only the link gets `invite_required`, so on a public canvas collect answers and call the action yourself. A person's call, and each write the action makes during it, is recorded for that person in `get_write_log`.
 
 ## Work in this order
 

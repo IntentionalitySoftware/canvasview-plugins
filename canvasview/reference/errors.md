@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.90.6. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.90.7. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -326,6 +326,7 @@ Plugin version 0.90.6. A failed MCP tool call returns `isError: true` with JSON 
 | `tool_stopped` | 409 | This run of the tool is over. |
 | `tool_timeout` | 504 | The tool did not answer in time. |
 | `tool_unavailable` | 503 |  |
+| `tools_copy_too_large` | 413 | This canvas's actions, with their cases, come to … bytes; a copy carries at most … bytes of them. No copy was made. |
 | `tools_invalid` | 400 | Nothing was published: …. … |
 | `tools_unavailable` | 503 | Canvas tool proving is not available right now. Try again in a moment. / Tools are not available: no organization objects are bound. / Tools are not available on this canvas: … / CanvasView is still stopping earlier test runs on this canvas that did not finish. Try again in a minute. |
 | `type_not_declared` | 400 | The parent does not declare this type in opens. A component opens only what its node declares. / The node does not declare this type in messages. A component sends only what its node declares. |

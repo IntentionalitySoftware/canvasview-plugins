@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.90.6. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.90.7. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 60 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, candidates?, details?, logs, calls }` with `isError: true`.
@@ -1889,7 +1889,7 @@ Create a server-side Canvas Action as a JavaScript function: source exports defa
 | --- | --- | --- | --- |
 | `name` | string matching `^[a-z][A-Za-z0-9_]{0,39}$` | yes | |
 | `description` | string (1 to 500 characters) | yes | |
-| `source` | string (1 to 262144 characters) | yes | |
+| `source` | string (1 to 524288 characters) | yes | |
 | `inputSchema` | { type: "object", properties, required? } | yes | |
 | `outputSchema` | { type: "object", properties, required? } | yes | |
 | `packages` | record of string (at most 256 characters) | no | Default {}. |
@@ -2100,7 +2100,7 @@ Dry-run one Action through the gate without making anything live. Send tool: { c
 
 Nested fields:
 
-- `tool`: `code`: string (at most 262144 characters); `manifest`: any; `cases?`: any
+- `tool`: `code`: string (at most 524288 characters); `manifest`: any; `cases?`: any
 - `principal`: `kind`: "person" | "agent"; `id`: string matching `^test:[a-z][a-z0-9_-]{0,39}$`; `role`: "viewer" | "participant" | "editor" | "manager"
 
 ## publish_actions
