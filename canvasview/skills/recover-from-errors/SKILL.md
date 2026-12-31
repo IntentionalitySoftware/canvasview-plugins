@@ -11,9 +11,8 @@ Read `fix` first:
 - When `fix.by === "person"`: stop retrying and hand the action to the person — name `fix.who`, explain `fix.what`, and give them `fix.url` directly.
 - When `fix.by === "agent"`: follow `fix.what` (such as calling `validate_canvas`, `get_canvas`, `acquire_canvas_lock`, or waiting before retrying).
 
-Over MCP `execute`, failures also carry `ok: false`, `tool` (the failing `canvasview.<method>`),
-`fix`, `logs`, `calls` (what already ran), and `details` (the error body with `fix`). Inside `execute`,
-caught errors expose `err.code`, `err.fix`, and `err.body`.
+Over MCP `execute`, failures also carry `ok: false`, `tool`, `logs`, `calls`, and `details`. Inside `execute`, caught errors expose `err.code`, `err.fix`, and `err.body`.
+Scripts don't roll back: `nonAtomic: true` signals completed or in-flight writes. Use `completedWrites[].canvasId` for a completed create and retry only the failed step (for example, `set_canvas_state({ id, values })`). If the receipt is missing, look up the original key as below.
 `direct_tool_only` means you called a direct tool as `canvasview.<method>`: `wait_for_message`,
 `wait_for_reply`, `upload_attachment`, `download_attachment`, and `screenshot_canvas` are direct MCP tools,
 and `search`, `execute`, `open_canvas_card`, `open_connection_card`, and `open_decision_card` are top-level MCP tools. Call each as its own tool.
@@ -73,8 +72,8 @@ Nothing is charged when a call fails these checks or fails validation.
 
 ## The input is wrong
 
-- Validate first: `validate_canvas` takes the same input, reports every issue at once (with paths
-  such as `nodes[2].data.rows`) and charges nothing. Fix them all, validate again, then retry.
+- Validate first: `validate_canvas` takes the same input, reports issues by path (such as `nodes[2].data.rows`), and charges nothing.
+  If `omittedIssues` is present, fix the listed fields and validate again to see more.
 - `warnings` in a result are not errors: the call worked. A Custom Widget or recipe wrote a color or a font by hand where the organization chose a design (declarative specs auto-inherit Organization Design); make the change each message names.
 - `invalid_input`: read each `issues[].path` (for example `nodes.2.data` or `nodes.2.spec.elements.root`, or `reserved_state_key` if `"data"` was put inside `spec.state`) and its message, fix exactly that, and retry with the same key. Check catalog props against [kit.md](../../reference/kit.md).
 - `component_compile_failed`: the message names the node and line, such as `ideas, line 3: Import only react or @canvasview/kit, not "lodash".` See the build-widget skill.
