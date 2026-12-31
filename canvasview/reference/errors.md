@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.90.1. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.90.2. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -192,6 +192,7 @@ Plugin version 0.90.1. A failed MCP tool call returns `isError: true` with JSON 
 | `modal_request_failed` | 502 | Hosted Modal compute did not answer in time or could not be reached. / Hosted Modal compute returned more than 4 MiB. Request less output or place sandbox files on the canvas with placeOutputs: true. / Hosted Modal compute answered with HTTP … and a non-JSON body. |
 | `modal_unavailable` | 503 | The organization could not be asked about compute egress. Nothing was sent. / Hosted Modal compute is not configured on this deployment. |
 | `module_not_found` | 404 | No SeedSpec module named "…" exists on this canvas. / No CanvasView context module …. Use one of: …. / No context module named "…" exists on this canvas. / No skill or context module named "…" exists on this canvas. |
+| `native_app_copy_too_large` | 413 | The live tables and documents are too large to copy in one duplicate_canvas call. No copy was made. |
 | `no_answer_expected` | 409 | This canvas has no answer form and does not take answers. |
 | `no_billing_customer` | 400 | Choose a plan first before opening the Stripe billing portal. |
 | `no_file_source` | 400 | Table "…" was not imported from a file. Pass fileId to import one. |
