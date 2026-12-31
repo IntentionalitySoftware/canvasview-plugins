@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.89.3. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.90.0. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 60 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, candidates?, details?, logs, calls }` with `isError: true`.
@@ -2292,7 +2292,7 @@ Apply a finished rearrangement (build_canvas_from_seedspec with rearrange: true)
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Read a SeedSpec build of a canvas: status (running, built, built_unverified, needs_decision, failed, cancelled), the phase, each piece and what it made, every check with pass, fail, skip or unverified, and the model and CLEF cost. Leave out buildId for the canvas's latest builds. Editor access required. Free.
+Read a SeedSpec build of a canvas: status (running, built, built_unverified, needs_decision, failed, cancelled), the phase, each piece and what it made, every check with pass, fail, skip or unverified, and the model and CLEF cost. With buildId, also its report from the independent verifier: what was built and the spec version each component implements, whether each runs the real engine or a labelled stand-in, each component's and the whole canvas's checks with screenshot references, what is blocked and what would unblock it, and verified only when those results say so. Leave out buildId for the canvas's latest builds. Editor access required. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
