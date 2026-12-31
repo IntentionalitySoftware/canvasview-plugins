@@ -22,20 +22,19 @@ tool is plain text naming the field. Every code is listed in [errors.md](../../r
 
 ## The outcome is unknown (timeout, dropped connection, `internal_error`)
 
-Never create a second canvas with a new key. Instead:
-
-1. Call `find_canvas_by_key` with the original `idempotencyKey`.
-   - It returns the original result (`id`, `url`, ...): the canvas exists. Use it.
+1. Call `find_canvas_by_key` with the original `idempotencyKey`. Use distinct keys for creates and duplicates.
+   - It returns a result with an `id`: the created canvas or finished copy exists. Use it.
    - `{ "status": "pending" }`: the first call is still running. Wait a few seconds, check again.
-   - `{ "status": "not_found" }`: nothing was created. Retry `create_canvas`.
-2. Retry with the **same key and the same input**. A repeat returns the first result and never
-   charges twice.
+   - `{ "status": "copying" }`: a background duplicate is not ready. Wait and check again.
+   - `{ "status": "failed" }`: the background copy stopped. Read `failure.code` and `failure.message` before starting another.
+   - `{ "status": "not_found" }`: no visible result. Retry the original method.
+2. If retrying, use the **same key and the same input**. Never use a new key just because a reply was lost.
 
 | Code | Meaning | What to do |
 | --- | --- | --- |
 | `idempotency_conflict` | This key was used with different input | Use the original input, or a new key if you really mean a new canvas |
 | `request_in_flight` | A paid call with this key is still running | Wait, then retry with the original key |
-| `internal_error` | The server failed | Do what the message says: retry `create_canvas` with the original key; for an update or patch, read the canvas again with `get_canvas`, then retry |
+| `internal_error` | The server failed | Follow the lookup and retry steps above for `create_canvas` or `duplicate_canvas`; for an update or patch, read the canvas again with `get_canvas`, then retry |
 
 ## Version conflicts
 
