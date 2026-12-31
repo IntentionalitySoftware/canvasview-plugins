@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.88.0. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.89.0. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 60 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, candidates?, details?, logs, calls }` with `isError: true`.
@@ -841,13 +841,14 @@ Nested fields:
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Read a canvas's SeedSpec 0.5. Use format: markdown for SPEC.md and context modules (intent only by default; set includeWorkflowCode: true for workflowFiles when permitted). For json and descriptor, workflow source metadata and digests are included when permitted unless includeWorkflowCode is false. packageDigest identifies that directory. digest fingerprints SPEC.md. Also available at canvasview://canvases/{id}/spec. Free.
+Read a canvas's SeedSpec, as Protocol 0.5 unless protocol is 0.6. Use format: markdown for SPEC.md and context modules (intent only by default; set includeWorkflowCode: true for workflowFiles when permitted). For json and descriptor, workflow source metadata and digests are included when permitted unless includeWorkflowCode is false. packageDigest identifies that directory. digest fingerprints SPEC.md. Also available at canvasview://canvases/{id}/spec. Free.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `id` | string matching `^[a-f0-9]{32}$` | yes | |
 | `format` | "json" \| "markdown" \| "descriptor" | no | |
 | `includeWorkflowCode` | boolean | no | |
+| `protocol` | "0.5" \| "0.6" | no | |
 
 ## set_canvas_spec
 
