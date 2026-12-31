@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.90.4. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.90.5. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 60 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, candidates?, details?, logs, calls }` with `isError: true`.
@@ -130,6 +130,7 @@ A canvas, node, connection, conversation, request or attachment that is not foun
 - [`upload_attachment`](#upload_attachment) (write, idempotent, direct tool)
 - [`download_attachment`](#download_attachment) (read-only, direct tool)
 - [`screenshot_canvas`](#screenshot_canvas) (read-only, direct tool)
+- [`measure_nodes`](#measure_nodes) (read-only)
 - [`create_action`](#create_action) (write, destructive, idempotent, open-world)
 - [`list_canvas_changes`](#list_canvas_changes) (read-only)
 - [`list_canvas_versions`](#list_canvas_versions) (read-only)
@@ -388,7 +389,7 @@ Check the same input you would send to create_canvas, update_canvas or patch_can
 
 Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Arrange a board directly with positions, sizes, scales, layout, align, distribute, frames, locks, panes or view. Direct changes are checked against pins. To preview instead, read layoutRevision, sizing, frames and obstacles with get_canvas. Send { id, preview: true, expectedLayoutRevision, positions?, sizes?, frames?, newFrames? }. Positions are absolute; sizes are logical pixels before scale. frames maps card IDs to a frame ID or null; newFrames takes [{ id, title, x, y, width, height }]. A preview returns previewId and exact changes without moving anything. Commit with only { id, previewId, expectedLayoutRevision } where allowed. The first preview applied to an upgraded board needs a signed-in editor's approval. Use proposal: true when making a preview that moves a pinned or spec-positioned card; only an editor can apply it and pins stay set. An already valid private preview can also be offered using { id, previewId, expectedLayoutRevision, proposal: true }. Locked cards cannot change in a preview. Instances and annotations are obstacles, not preview targets. If layout_changed, read again and make a new preview. No spec version is created.
+Read get_canvas for layoutRevision, measure_nodes for card fit, then send { id, preview: true, expectedLayoutRevision, positions?, sizes?, frames?, newFrames? }. Coordinates are absolute; sizes are logical pixels before scale. Photograph the returned previewId with screenshot_canvas. Commit with { id, previewId, expectedLayoutRevision } or add proposal: true for editor approval. The first preview on an upgraded board needs approval; moving pinned or spec-positioned cards requires proposal: true when creating the preview. Locked cards, instances and annotations cannot change in a preview. On layout_changed, reread and preview again. Direct layout edits remain available and respect pins as described in arrange-canvas. No spec version is created.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -1843,11 +1844,12 @@ Read an attachment of a message you can read, or a file placed on a canvas: for 
 
 Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Capture a rendered screenshot of a canvas, frame, board bounds, viewport clip (2x–4x crop), or node plus DOM/layout/runtime diagnostics and optional window.__cvAudit output. Over MCP this is a direct tool (never inside execute); returns image + JSON. Cached 5/canvas (6/min canvas, 30/min org). Editor access required. Free.
+Photograph a live board or stored preview (previewId) without applying it. Returns an image and diagnostics. Over MCP this is a direct tool, not inside execute. Editors only.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `id` | string matching `^[a-f0-9]{32}$` | yes | |
+| `previewId` | string (uuid) matching `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}\|00000000-0000-0000-0000-000000000000\|ffffffff-ffff-ffff-ffff-ffffffffffff)$` | no | |
 | `viewport` | "desktop" \| "mobile" | no | |
 | `theme` | "light" \| "dark" | no | |
 | `format` | "png" \| "jpeg" | no | |
@@ -1861,6 +1863,21 @@ Nested fields:
 
 - `bounds`: `x`: number (-1000000 to 1000000); `y`: number (-1000000 to 1000000); `width`: number (greater than 0); `height`: number (greater than 0)
 - `clip`: `x`: number (0 to 10000); `y`: number (0 to 10000); `width`: number (greater than 0); `height`: number (greater than 0); `scale?`: number (1 to 4)
+
+## measure_nodes
+
+Access: `read` · Annotations: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
+
+Measure card height, overflow, chrome and row fit at candidate outer widths without moving cards. For aspect cards, pass arrangeSize, not naturalHeight, to arrange_canvas: it follows the current outer-size rule. arrangeReason says why no size can be passed. minContentWidth is the narrowest tested width without sideways overflow; Y compares with the current height. Unmeasured samples name why. Editors only.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `nodes` | array of { id, widths } (at least 1 item) | yes | |
+| `id` | string matching `^[a-f0-9]{32}$` | yes | |
+
+Nested fields:
+
+- `nodes`: `id`: string (1 to 64 characters); `widths`: array of number (greater than 0) (at least 1 item)
 
 ## create_action
 
