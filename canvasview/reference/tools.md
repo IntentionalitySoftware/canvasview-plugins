@@ -2,7 +2,7 @@
 
 # CanvasView MCP tools and SDK
 
-Plugin version 0.87.0. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
+Plugin version 0.88.0. `https://app.canvasview.dev/mcp` uses Code Mode with ten model-visible MCP tools:
 
 - `search`: discover `canvasview.<method>` SDK signatures, full parameter schemas (`method`), the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`, UI actions), `@canvasview/kit` exports and hooks, skills, provided templates (with `mediums`), and examples.
 - `execute`: run async JavaScript or TypeScript inside an isolated sandbox (no outbound network) with a pre-authenticated `canvasview` SDK object (`await canvasview.<method>(input)`) and captured `console.log`. A run ends after 60 seconds and holds 32 KB of code and 256 KB of output. Returns `{ ok: true, result, logs, calls }` or `{ ok: false, error, message, tool?, issues?, candidates?, details?, logs, calls }` with `isError: true`.
@@ -159,6 +159,7 @@ A canvas, node, connection, conversation, request or attachment that is not foun
 - [`get_workflow_runs`](#get_workflow_runs) (read-only)
 - [`cancel_workflow_run`](#cancel_workflow_run) (write, destructive, idempotent)
 - [`build_canvas_from_seedspec`](#build_canvas_from_seedspec) (write, idempotent)
+- [`apply_canvas_rearrangement`](#apply_canvas_rearrangement) (write, destructive, idempotent)
 - [`get_canvas_build`](#get_canvas_build) (read-only)
 - [`cancel_canvas_build`](#cancel_canvas_build) (write, idempotent)
 - [`list_workspaces`](#list_workspaces) (read-only)
@@ -2261,7 +2262,7 @@ Terminate an active or sleeping workflow run on a canvas and mark it canceled. E
 
 Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
 
-Have CanvasView's own agent build a stored SeedSpec source (import_template_seedspec) as a new canvas: it plans the pieces, builds each with the kit, actions and mayotray engines, checks the result (design tokens, action cases, the rendered board, the package's evaluators, its success criteria) and fixes what fails. Returns the canvas and the build; read progress with get_canvas_build. include names optional bundled packages to build too. Off unless your organization has builds turned on (builds_off).
+Have CanvasView's own agent build a stored SeedSpec source (import_template_seedspec) as a new canvas, add it to an existing one (canvasId), or rearrange an existing one to it on a preview copy (canvasId, rearrange): it plans the pieces, builds each with the kit, actions and mayotray engines, checks the result (design tokens, action cases, the rendered board, the package's evaluators, its success criteria) and fixes what fails. Returns the canvas and the build; read progress with get_canvas_build. include names optional bundled packages to build too. Off unless your organization has builds turned on (builds_off).
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -2272,6 +2273,19 @@ Have CanvasView's own agent build a stored SeedSpec source (import_template_seed
 | `digest` | string matching `^sha256:[a-f0-9]{64}$` | no | |
 | `include` | array of string (1 to 400 characters) (at most 64 items) | no | |
 | `idempotencyKey` | string matching `^[A-Za-z0-9_.:-]+$` (8 to 100 characters) | yes | |
+| `canvasId` | string matching `^[a-f0-9]{32}$` | no | |
+| `rearrange` | boolean | no | |
+
+## apply_canvas_rearrangement
+
+Access: `write` · Annotations: `readOnlyHint=false`, `destructiveHint=true`, `idempotentHint=true`, `openWorldHint=false`.
+
+Apply a finished rearrangement (build_canvas_from_seedspec with rearrange: true) to the canvas its preview copies: the preview's frames, titles, declarative specs and positions replace the canvas's. Data, shared state, tables and actions are kept. Refused when the canvas changed since the preview was made (rearrange_stale). Editor access to both canvases required.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | string matching `^[a-f0-9]{32}$` | yes | |
+| `buildId` | string matching `^[a-f0-9]{32}$` | yes | |
 
 ## get_canvas_build
 
@@ -2722,6 +2736,7 @@ Import SeedSpec source or a runnable CanvasView recipe. Pass specMd with optiona
 | `baseVersion` | integer (greater than 0) | no | |
 | `overwriteComponents` | boolean | no | |
 | `fetchArtifacts` | boolean | no | |
+| `asSource` | boolean | no | |
 | `note` | string (at most 300 characters) | no | |
 | `workspace` | string (1 to 64 characters) | no | |
 
