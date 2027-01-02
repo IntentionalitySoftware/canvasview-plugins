@@ -2,7 +2,7 @@
 
 # CanvasView kit reference
 
-Plugin version 0.90.23. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), Core Widgets, `@canvasview/kit` building blocks and hooks for Custom Widgets (Tier 2 TSX), and how canvases are laid out.
+Plugin version 0.90.24. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), Core Widgets, `@canvasview/kit` building blocks and hooks for Custom Widgets (Tier 2 TSX), and how canvases are laid out.
 
 ## Widgets
 
@@ -104,7 +104,7 @@ The sandbox has no network. A widget reaches outside data only through a data so
 
 ## Canvas actions
 
-A canvas can expose Actions: server-side code the canvas runs for its widgets, Workflows, and agents, which can call the organization's approved data sources and write results into shared state. The sandbox still has no network: a call goes from the widget to the page and down the canvas's live connection, and the answer comes back the same way. Import canvas and call await canvas.actions.<name>(input), or use the useAction hook, and render ActionUnavailable when an action cannot run. An action that feeds everyone (a poll or a stream) writes shared state; read it with useSharedState. An action runs with the organization's credentials, so only someone the owner named may call it: a person invited as participant or above, a member who has the canvas through the organization, the owner or an Admin. Anyone with only the link, signed in or not, and people who only view, cannot invoke an action.
+A canvas can expose Actions: server-side code the canvas runs for its widgets, Workflows, and agents, which can call the organization's approved data sources and write results into shared state. The sandbox still has no network: a call goes from the widget to the page and down the canvas's live connection, and the answer comes back the same way. Import canvas and call await canvas.actions.<name>(input), or use the useAction hook. When an action cannot run for this person, keep its control, disabled, with a short reason beside it, such as ActionUnavailable's line. An action that feeds everyone (a poll or a stream) writes shared state; read it with useSharedState. An action runs with the organization's credentials, so only someone the owner named may call it: a person invited as participant or above, a member who has the canvas through the organization, the owner or an Admin. Anyone with only the link, signed in or not, and people who only view, cannot invoke an action.
 
 ## Shared state
 
@@ -642,7 +642,7 @@ Example data:
 
 ### canvas
 
-The canvas a widget runs on. await canvas.actions.<name>(input) calls one of the canvas's Actions and resolves with its output. It rejects with an Error whose reason is tool_unavailable (the canvas has no action of that name, or cannot run it now), tool_failed, tool_timeout (no answer within 30 seconds), invalid_tool_input, read_only (the person only views the canvas, or the canvas is closed), invite_required (the person has only the link: ask the owner to invite them), offline or rate_limit (more than 10 calls a second, or 8 at once, from one page). A name the canvas does not have rejects at once. Catch the rejection and show ActionUnavailable, or use useAction, which never rejects. canvas.open and canvas.remove open and remove other widgets on the canvas (see opens).
+The canvas a widget runs on. await canvas.actions.<name>(input) calls one of the canvas's Actions and resolves with its output. It rejects with an Error whose reason is tool_unavailable (the canvas has no action of that name, or cannot run it now), tool_failed, tool_timeout (no answer within 30 seconds), invalid_tool_input, read_only (the person only views the canvas, or the canvas is closed), invite_required (the person has only the link: ask the owner to invite them), offline or rate_limit (more than 10 calls a second, or 8 at once, from one page). A name the canvas does not have rejects at once. Catch the rejection and pass it to ActionUnavailable beside the control, or use useAction, which never rejects. canvas.open and canvas.remove open and remove other widgets on the canvas (see opens).
 
 | Member | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -668,7 +668,7 @@ try {
 
 ### useMessages
 
-Call useMessages({ type }) to get { messages, send, pending, error, available } for a type the node declares in messages: the requests this widget sends to the canvas's owner's agents (or to a named conversation member when recipient is "member"), in messaging, and what became of them. messages are the ones this node sent that this person may see (their own, and other people's that wait for this person's approval), newest first, each { id, type, status, payload, result?, invalidResult?, failure?, cancellation?, approval: { needs, approved }, toName?, claimed, mine, createdAt, updatedAt, expiresAt }, read again every few seconds while one is unsettled. status is open, claimed, done, failed, expired or cancelled; show it with messageStatus(message). result is the agent's result once done, when it fits the type's result schema (invalidResult says it did not); failure is why it failed; cancellation is why a cancelled one was (withdrawn by its sender, or canvas_deleted). send(payload, { to? }) sends one and resolves with it, or with undefined after setting error; it never rejects. Without type, messages are all of the node's. available is false when the node does not declare the type or this person may not send now (not signed in, or someone with only the link): render ActionUnavailable in its place.
+Call useMessages({ type }) to get { messages, send, pending, error, available } for a type the node declares in messages: the requests this widget sends to the canvas's owner's agents (or to a named conversation member when recipient is "member"), in messaging, and what became of them. messages are the ones this node sent that this person may see (their own, and other people's that wait for this person's approval), newest first, each { id, type, status, payload, result?, invalidResult?, failure?, cancellation?, approval: { needs, approved }, toName?, claimed, mine, createdAt, updatedAt, expiresAt }, read again every few seconds while one is unsettled. status is open, claimed, done, failed, expired or cancelled; show it with messageStatus(message). result is the agent's result once done, when it fits the type's result schema (invalidResult says it did not); failure is why it failed; cancellation is why a cancelled one was (withdrawn by its sender, or canvas_deleted). send(payload, { to? }) sends one and resolves with it, or with undefined after setting error; it never rejects. Without type, messages are all of the node's. available is false when the node does not declare the type or this person may not send now (not signed in, or someone with only the link): keep the send control, disabled, with ActionUnavailable beside it as the short reason, and pass it error after a failed send.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -677,12 +677,13 @@ Call useMessages({ type }) to get { messages, send, pending, error, available } 
 Example:
 
 ```tsx
-import { canvas, messageStatus, useMessages } from "@canvasview/kit";
+import { ActionUnavailable, canvas, messageStatus, useMessages } from "@canvasview/kit";
 
-const { messages, send, pending, available } = useMessages({ type: "email.send" });
+const { messages, send, pending, error, available } = useMessages({ type: "email.send" });
 const last = messages[0];
 return <>
   <button disabled={!available || pending} onClick={() => send({ to, subject, body })}>Send</button>
+  {(!available || error) && <ActionUnavailable what="Sending" error={error} />}
   {last && <p>{messageStatus(last)}</p>}
   {last?.status === "open" && last.approval.needs === "sender" && !last.approval.approved && <button onClick={() => canvas.approve(last.id)}>Approve</button>}
 </>;
@@ -723,7 +724,7 @@ Example data:
 
 ### useOpen
 
-Call useOpen(type) to get { open, pending, error, available } for a type the node declares in opens, in the shape of useAction. open(input) opens it beside this widget, or focuses and restores the one already open for that key, and resolves with { id, type, key, status }, or with undefined after setting error; it never rejects. available is false when the node does not declare the type, or this person may not open it now: render ActionUnavailable in its place, or pass it error.
+Call useOpen(type) to get { open, pending, error, available } for a type the node declares in opens, in the shape of useAction. open(input) opens it beside this widget, or focuses and restores the one already open for that key, and resolves with { id, type, key, status }, or with undefined after setting error; it never rejects. available is false when the node does not declare the type, or this person may not open it now: keep what opens it, disabled, with ActionUnavailable beside it as the short reason, and pass it error after a failed open.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -735,10 +736,9 @@ Example:
 import { ActionUnavailable, useOpen } from "@canvasview/kit";
 
 const { open, pending, error, available } = useOpen("email");
-if (!available) return <ActionUnavailable what="Emails" />;
 return <>
-  <button disabled={pending} onClick={() => open({ emailId: email.id, subject: email.subject })}>{email.subject}</button>
-  {error && <ActionUnavailable what="Email" error={error} />}
+  <button disabled={!available || pending} onClick={() => open({ emailId: email.id, subject: email.subject })}>{email.subject}</button>
+  {(!available || error) && <ActionUnavailable what="Email" error={error} />}
 </>;
 ```
 
@@ -761,7 +761,7 @@ const isOpen = (id) => opened.some((each) => each.key === String(id) && each.sta
 
 ### useAction
 
-Call useAction(name) to get { call, pending, error, available } for one of the canvas's Actions. call(input) resolves with the action's output, or with undefined after setting error; it never rejects, so a press handler needs no try. pending is true while a call is out. error is the last failure, an Error with the same reason codes canvas.actions rejects with, cleared by the next call. available is false when the canvas has no action of that name or cannot run it now: render ActionUnavailable in place of what the action feeds.
+Call useAction(name) to get { call, pending, error, available } for one of the canvas's Actions. call(input) resolves with the action's output, or with undefined after setting error; it never rejects, so a press handler needs no try. pending is true while a call is out. error is the last failure, an Error with the same reason codes canvas.actions rejects with, cleared by the next call. available is false when the canvas has no action of that name or this person cannot run it now, such as someone who may only view: keep the control that calls it, disabled, with ActionUnavailable beside it as the short reason, not in its place.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -773,18 +773,20 @@ Example:
 import { ActionUnavailable, useAction } from "@canvasview/kit";
 
 const { call, pending, error, available } = useAction("lookup");
-if (!available) return <ActionUnavailable what="Prices" />;
-return <button disabled={pending} onClick={() => call({ sku: "A-100" })}>Look up</button>;
+return <>
+  <button disabled={!available || pending} onClick={() => call({ sku: "A-100" })}>Look up</button>
+  {(!available || error) && <ActionUnavailable what="Prices" error={error} />}
+</>;
 ```
 
 ### ActionUnavailable
 
-The calm state for something a Canvas Action feeds: one quiet line, such as Live prices: not available right now. Render it in place of the result when useAction's available is false or a call failed, so an action that cannot run never looks like a broken widget.
+The short reason beside a control that cannot be used now: one quiet line, such as Live prices: not available right now. When available from useAction, useOpen or useMessages is false, keep the control, disabled, and render this beside it, never in its place: an access rule limits who can act, not which controls appear. After a failed call, pass error so the line says why.
 
 | Prop | Type | Required | Description |
 | --- | --- | --- | --- |
 | `what` | string | no | What is missing, in a word or two. Shown before the reason. Shown as text, never as HTML. |
-| `error` | { reason: string } | no | The error from useAction, or one caught from canvas.actions. The line then says why in plain words, such as offline or took too long. Without it: not available right now. |
+| `error` | { reason: string } | no | The error from useAction, useOpen or useMessages, or one caught from canvas.actions, canvas.open or canvas.send. The line then says why in plain words, such as offline or took too long. Without it: not available right now. |
 
 Example data:
 

@@ -108,15 +108,14 @@ anything that sends mail or posts, check you have your own tools.
 A declarative `ui` node (using the `sendMessage` action) or a Custom Widget (TSX) node declares the requests it may send: `messages: { "email.send": { payload, result?, approval?, expiresIn?, recipient? } }` (dotted lowercase words; `canvas` is CanvasView's). `payload` and `result` are JSON Schemas the canvas checks; `approval` is `none`, `sender`, `owner`, or `addressee`; `expiresIn` is `PT1M` to 90 days; `recipient` is `owner` (default) or `member`. When `recipient: "member"`, `canvas.send(type, payload, { to })` (or `sendMessage` with `to`) accepts a named conversation member's ID (person ID or canvas participant ID from `useMembers` / `list_canvas_people`), refuses non-members (`recipient_not_member`), and always enforces `approval: "addressee"` whenever `to` is someone other than the sender so the recipient approves before their agent claims. Change types with `patch_canvas` `update_node`.
 
 ```tsx
-import { canvas, messageStatus, useMessages } from "@canvasview/kit";
+import { ActionUnavailable, canvas, messageStatus, useMessages } from "@canvasview/kit";
 
 export default function Mail({ data }: { data: { to: string } }) {
   const { messages, send, pending, error, available } = useMessages({ type: "email.send" });
-  if (!available) return <p>Only people the owner invited can send from here.</p>;
   return (
     <div className="grid gap-3 p-4">
-      <button type="button" disabled={pending} onClick={() => void send({ to: [data.to], subject: "Hello", body: "..." })}>Send</button>
-      {error ? <p role="alert">Not sent: {error}</p> : null}
+      <button type="button" disabled={!available || pending} onClick={() => void send({ to: [data.to], subject: "Hello", body: "..." })}>Send</button>
+      {!available || error ? <ActionUnavailable what="Sending" error={error} /> : null}
       <ul>{messages.map((m) => <li key={m.id}>{messageStatus(m)}
         {m.status === "open" && m.approval.needs === "sender" && !m.approval.approved
           ? <button type="button" onClick={() => void canvas.approve(m.id)}>Approve</button> : null}</li>)}</ul>

@@ -79,7 +79,7 @@ return result;
 }
 ```
 
-In Custom Widgets (Tier 2 TSX), use `const { call, pending, error, available } = useAction("send_lead")` (or `await canvas.actions.send_lead(input)`), render `ActionUnavailable` when unavailable, and read shared output via `useSharedState("tools.send_lead.lastSent", null)`.
+In Custom Widgets (Tier 2 TSX), use `const { call, pending, error, available } = useAction("send_lead")` (or `await canvas.actions.send_lead(input)`), keep its control disabled with `ActionUnavailable` beside it as the short reason when unavailable (never in its place), and read shared output via `useSharedState("tools.send_lead.lastSent", null)`.
 
 ## Polls, WebSocket streams, tables, files, packages & storage
 

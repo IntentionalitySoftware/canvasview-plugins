@@ -79,7 +79,7 @@ Treat opaque IDs as local policy data: a duplicated canvas uses fresh IDs and do
    canvas would hold, then makes them live. A refusal is `tools_invalid` and changes nothing.
    `remove: [name]` deletes an action with its data. Check with `list_actions`, try with `call_action`.
    Each publish is a commit; to use Git instead: `get_repository_token`, push, `pull_repository`.
-5. Call it from a node: in declarative `ui`, trigger the `callAction` catalog action and read shared action state via `{ "$state": "/shared/tools.<name>..." }`; in a Custom Widget (TSX), `await canvas.actions.<name>(input)` rejects with `error.reason` and `useAction` never rejects (render `ActionUnavailable` when `available` is false or a call failed).
+5. Call it from a node: in declarative `ui`, trigger the `callAction` catalog action and read shared action state via `{ "$state": "/shared/tools.<name>..." }`; in a Custom Widget (TSX), `await canvas.actions.<name>(input)` rejects with `error.reason` and `useAction` never rejects. When `available` is false, keep the control, disabled, with `ActionUnavailable` beside it as the short reason, never in its place; after a failed call, pass it `error`.
 
 ## A complete example
 
@@ -123,11 +123,10 @@ type Quote = { symbol: string; price: number; previous?: number };
 export default function QuoteCard({ data }: { data: { symbol: string } }) {
   const { call, pending, error, available } = useAction<Quote>("quote");
   const [latest] = useSharedState<Quote | null>("tools.quote.latest", null);
-  if (!available) return <ActionUnavailable what="Price" />;
   return (
     <div className="grid gap-3 p-4">
-      <button type="button" disabled={pending} onClick={() => void call({ symbol: data.symbol })} className="rounded-lg border border-border px-3 py-2">Look up {data.symbol}</button>
-      {error ? <ActionUnavailable what="Price" error={error} /> : null}
+      <button type="button" disabled={!available || pending} onClick={() => void call({ symbol: data.symbol })} className="rounded-lg border border-border px-3 py-2">Look up {data.symbol}</button>
+      {!available || error ? <ActionUnavailable what="Price" error={error} /> : null}
       {latest ? <p>{latest.symbol}: {latest.price}{latest.previous === undefined ? "" : ` (was ${latest.previous})`}</p> : null}
     </div>
   );
