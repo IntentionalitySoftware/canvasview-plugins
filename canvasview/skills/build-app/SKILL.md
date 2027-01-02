@@ -5,6 +5,8 @@ description: Use when CanvasView widgets share state, open child instances, read
 
 # Build an app
 
+Use the desktop width to keep each interaction's controls and results in view together. Prefer separate canvas nodes for work people can do independently: one person can run a meeting timer while another edits the agenda.
+
 People and agents work on the same server-backed data. `get_context({ canvasId }).controls` lists what agents can operate without an open browser. A React click handler alone cannot serve them.
 
 | Working data | UI | Headless |

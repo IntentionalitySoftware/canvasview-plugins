@@ -2,7 +2,7 @@
 
 # CanvasView kit reference
 
-Plugin version 0.90.26. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), Core Widgets, `@canvasview/kit` building blocks and hooks for Custom Widgets (Tier 2 TSX), and how canvases are laid out.
+Plugin version 0.90.27. The same content `get_kit_reference` returns: the 4-medium declarative catalog (`ui`, `3d`, `pdf`, `graphic`), Core Widgets, `@canvasview/kit` building blocks and hooks for Custom Widgets (Tier 2 TSX), and how canvases are laid out.
 
 ## Widgets
 
@@ -112,7 +112,7 @@ get_canvas_state reads shared values. set_canvas_state({ id, values }) writes up
 
 ## Layout and surfaces
 
-Automatic placement uses left-to-right flow with edges, grid otherwise. For content nodes size: { width: 160–3200, height?: 80–2400 } reserves space until measurement (default 320 by 240). Explicit frame sizes require both dimensions. Fixed sizes set with arrange_canvas can introduce inner scrolling. get_canvas returns layout separately from the spec. Respect locks and pins; use measure_nodes for fit and arrange_canvas for layout without a new version. spec.grid controls size (4–400, default 20), snap and pattern (dots, lines, cross, plain). Set view to board or split. Split panes: { areas, tabs, sizes? } has one tab list per area (1, 2 or 4); omitted nodes start closed. sizes gives percentages: [left] or [top, top left, bottom left]. People retain their own arrangements.
+Default to a widescreen first view on desktop (roughly 16:9) unless the task calls for another format. Use the width, even inside one widget, to show the main work, controls and results together. Prefer separate canvas nodes for things people control independently, especially in parallel. Automatic placement uses left-to-right flow with edges, grid otherwise. For content nodes size: { width: 160–3200, height?: 80–2400 } reserves space until measurement (default 320 by 240). Explicit frame sizes require both dimensions. Fixed sizes set with arrange_canvas can introduce inner scrolling. get_canvas returns layout separately from the spec. Respect locks and pins; use measure_nodes for fit and arrange_canvas for layout without a new version. spec.grid controls size (4–400, default 20), snap and pattern (dots, lines, cross, plain). Set view to board or split. Split panes: { areas, tabs, sizes? } has one tab list per area (1, 2 or 4); omitted nodes start closed. sizes gives percentages: [left] or [top, top left, bottom left]. People retain their own arrangements.
 
 ## Core Widgets
 

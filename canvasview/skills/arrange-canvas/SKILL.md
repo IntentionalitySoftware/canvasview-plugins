@@ -9,6 +9,8 @@ description: Use when sizing, moving or aligning CanvasView nodes, previewing a 
 
 ## Fit the content
 
+Aim for a landscape first view on desktop. Use the width to keep the main work, controls and results in view together. Size each node for its content, including portrait formats.
+
 Give real text, rows and controls room before introducing inner scroll. `measure_nodes({ id, nodes: [{ id: "orders", widths: [640, 960] }] })` tests candidate widths. `minContentWidth` is the narrowest **tested** fit. Pending and unsupported samples aren't measurements.
 
 - **Content nodes:** `size: { width, height? }` (160–3200 wide, 80–2400 high). Omitted height reserves 240 until measured. A fixed size set by `arrange_canvas` scrolls if content outgrows it.
@@ -20,7 +22,7 @@ Give real text, rows and controls room before introducing inner scroll. `measure
 ## Preview and apply
 
 1. Send `arrange_canvas({ id, preview: true, expectedLayoutRevision, positions, sizes, frames, newFrames })` with only the changes. New frames take `{ id, title, x, y, width, height }`. Instances and annotations are obstacles. A preview cannot rename, remove or empty an existing frame.
-2. Inspect the proposed layout with the direct `screenshot_canvas({ id, previewId })` as the same caller. Check the image for overlap, clipped labels and unnecessary scroll. The preview is private and hasn't moved anything.
+2. Inspect the proposed layout with the direct `screenshot_canvas({ id, previewId })` as the same caller. Check the image across the board and inside widgets for overlap, clipped labels and unnecessary scroll. The preview is private and hasn't moved anything.
 3. Commit with `arrange_canvas({ id, previewId, expectedLayoutRevision })` if `requiresProposal` is false. Otherwise add `proposal: true` to offer it for a signed-in editor to apply, reject or undo. If the preview expires or the board changes, reread and preview again.
 
 Keep locked items and pinned sizes and memberships intact. `pinnedMoves` identifies hand-positioned items needing approval. Spec-declared positions require `proposal: true` at preview time too. Pins stay set; only a person can unpin or reset size.

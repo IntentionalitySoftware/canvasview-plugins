@@ -11,7 +11,9 @@ Follow standing rules and intake questions. For another workspace, pass `workspa
 
 ## Starting points
 
-- **Custom canvas:** pass `title` and `nodes` at the top level of `create_canvas`, not inside `spec`. One widget can be the entire canvas. A node's `title` (1–120 characters) labels its card and tab.
+Default to a widescreen first view on desktop (roughly 16:9). Use the width to show the main work, controls and results together, even inside one widget. Respect other formats the request or content calls for, like a portrait document or phone mockup.
+
+- **Custom canvas:** pass `title` and `nodes` at the top level of `create_canvas`, not inside `spec`. One widget can be the entire canvas: a calculator's inputs and result belong together. Prefer separate nodes for things people control independently. A node's `title` (1–120 characters) labels its card and tab.
 - **Reuse:** `search_widgets` finds workspace Library items. Check `get_widget` for data and usage, then use `{ kind: "widget", ref, data }` or `{ kind: "declarative", medium, ref, data }`. `search_templates` finds whole workflows. For a runnable template, use `prepare_template` and the `write-template` skill. `searchId` from either search and a short, non-sensitive `useCase` are optional metadata.
 - **Copy:** `duplicate_canvas` starts a new version 1 with fresh access defaults, no invitations, PIN grants, placed files or conversation. Shared state resets unless `includeState: true`. Actions copy by default and need matching approved sources in the destination workspace.
 
@@ -59,6 +61,6 @@ Choose `access.mode` (who can open the link) and `visibility` (organization acce
 
 Use one `idempotencyKey` per intended canvas. Run `validate_canvas` on the same input before `create_canvas`; resolve errors and required questions. Retry unchanged input with the same key. If the result is uncertain, check `find_canvas_by_key`.
 
-Size nodes for their content. After creation or major visual changes, inspect the **image** from the direct `screenshot_canvas` tool, not just diagnostics. Check legibility, clipping, overlap and unnecessary inner scrolling. Use `nodeId` for detail, `page` for PDF pages, and `arrange-canvas` for layout fixes. A minor data refresh doesn't need a screenshot.
+Size nodes for their content. After creation or major visual changes, inspect the **image** from the direct `screenshot_canvas` tool, not just diagnostics. Check legibility, clipping, overlap and unnecessary inner scrolling across the board and inside widgets. Use `nodeId` for detail, `page` for PDF pages, and `arrange-canvas` for layout fixes. A minor data refresh doesn't need a screenshot.
 
 Return the `url` or `open_canvas_card` to the requester. Share with others only as intended. If the task depends on a submitted answer, use `wait_for_message` with `contents: ["answer"]` scoped to the canvas.

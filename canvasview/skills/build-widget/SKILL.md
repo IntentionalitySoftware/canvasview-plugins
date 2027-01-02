@@ -9,7 +9,8 @@ A `kind: "widget"` node runs in a sandboxed frame. Use `read_kit` for imports an
 
 ## Source and sandbox
 
-- One TSX file, default export receiving `{ data, theme, size }`. `theme` is `"light"` or `"dark"`; respond to `size.width`. Pass editable content in `node.data` so people can change it without recompiling.
+- One TSX file, default export receiving `{ data, theme, size }`. `theme` is `"light"` or `"dark"`. Pass editable content in `node.data` so people can change it without recompiling.
+- Use the available desktop width to show controls and results together. Reflow as `size.width` narrows. For tools people operate independently, prefer separate canvas nodes over sections inside one widget.
 - Use static imports from React, `@canvasview/kit`, `@canvasview/bridge` or declared `packages`. No dynamic imports, `require` or identifiers named `require` or `exports`. Limit: 256 KiB UTF-8 source, 7 MiB whole canvas.
 - For npm, declare exact versions in `packages`, including peers but not the provided React 19 or React DOM. Versions must be at least three days old, not deprecated and free of malware advisories. `validate_canvas` checks packages and compilation before saving.
 - No direct network, external images, iframes, cookies or parent window. Links don't open; use declarative `ui` for external links. Long loops throw after about 750 ms; unresponsive frames reset after 5 seconds.
