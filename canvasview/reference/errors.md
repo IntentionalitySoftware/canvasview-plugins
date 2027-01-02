@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.90.24. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.90.25. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ Plugin version 0.90.24. A failed MCP tool call returns `isError: true` with JSON
 | `build_source_changed` | 409 | … version … is …, not …. Build the version you meant, or the current one. / … version … is no longer the package this build started from (…). Start a new build. / … version … is no longer the package this build started from (…). |
 | `build_source_per_viewer` | 403 | This data source answers each viewer for themselves, so a SeedSpec build doesn't read it onto the canvas. Leave its blocks to read it live as each viewer opens the canvas. |
 | `build_source_undeclared` | 403 | A build reads only the data sources its canvas declared before the build started, and still declares. Declaring one during the build doesn't let the build read it; its blocks read it live. |
-| `build_spend_limit` | 402 | This build has reached its spending limit. / This step of the build has too little budget left for another model call. / This build has reached its spending limit. Finish the step. |
+| `build_spend_limit` | 402 | This build has reached its spending limit. / This step of the build has sent the model answers it may send. / This step of the build has too little budget left for another model call. / This build has reached its spending limit. Finish the step. |
 | `build_starter_gone` | 403 | The person or agent who started this build can no longer read for it: they left its workspace, their key was revoked, or they can no longer open its canvas. / This build has no person or agent to read as. |
 | `build_verify_limit` | 429 | verify_build runs … times in one step. Finish the step; the checks run again when the build ends. |
 | `builds_off` | 403 | SeedSpec builds by the canvas's agent are not turned on for this organization. |
