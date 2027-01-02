@@ -2,7 +2,7 @@
 
 # CanvasView error codes
 
-Plugin version 0.90.22. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
+Plugin version 0.90.23. A failed MCP tool call returns `isError: true` with JSON text and `structuredContent` `{ error, message, fix }` (`fix.by` is `"agent"` with the next step, or `"person"` with `who`, `what`, and a CanvasView `url`). HTTP status is what the REST API returns for the same error. Payment errors (402) also carry `reason`.
 
 | Code | HTTP | Message |
 | --- | --- | --- |
@@ -42,13 +42,13 @@ Plugin version 0.90.22. A failed MCP tool call returns `isError: true` with JSON
 | `attachment_too_large` | 413 | An attachment is at most 25 MiB. |
 | `attachments_unavailable` | 503 | Attachments are not available. Retry later. |
 | `build_active` | 409 | Build … is still running on this canvas. Wait for it, or cancel it, before starting another. |
-| `build_canvas_open` | 403 | This build's canvas opens to more than the people it names (anyone with its link, anyone signed in, or an access code's guests), so the build reads no other canvas or workspace file. Where the package needs data, use the package's own sample data only if the spec allows it, labelled as sample. |
+| `build_canvas_open` | 403 | This build's canvas opens to more than the people it names (anyone with its link, anyone signed in, or an access code's guests), so the build reads no other canvas or workspace file. Where the package needs data, start from the package's example content, labelled as example data. |
 | `build_not_found` | 404 | This canvas has no such build. / This canvas has no such rearrangement. |
 | `build_only` | 409 | This tool works only in a step of a SeedSpec build. |
 | `build_outside_region` | 403 | This build adds to a canvas people already use: name the action …<name>. / This build adds to a canvas people already use: its actions use only its own tables (……), not …. / This build adds to a canvas people already use: its actions don't read the canvas's files, which are people's own. Leave out files. / A rearrangement keeps the canvas's actions as they are: it makes none. |
 | `build_phase` | 409 | The plan is recorded in the build's plan phase only. / A piece is finished in its own piece run. |
 | `build_prefix_taken` | 409 | This canvas already uses every prefix a build of … could take. Rename the source, or add it to another canvas. |
-| `build_read_wider` | 403 | People who can open this build's canvas, or others in its workspace, can't open that canvas, so the build doesn't read it. Where the package needs data it can't read, use the package's own sample data only if the spec allows it, labelled as sample. |
+| `build_read_wider` | 403 | People who can open this build's canvas, or others in its workspace, can't open that canvas, so the build doesn't read it. Where the package needs data it can't read, start from the package's example content, labelled as example data. |
 | `build_source_agent` | 403 | A build an agent started doesn't read data sources: a canvas's data sources answer the people it is shared with, not agents. Leave the blocks to read the source live as each viewer opens the canvas. |
 | `build_source_changed` | 409 | … version … is …, not …. Build the version you meant, or the current one. / … version … is no longer the package this build started from (…). Start a new build. / … version … is no longer the package this build started from (…). |
 | `build_source_per_viewer` | 403 | This data source answers each viewer for themselves, so a SeedSpec build doesn't read it onto the canvas. Leave its blocks to read it live as each viewer opens the canvas. |
